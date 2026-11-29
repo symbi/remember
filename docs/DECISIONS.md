@@ -12,6 +12,7 @@
 - **D-006** 2026-11-28 / Claude 提议、symbi 同意：读音 = **预置音频文件**，优先 Tofugu/WaniKani 开源的旧词汇发音库（真人，男声 Kenichi / 女声 Kyoko），缺口用离线 TTS 或同事录音补；运行时 `speechSynthesis` 仅兜底。
 - **D-007** 2026-11-28 / symbi：**不把 public-apis 里的网络 API 用在游戏运行时**（要离线可玩）；开发阶段的脚本可以用。
 - **D-008** 2026-11-28 / Claude 提议：关卡**构建期离线生成**并存 JSON，运行时只播放；字形用**内置开源日文字体**预渲染 mask。
+- **D-009** 2026-11-29 / 大脑（M0 PR #1 审查）：**`.github/workflows/` 下的 workflow 文件必须由 symbi 在 GitHub 网页上粘贴提交**，Muse 不能直接推送。原因（见 `tasks/QUESTIONS.md` Q-001）：Muse 的 GitHub App 没有 workflows 权限，推送该路径会被 GitHub 拒绝（`403 Resource not accessible by integration`），且 App 的安装设置里没有这个权限开关，用户无法自行授予。今后凡是新建或修改 workflow 文件，Muse 负责写好全文并附在 PR 描述里，由 symbi 网页粘贴提交到对应分支。
 
 ## 待定
 
