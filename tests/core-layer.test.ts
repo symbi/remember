@@ -3,7 +3,16 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Arrow, Level, Word } from "../src/core/types";
 
-const FORBIDDEN = ["document", "window", "wx", "navigator"];
+const FORBIDDEN = [
+  "document",
+  "window",
+  "wx",
+  "navigator",
+  "globalThis",
+  "localStorage",
+  "requestAnimationFrame",
+  "fetch",
+];
 
 function listTsFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((entry) => {
@@ -28,6 +37,10 @@ describe("src/core layer guard", () => {
       }
       expect(source).not.toMatch(/\bcanvas\b/i);
       expect(source).not.toMatch(/from\s+["'][^"']*(dom|canvas)/i);
+      expect(
+        source.includes("Math.random"),
+        `${file} must not use Math.random`,
+      ).toBe(false);
     }
   });
 });

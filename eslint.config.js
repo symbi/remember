@@ -18,6 +18,15 @@ export default tseslint.config(
         { name: "navigator", message: "src/core must not use platform APIs." },
         { name: "wx", message: "src/core must not use WeChat APIs." },
       ],
+      "no-restricted-properties": [
+        "error",
+        {
+          object: "Math",
+          property: "random",
+          message:
+            "src/core must not use Math.random; use the seeded RNG in src/core/rng.ts.",
+        },
+      ],
     },
   },
 );
