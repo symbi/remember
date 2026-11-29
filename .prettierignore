@@ -4,3 +4,10 @@ package-lock.json
 *.md
 docs
 tasks
+# Generated data (scripts/fetch-wordlist, build-masks, build-levels output;
+# data/raw is the pinned upstream original and must stay byte-identical)
+data/raw
+data/words/*.json
+data/masks
+data/levels
+public/glyphs

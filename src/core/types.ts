@@ -23,9 +23,12 @@ export interface Level {
   solution: number[];
 }
 
+/** JLPT level label. */
+export type JlptLevel = "N5" | "N4" | "N3" | "N2" | "N1";
+
 export interface Word {
   id: string;
-  level: string;
+  level: JlptLevel;
   text: string;
   reading: string;
   meaning_en?: string;

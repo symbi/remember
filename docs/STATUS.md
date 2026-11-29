@@ -2,11 +2,11 @@
 
 > 谁最后动手，谁更新这个文件。保持简短、保持最新。
 
-**最后更新**：2026-11-29（Muse，M1a）
+**最后更新**：2026-11-29（Muse，M1b）
 
 ## 当前阶段
 
-**M1a 已完成，已提 PR #2，等待大脑审查。** 内容：`src/core/` 的 rules / rng（mulberry32）/ generator（增量检环）/ solver + replay；另含 PR #1 审查第 4–6 条（core 类型隔离、Math.random 守卫、Dir 收紧）。M0 已合并（PR #1）。
+**M1b 已完成，已提 PR，等待大脑审查。** 内容：OpenJLPT N5 词表 674 词（`data/words/n5.json`，固定 commit、原始数据已入库）；Noto Sans JP 字形 mask + 背景图 + 预览图；12 个候选词 × 3 seed 关卡全部可解且 ≥ 30 箭头。M1a 已合并（PR #2）。M1a 已交付 `src/core/` 的 rules / rng（mulberry32）/ generator（增量检环）/ solver + replay。M0 已合并（PR #1）。
 
 ## 已完成
 
@@ -23,8 +23,8 @@
 
 ## 下一步（按顺序）
 
-1. **大脑**：审查 M1a 的 PR（对照 `docs/REVIEW-CHECKLIST.md`）。
-2. **Muse**：M1a 合并后开始 M1b（N5 词表 + 字形 mask + 关卡）。
+1. **大脑**：审查 M1b 的 PR（对照 `docs/REVIEW-CHECKLIST.md`），并从 12 个候选词里定 MVP 的 10 个（其余等 M3 音频筛）。
+2. **Muse**：M1b 合并后开始 M2（网页游戏界面）。
 3. **Muse**：M1a → M1b → M2；M3 的找音频部分可与 M1 并行。
 4. 并行（不依赖代码）：核对音频与词表的许可证原文（M3 / M1b 里已包含）。
 
