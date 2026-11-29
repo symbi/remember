@@ -10,7 +10,7 @@
 
 | 顺序 | 文件 | 内容 | 依赖 | 状态 |
 |---|---|---|---|---|
-| 1 | [M0-skeleton.md](./M0-skeleton.md) | 项目骨架（TS + Vite + 测试 + CI） | — | 待做 |
+| 1 | [M0-skeleton.md](./M0-skeleton.md) | 项目骨架（TS + Vite + 测试 + CI） | — | 已完成（PR #1，待大脑审查） |
 | 2 | [M1a-core.md](./M1a-core.md) | 核心规则 + 关卡生成器 + 求解器 | M0 | 待做 |
 | 3 | [M1b-data-levels.md](./M1b-data-levels.md) | N5 词表 + 字形 mask + 前 12 个候选词的关卡 | M1a | 待做 |
 | 4 | [M2-web-game.md](./M2-web-game.md) | 网页游戏本体 | M1b | 待做 |
