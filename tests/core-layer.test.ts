@@ -58,7 +58,8 @@ describe("core types", () => {
       meaning_zh: "学校",
       audio: "n5-gakkou",
     };
-    expect(level.arrows[0]?.id).toBe(word.id === "n5-gakkou" ? 0 : -1);
+    expect(level.arrows[0]?.id).toBe(0);
+    expect(word.id).toBe(level.wordId);
     expect(level.solution).toEqual([0]);
   });
 });
