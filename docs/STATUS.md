@@ -14,7 +14,7 @@
 - 设计规格 `docs/DESIGN.md` v0.2
 - 协作机制：`AGENTS.md`、`STATUS.md`、`DECISIONS.md`、`REVIEW-CHECKLIST.md`、`IDEAS.md`
 - 调研词表与音频的开源来源（DECISIONS D-005、D-006，`LICENSES.md`）
-- **M0 项目骨架已完成**（本 PR）：Vite + TypeScript strict、Vitest、ESLint + Prettier、CI（typecheck/lint/test）、DESIGN 第 4 节目录、`src/core/types.ts` 基础类型、分层守卫（ESLint `no-restricted-globals` + 守卫测试，故意写入 `document.title` 时两者都失败，证据见 PR 描述）
+- **M0 项目骨架已完成**（PR #1）：Vite + TypeScript strict、Vitest、ESLint + Prettier、CI（typecheck/lint/test）、DESIGN 第 4 节目录、`src/core/types.ts` 基础类型、分层守卫（ESLint `no-restricted-globals` + 守卫测试，故意写入 `document.title` 时两者都失败，证据见 PR 描述）
 - **任务已写好**：`tasks/M0` → `M1a` → `M1b` → `M2` → `M3`（顺序和依赖见 `tasks/README.md`）
 
 ## MVP 目标
