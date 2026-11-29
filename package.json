@@ -11,6 +11,9 @@
   },
   "name": "remember",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "tsc --noEmit && vite build",
     "dev": "vite",
