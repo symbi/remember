@@ -6,7 +6,7 @@
 
 ## 当前阶段
 
-**M1a 已完成，已提 PR，等待大脑审查。** 内容：`src/core/` 的 rules / rng（mulberry32）/ generator（增量检环）/ solver + replay；另含 PR #1 审查第 4–6 条（core 类型隔离、Math.random 守卫、Dir 收紧）。M0 已合并（PR #1）。
+**M1a 已完成，已提 PR #2，等待大脑审查。** 内容：`src/core/` 的 rules / rng（mulberry32）/ generator（增量检环）/ solver + replay；另含 PR #1 审查第 4–6 条（core 类型隔离、Math.random 守卫、Dir 收紧）。M0 已合并（PR #1）。
 
 ## 已完成
 
