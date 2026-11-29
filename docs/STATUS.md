@@ -6,7 +6,7 @@
 
 ## 当前阶段
 
-**M1b 已完成，已提 PR，等待大脑审查。** 内容：OpenJLPT N5 词表 674 词（`data/words/n5.json`，固定 commit、原始数据已入库）；Noto Sans JP 字形 mask + 背景图 + 预览图；12 个候选词 × 3 seed 关卡全部可解且 ≥ 30 箭头。M1a 已合并（PR #2）。M1a 已交付 `src/core/` 的 rules / rng（mulberry32）/ generator（增量检环）/ solver + replay。M0 已合并（PR #1）。
+**M1b 已完成，已提 PR #3，等待大脑审查（另有 25 个二进制文件待 symbi 网页上传，见 PR 说明）。** 内容：OpenJLPT N5 词表 674 词（`data/words/n5.json`，固定 commit、原始数据已入库）；Noto Sans JP 字形 mask + 背景图 + 预览图；12 个候选词 × 3 seed 关卡全部可解且 ≥ 30 箭头。M1a 已合并（PR #2）。M1a 已交付 `src/core/` 的 rules / rng（mulberry32）/ generator（增量检环）/ solver + replay。M0 已合并（PR #1）。
 
 ## 已完成
 
