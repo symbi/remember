@@ -29,3 +29,4 @@ Muse 的 GitHub App 没有 `workflows` 权限，推送 `.github/workflows/ci.yml
   失败的 run 点 Re-run，CI 跑绿后本问题关闭。
 
 - 2026-11-29 17:02 JST：产品负责人称已重新认证，Muse 推此小提交触发 CI 重跑核验。
+- 2026-11-29 17:03 JST：重新认证后 Muse 触发重跑，push 与 pull_request 两次 CI 均为 success（runs 46240772832 / 46240777684）。Q-001 关闭：CI 文件已落位且 CI 跑绿，M0 验收项全部完成。
