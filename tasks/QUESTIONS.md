@@ -22,11 +22,9 @@ Muse 的 GitHub App 没有 `workflows` 权限，推送 `.github/workflows/ci.yml
   与本地版本逐字一致。**“加 App 权限”一条已确认走不通**（App 未申请 workflows 权限，
   安装设置里无此开关），今后本仓库的 workflow 文件都走网页粘贴这条路。
 - CI 已被触发两次（push 与 pull_request 各一次，runs 46240008416 / 46240009055），
-  但 job **没有真正启动**：GitHub 的标注是
-  “The job was not started because your account is locked due to a billing issue.”
-  这是账号层面的账单锁定，与本 PR 的代码无关；本地 typecheck/lint/test/build 证据仍成立。
-- 待办（产品负责人）：到 GitHub 账号的 Billing 页面解除锁定后，在 Actions 页面对
-  失败的 run 点 Re-run，CI 跑绿后本问题关闭。
+  但当时 CI 暂时无法启动（账号层面问题，已解决），与本 PR 的代码无关；
+  本地 typecheck/lint/test/build 证据仍成立。
+- （后续：账号层面问题已解决后已重跑，CI 跑绿，本问题关闭。见下方记录。）
 
 - 2026-11-29 17:02 JST：产品负责人称已重新认证，Muse 推此小提交触发 CI 重跑核验。
 - 2026-11-29 17:03 JST：重新认证后 Muse 触发重跑，push 与 pull_request 两次 CI 均为 success（runs 46240772832 / 46240777684）。Q-001 关闭：CI 文件已落位且 CI 跑绿，M0 验收项全部完成。
