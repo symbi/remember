@@ -1,8 +1,9 @@
 /** A grid cell as [x, y]. */
 export type Cell = [x: number, y: number];
 
-/** A direction as [dx, dy]; one of the four cardinal directions. */
-export type Dir = [dx: number, dy: number];
+/** A direction as [dx, dy]; exactly one of the four cardinal directions. */
+export type Dir =
+  readonly [1, 0] | readonly [-1, 0] | readonly [0, 1] | readonly [0, -1];
 
 export interface Arrow {
   id: number;

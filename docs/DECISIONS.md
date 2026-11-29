@@ -16,6 +16,6 @@
 
 ## 待定
 
-- **Q-001** App 还是小程序先做（D-004）
-- **Q-002** 是否加“复习模式 / 错词本”“笔顺模式”（暂放 backlog）
-- **Q-003** 部署位置（GitHub Pages / Cloudflare Pages / 其他）
+- **P-001** App 还是小程序先做（D-004）
+- **P-002** 是否加“复习模式 / 错词本”“笔顺模式”（暂放 backlog）
+- **P-003** 部署位置（GitHub Pages / Cloudflare Pages / 其他）

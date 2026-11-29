@@ -2,11 +2,11 @@
 
 > 谁最后动手，谁更新这个文件。保持简短、保持最新。
 
-**最后更新**：2026-11-29（Muse，M0）
+**最后更新**：2026-11-29（Muse，M1a）
 
 ## 当前阶段
 
-**M0 项目骨架已完成，已提 PR，等待大脑审查。** M0 只搭骨架（Vite + TS strict + Vitest + ESLint/Prettier + CI + `src/core/types.ts` + 分层守卫），未写任何游戏逻辑。
+**M1a 已完成，已提 PR，等待大脑审查。** 内容：`src/core/` 的 rules / rng（mulberry32）/ generator（增量检环）/ solver + replay；另含 PR #1 审查第 4–6 条（core 类型隔离、Math.random 守卫、Dir 收紧）。M0 已合并（PR #1）。
 
 ## 已完成
 
@@ -14,7 +14,7 @@
 - 设计规格 `docs/DESIGN.md` v0.2
 - 协作机制：`AGENTS.md`、`STATUS.md`、`DECISIONS.md`、`REVIEW-CHECKLIST.md`、`IDEAS.md`
 - 调研词表与音频的开源来源（DECISIONS D-005、D-006，`LICENSES.md`）
-- **M0 项目骨架已完成**（PR #1）：Vite + TypeScript strict、Vitest、ESLint + Prettier、CI（typecheck/lint/test）、DESIGN 第 4 节目录、`src/core/types.ts` 基础类型、分层守卫（ESLint `no-restricted-globals` + 守卫测试，故意写入 `document.title` 时两者都失败，证据见 PR 描述）
+- **M0 项目骨架已完成并合并**（PR #1，squash 合并入 main）：Vite + TypeScript strict、Vitest、ESLint + Prettier、CI（typecheck/lint/test）、DESIGN 第 4 节目录、`src/core/types.ts` 基础类型、分层守卫（ESLint `no-restricted-globals` + 守卫测试，故意写入 `document.title` 时两者都失败，证据见 PR 描述）
 - **任务已写好**：`tasks/M0` → `M1a` → `M1b` → `M2` → `M3`（顺序和依赖见 `tasks/README.md`）
 
 ## MVP 目标
@@ -23,8 +23,8 @@
 
 ## 下一步（按顺序）
 
-1. **大脑**：审查 M0 的 PR（对照 `docs/REVIEW-CHECKLIST.md`）。
-2. **Muse**：M0 合并后开始 M1a。
+1. **大脑**：审查 M1a 的 PR（对照 `docs/REVIEW-CHECKLIST.md`）。
+2. **Muse**：M1a 合并后开始 M1b（N5 词表 + 字形 mask + 关卡）。
 3. **Muse**：M1a → M1b → M2；M3 的找音频部分可与 M1 并行。
 4. 并行（不依赖代码）：核对音频与词表的许可证原文（M3 / M1b 里已包含）。
 
