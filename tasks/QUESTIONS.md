@@ -27,3 +27,5 @@ Muse 的 GitHub App 没有 `workflows` 权限，推送 `.github/workflows/ci.yml
   这是账号层面的账单锁定，与本 PR 的代码无关；本地 typecheck/lint/test/build 证据仍成立。
 - 待办（产品负责人）：到 GitHub 账号的 Billing 页面解除锁定后，在 Actions 页面对
   失败的 run 点 Re-run，CI 跑绿后本问题关闭。
+
+- 2026-11-29 17:02 JST：产品负责人称已重新认证，Muse 推此小提交触发 CI 重跑核验。
