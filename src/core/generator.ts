@@ -178,6 +178,15 @@ export function generateLevel(input: GenerateInput): Level {
     attempts++;
   }
 
-  level.solution = solve(level) ?? [];
+  const solution = solve(level);
+  if (solution === null) {
+    // By construction this cannot happen: the incremental cycle check
+    // keeps the dependency graph acyclic, and an acyclic level is always
+    // solvable. A null here means that invariant was broken - a bug, not
+    // a level anyone should ship - so fail loudly instead of returning
+    // an unsolvable level with an empty solution.
+    throw new Error("generator invariant violated: level is unsolvable");
+  }
+  level.solution = solution;
   return level;
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { generateLevel } from "../src/core/generator";
-import { cellKey, headCell, ray } from "../src/core/rules";
 import { replay, solve } from "../src/core/solver";
+import { validateLevel } from "../src/core/validate";
 import type { Level } from "../src/core/types";
 
 function rectMask(cols: number, rows: number): boolean[][] {
@@ -25,39 +25,7 @@ function sparseLinesMask(cols: number, rows: number): boolean[][] {
 }
 
 function expectValidLevel(level: Level, mask: boolean[][]): void {
-  const seen = new Set<string>();
-  for (const arrow of level.arrows) {
-    const own = new Set<string>();
-    arrow.cells.forEach(([x, y], i) => {
-      expect(mask[y]?.[x], `arrow ${arrow.id} cell ${x},${y} in mask`).toBe(
-        true,
-      );
-      const key = cellKey(x, y);
-      expect(seen.has(key), `cell ${key} not shared by two arrows`).toBe(false);
-      expect(own.has(key), `arrow ${arrow.id} does not self-intersect`).toBe(
-        false,
-      );
-      seen.add(key);
-      own.add(key);
-      if (i > 0) {
-        const prev = arrow.cells[i - 1] as [number, number];
-        expect(Math.abs(x - prev[0]) + Math.abs(y - prev[1])).toBe(1);
-      }
-    });
-    if (arrow.cells.length >= 2) {
-      const last = arrow.cells[arrow.cells.length - 1] as [number, number];
-      const prev = arrow.cells[arrow.cells.length - 2] as [number, number];
-      expect(arrow.dir).toEqual([last[0] - prev[0], last[1] - prev[1]]);
-    }
-    const ownCells = new Set(arrow.cells.map(([x, y]) => cellKey(x, y)));
-    for (const [x, y] of ray(arrow, level.grid)) {
-      expect(
-        ownCells.has(cellKey(x, y)),
-        `arrow ${arrow.id} ray does not cross its own body`,
-      ).toBe(false);
-    }
-    void headCell;
-  }
+  expect(validateLevel(level, mask)).toEqual([]);
 }
 
 describe("generateLevel solvability", () => {

@@ -97,3 +97,50 @@ describe("solve on a dead level", () => {
     expect(solve(dead)).toBeNull();
   });
 });
+
+describe("validateLevel", () => {
+  it("reports overlapping cells and a wrong dir, and accepts a good level", async () => {
+    const { validateLevel } = await import("../src/core/validate");
+    const bad = levelOf([
+      {
+        id: 0,
+        cells: [
+          [0, 0],
+          [1, 0],
+        ],
+        dir: [0, 1],
+      },
+      {
+        id: 1,
+        cells: [
+          [1, 0],
+          [1, 1],
+        ],
+        dir: [0, 1],
+      },
+    ]);
+    const errors = validateLevel(bad);
+    expect(errors.some((e) => e.includes("shared"))).toBe(true);
+    expect(errors.some((e) => e.includes("dir"))).toBe(true);
+    const good = levelOf([
+      {
+        id: 0,
+        cells: [
+          [0, 0],
+          [1, 0],
+        ],
+        dir: [1, 0],
+      },
+      {
+        id: 1,
+        cells: [
+          [3, 0],
+          [3, 1],
+        ],
+        dir: [0, 1],
+      },
+    ]);
+    good.solution = [1, 0];
+    expect(validateLevel(good)).toEqual([]);
+  });
+});

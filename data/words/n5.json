@@ -1,0 +1,5394 @@
+[
+  {
+    "id": "n5-0001",
+    "level": "N5",
+    "text": "会う",
+    "reading": "あう",
+    "meaning_en": "to meet",
+    "audio": "n5-0001"
+  },
+  {
+    "id": "n5-0002",
+    "level": "N5",
+    "text": "青",
+    "reading": "あお",
+    "meaning_en": "blue",
+    "audio": "n5-0002"
+  },
+  {
+    "id": "n5-0003",
+    "level": "N5",
+    "text": "青い",
+    "reading": "あおい",
+    "meaning_en": "blue",
+    "audio": "n5-0003"
+  },
+  {
+    "id": "n5-0004",
+    "level": "N5",
+    "text": "赤",
+    "reading": "あか",
+    "meaning_en": "red",
+    "audio": "n5-0004"
+  },
+  {
+    "id": "n5-0005",
+    "level": "N5",
+    "text": "赤い",
+    "reading": "あかい",
+    "meaning_en": "red",
+    "audio": "n5-0005"
+  },
+  {
+    "id": "n5-0006",
+    "level": "N5",
+    "text": "明るい",
+    "reading": "あかるい",
+    "meaning_en": "bright",
+    "audio": "n5-0006"
+  },
+  {
+    "id": "n5-0007",
+    "level": "N5",
+    "text": "秋",
+    "reading": "あき",
+    "meaning_en": "autumn",
+    "audio": "n5-0007"
+  },
+  {
+    "id": "n5-0008",
+    "level": "N5",
+    "text": "開く",
+    "reading": "あく",
+    "meaning_en": "to open; to become open",
+    "audio": "n5-0008"
+  },
+  {
+    "id": "n5-0009",
+    "level": "N5",
+    "text": "開ける",
+    "reading": "あける",
+    "meaning_en": "to open",
+    "audio": "n5-0009"
+  },
+  {
+    "id": "n5-0010",
+    "level": "N5",
+    "text": "上げる",
+    "reading": "あげる",
+    "meaning_en": "to give",
+    "audio": "n5-0010"
+  },
+  {
+    "id": "n5-0011",
+    "level": "N5",
+    "text": "朝",
+    "reading": "あさ",
+    "meaning_en": "morning",
+    "audio": "n5-0011"
+  },
+  {
+    "id": "n5-0012",
+    "level": "N5",
+    "text": "朝ごはん",
+    "reading": "あさごはん",
+    "meaning_en": "breakfast",
+    "audio": "n5-0012"
+  },
+  {
+    "id": "n5-0013",
+    "level": "N5",
+    "text": "あさって",
+    "reading": "あさって",
+    "meaning_en": "day after tomorrow",
+    "audio": "n5-0013"
+  },
+  {
+    "id": "n5-0014",
+    "level": "N5",
+    "text": "足",
+    "reading": "あし",
+    "meaning_en": "foot; leg",
+    "audio": "n5-0014"
+  },
+  {
+    "id": "n5-0015",
+    "level": "N5",
+    "text": "明日",
+    "reading": "あした",
+    "meaning_en": "tomorrow",
+    "audio": "n5-0015"
+  },
+  {
+    "id": "n5-0016",
+    "level": "N5",
+    "text": "あそこ",
+    "reading": "あそこ",
+    "meaning_en": "over there",
+    "audio": "n5-0016"
+  },
+  {
+    "id": "n5-0017",
+    "level": "N5",
+    "text": "遊ぶ",
+    "reading": "あそぶ",
+    "meaning_en": "to play; to make a visit",
+    "audio": "n5-0017"
+  },
+  {
+    "id": "n5-0018",
+    "level": "N5",
+    "text": "暖かい",
+    "reading": "あたたかい",
+    "meaning_en": "warm",
+    "audio": "n5-0018"
+  },
+  {
+    "id": "n5-0019",
+    "level": "N5",
+    "text": "頭",
+    "reading": "あたま",
+    "meaning_en": "head",
+    "audio": "n5-0019"
+  },
+  {
+    "id": "n5-0020",
+    "level": "N5",
+    "text": "新しい",
+    "reading": "あたらしい",
+    "meaning_en": "new",
+    "audio": "n5-0020"
+  },
+  {
+    "id": "n5-0021",
+    "level": "N5",
+    "text": "あちら",
+    "reading": "あちら",
+    "meaning_en": "there",
+    "audio": "n5-0021"
+  },
+  {
+    "id": "n5-0022",
+    "level": "N5",
+    "text": "厚い",
+    "reading": "あつい",
+    "meaning_en": "kind; deep; thick",
+    "audio": "n5-0022"
+  },
+  {
+    "id": "n5-0023",
+    "level": "N5",
+    "text": "暑い",
+    "reading": "あつい",
+    "meaning_en": "hot",
+    "audio": "n5-0023"
+  },
+  {
+    "id": "n5-0024",
+    "level": "N5",
+    "text": "熱い",
+    "reading": "あつい",
+    "meaning_en": "hot to the touch",
+    "audio": "n5-0024"
+  },
+  {
+    "id": "n5-0025",
+    "level": "N5",
+    "text": "あっち",
+    "reading": "あっち",
+    "meaning_en": "over there",
+    "audio": "n5-0025"
+  },
+  {
+    "id": "n5-0026",
+    "level": "N5",
+    "text": "後",
+    "reading": "あと",
+    "meaning_en": "afterwards",
+    "audio": "n5-0026"
+  },
+  {
+    "id": "n5-0027",
+    "level": "N5",
+    "text": "あなた",
+    "reading": "あなた",
+    "meaning_en": "you",
+    "audio": "n5-0027"
+  },
+  {
+    "id": "n5-0028",
+    "level": "N5",
+    "text": "兄",
+    "reading": "あに",
+    "meaning_en": "(humble) older brother",
+    "audio": "n5-0028"
+  },
+  {
+    "id": "n5-0029",
+    "level": "N5",
+    "text": "姉",
+    "reading": "あね",
+    "meaning_en": "(humble) older sister",
+    "audio": "n5-0029"
+  },
+  {
+    "id": "n5-0030",
+    "level": "N5",
+    "text": "あの",
+    "reading": "あの",
+    "meaning_en": "that over there",
+    "audio": "n5-0030"
+  },
+  {
+    "id": "n5-0031",
+    "level": "N5",
+    "text": "アパート",
+    "reading": "アパート",
+    "meaning_en": "apartment",
+    "audio": "n5-0031"
+  },
+  {
+    "id": "n5-0032",
+    "level": "N5",
+    "text": "あびる",
+    "reading": "あびる",
+    "meaning_en": "to bathe; to shower",
+    "audio": "n5-0032"
+  },
+  {
+    "id": "n5-0033",
+    "level": "N5",
+    "text": "危ない",
+    "reading": "あぶない",
+    "meaning_en": "dangerous",
+    "audio": "n5-0033"
+  },
+  {
+    "id": "n5-0034",
+    "level": "N5",
+    "text": "甘い",
+    "reading": "あまい",
+    "meaning_en": "sweet",
+    "audio": "n5-0034"
+  },
+  {
+    "id": "n5-0035",
+    "level": "N5",
+    "text": "あまり",
+    "reading": "あまり",
+    "meaning_en": "not very",
+    "audio": "n5-0035"
+  },
+  {
+    "id": "n5-0036",
+    "level": "N5",
+    "text": "飴",
+    "reading": "あめ",
+    "meaning_en": "candy",
+    "audio": "n5-0036"
+  },
+  {
+    "id": "n5-0037",
+    "level": "N5",
+    "text": "雨",
+    "reading": "あめ",
+    "meaning_en": "rain",
+    "audio": "n5-0037"
+  },
+  {
+    "id": "n5-0038",
+    "level": "N5",
+    "text": "洗う",
+    "reading": "あらう",
+    "meaning_en": "to wash",
+    "audio": "n5-0038"
+  },
+  {
+    "id": "n5-0039",
+    "level": "N5",
+    "text": "ありがとう",
+    "reading": "ありがとう",
+    "meaning_en": "Thank you",
+    "audio": "n5-0039"
+  },
+  {
+    "id": "n5-0040",
+    "level": "N5",
+    "text": "ある",
+    "reading": "ある",
+    "meaning_en": "to be; to have (used for inanimate objects)",
+    "audio": "n5-0040"
+  },
+  {
+    "id": "n5-0041",
+    "level": "N5",
+    "text": "歩く",
+    "reading": "あるく",
+    "meaning_en": "to walk",
+    "audio": "n5-0041"
+  },
+  {
+    "id": "n5-0042",
+    "level": "N5",
+    "text": "あれ",
+    "reading": "あれ",
+    "meaning_en": "that",
+    "audio": "n5-0042"
+  },
+  {
+    "id": "n5-0043",
+    "level": "N5",
+    "text": "いい",
+    "reading": "いい",
+    "meaning_en": "good",
+    "audio": "n5-0043"
+  },
+  {
+    "id": "n5-0044",
+    "level": "N5",
+    "text": "いいえ",
+    "reading": "いいえ",
+    "meaning_en": "no",
+    "audio": "n5-0044"
+  },
+  {
+    "id": "n5-0045",
+    "level": "N5",
+    "text": "言う",
+    "reading": "いう",
+    "meaning_en": "to say",
+    "audio": "n5-0045"
+  },
+  {
+    "id": "n5-0046",
+    "level": "N5",
+    "text": "家",
+    "reading": "いえ",
+    "meaning_en": "house",
+    "audio": "n5-0046"
+  },
+  {
+    "id": "n5-0047",
+    "level": "N5",
+    "text": "いかが",
+    "reading": "いかが",
+    "meaning_en": "how",
+    "audio": "n5-0047"
+  },
+  {
+    "id": "n5-0048",
+    "level": "N5",
+    "text": "行く",
+    "reading": "いく",
+    "meaning_en": "to go",
+    "audio": "n5-0048"
+  },
+  {
+    "id": "n5-0049",
+    "level": "N5",
+    "text": "いくつ",
+    "reading": "いくつ",
+    "meaning_en": "how many?; how old?",
+    "audio": "n5-0049"
+  },
+  {
+    "id": "n5-0050",
+    "level": "N5",
+    "text": "いくら",
+    "reading": "いくら",
+    "meaning_en": "how much?",
+    "audio": "n5-0050"
+  },
+  {
+    "id": "n5-0051",
+    "level": "N5",
+    "text": "池",
+    "reading": "いけ",
+    "meaning_en": "pond",
+    "audio": "n5-0051"
+  },
+  {
+    "id": "n5-0052",
+    "level": "N5",
+    "text": "医者",
+    "reading": "いしゃ",
+    "meaning_en": "medical doctor",
+    "audio": "n5-0052"
+  },
+  {
+    "id": "n5-0053",
+    "level": "N5",
+    "text": "いす",
+    "reading": "いす",
+    "meaning_en": "chair",
+    "audio": "n5-0053"
+  },
+  {
+    "id": "n5-0054",
+    "level": "N5",
+    "text": "忙しい",
+    "reading": "いそがしい",
+    "meaning_en": "busy; irritated",
+    "audio": "n5-0054"
+  },
+  {
+    "id": "n5-0055",
+    "level": "N5",
+    "text": "痛い",
+    "reading": "いたい",
+    "meaning_en": "painful",
+    "audio": "n5-0055"
+  },
+  {
+    "id": "n5-0056",
+    "level": "N5",
+    "text": "いただきます",
+    "reading": "いただきます",
+    "meaning_en": "expression of gratitude before meals",
+    "audio": "n5-0056"
+  },
+  {
+    "id": "n5-0057",
+    "level": "N5",
+    "text": "一",
+    "reading": "いち",
+    "meaning_en": "one",
+    "audio": "n5-0057"
+  },
+  {
+    "id": "n5-0058",
+    "level": "N5",
+    "text": "一日",
+    "reading": "いちにち",
+    "meaning_en": "one day; first of month",
+    "audio": "n5-0058"
+  },
+  {
+    "id": "n5-0059",
+    "level": "N5",
+    "text": "いちばん",
+    "reading": "いちばん",
+    "meaning_en": "best; first",
+    "audio": "n5-0059"
+  },
+  {
+    "id": "n5-0060",
+    "level": "N5",
+    "text": "いつ",
+    "reading": "いつ",
+    "meaning_en": "when",
+    "audio": "n5-0060"
+  },
+  {
+    "id": "n5-0061",
+    "level": "N5",
+    "text": "五日",
+    "reading": "いつか",
+    "meaning_en": "five days; fifth day",
+    "audio": "n5-0061"
+  },
+  {
+    "id": "n5-0062",
+    "level": "N5",
+    "text": "一緒",
+    "reading": "いっしょ",
+    "meaning_en": "together",
+    "audio": "n5-0062"
+  },
+  {
+    "id": "n5-0063",
+    "level": "N5",
+    "text": "五つ",
+    "reading": "いつつ",
+    "meaning_en": "five",
+    "audio": "n5-0063"
+  },
+  {
+    "id": "n5-0064",
+    "level": "N5",
+    "text": "いつも",
+    "reading": "いつも",
+    "meaning_en": "always",
+    "audio": "n5-0064"
+  },
+  {
+    "id": "n5-0065",
+    "level": "N5",
+    "text": "犬",
+    "reading": "いぬ",
+    "meaning_en": "dog",
+    "audio": "n5-0065"
+  },
+  {
+    "id": "n5-0066",
+    "level": "N5",
+    "text": "今",
+    "reading": "いま",
+    "meaning_en": "now",
+    "audio": "n5-0066"
+  },
+  {
+    "id": "n5-0067",
+    "level": "N5",
+    "text": "意味",
+    "reading": "いみ",
+    "meaning_en": "meaning",
+    "audio": "n5-0067"
+  },
+  {
+    "id": "n5-0068",
+    "level": "N5",
+    "text": "妹",
+    "reading": "いもうと",
+    "meaning_en": "(humble) younger sister",
+    "audio": "n5-0068"
+  },
+  {
+    "id": "n5-0069",
+    "level": "N5",
+    "text": "嫌",
+    "reading": "いや",
+    "meaning_en": "unpleasant",
+    "audio": "n5-0069"
+  },
+  {
+    "id": "n5-0070",
+    "level": "N5",
+    "text": "入口",
+    "reading": "いりぐち",
+    "meaning_en": "entrance",
+    "audio": "n5-0070"
+  },
+  {
+    "id": "n5-0071",
+    "level": "N5",
+    "text": "いる",
+    "reading": "いる",
+    "meaning_en": "to be; to have (used for people and animals)",
+    "audio": "n5-0071"
+  },
+  {
+    "id": "n5-0072",
+    "level": "N5",
+    "text": "要る",
+    "reading": "いる",
+    "meaning_en": "to need",
+    "audio": "n5-0072"
+  },
+  {
+    "id": "n5-0073",
+    "level": "N5",
+    "text": "入れる",
+    "reading": "いれる",
+    "meaning_en": "to put in",
+    "audio": "n5-0073"
+  },
+  {
+    "id": "n5-0074",
+    "level": "N5",
+    "text": "色",
+    "reading": "いろ",
+    "meaning_en": "colour",
+    "audio": "n5-0074"
+  },
+  {
+    "id": "n5-0075",
+    "level": "N5",
+    "text": "いろいろ",
+    "reading": "いろいろ",
+    "meaning_en": "various",
+    "audio": "n5-0075"
+  },
+  {
+    "id": "n5-0076",
+    "level": "N5",
+    "text": "上",
+    "reading": "うえ",
+    "meaning_en": "on top of",
+    "audio": "n5-0076"
+  },
+  {
+    "id": "n5-0077",
+    "level": "N5",
+    "text": "後ろ",
+    "reading": "うしろ",
+    "meaning_en": "behind",
+    "audio": "n5-0077"
+  },
+  {
+    "id": "n5-0078",
+    "level": "N5",
+    "text": "薄い",
+    "reading": "うすい",
+    "meaning_en": "thin; weak",
+    "audio": "n5-0078"
+  },
+  {
+    "id": "n5-0079",
+    "level": "N5",
+    "text": "歌",
+    "reading": "うた",
+    "meaning_en": "song",
+    "audio": "n5-0079"
+  },
+  {
+    "id": "n5-0080",
+    "level": "N5",
+    "text": "歌う",
+    "reading": "うたう",
+    "meaning_en": "to sing",
+    "audio": "n5-0080"
+  },
+  {
+    "id": "n5-0081",
+    "level": "N5",
+    "text": "生まれる",
+    "reading": "うまれる",
+    "meaning_en": "to be born",
+    "audio": "n5-0081"
+  },
+  {
+    "id": "n5-0082",
+    "level": "N5",
+    "text": "海",
+    "reading": "うみ",
+    "meaning_en": "sea",
+    "audio": "n5-0082"
+  },
+  {
+    "id": "n5-0083",
+    "level": "N5",
+    "text": "売る",
+    "reading": "うる",
+    "meaning_en": "to sell",
+    "audio": "n5-0083"
+  },
+  {
+    "id": "n5-0084",
+    "level": "N5",
+    "text": "煩い",
+    "reading": "うるさい",
+    "meaning_en": "noisy; annoying",
+    "audio": "n5-0084"
+  },
+  {
+    "id": "n5-0085",
+    "level": "N5",
+    "text": "上着",
+    "reading": "うわぎ",
+    "meaning_en": "jacket",
+    "audio": "n5-0085"
+  },
+  {
+    "id": "n5-0086",
+    "level": "N5",
+    "text": "絵",
+    "reading": "え",
+    "meaning_en": "picture",
+    "audio": "n5-0086"
+  },
+  {
+    "id": "n5-0087",
+    "level": "N5",
+    "text": "映画",
+    "reading": "えいが",
+    "meaning_en": "movie",
+    "audio": "n5-0087"
+  },
+  {
+    "id": "n5-0088",
+    "level": "N5",
+    "text": "映画館",
+    "reading": "えいがかん",
+    "meaning_en": "cinema",
+    "audio": "n5-0088"
+  },
+  {
+    "id": "n5-0089",
+    "level": "N5",
+    "text": "英語",
+    "reading": "えいご",
+    "meaning_en": "English language",
+    "audio": "n5-0089"
+  },
+  {
+    "id": "n5-0090",
+    "level": "N5",
+    "text": "ええ",
+    "reading": "ええ",
+    "meaning_en": "yes",
+    "audio": "n5-0090"
+  },
+  {
+    "id": "n5-0091",
+    "level": "N5",
+    "text": "駅",
+    "reading": "えき",
+    "meaning_en": "station",
+    "audio": "n5-0091"
+  },
+  {
+    "id": "n5-0092",
+    "level": "N5",
+    "text": "エレベーター",
+    "reading": "エレベーター",
+    "meaning_en": "elevator",
+    "audio": "n5-0092"
+  },
+  {
+    "id": "n5-0093",
+    "level": "N5",
+    "text": "鉛筆",
+    "reading": "えんぴつ",
+    "meaning_en": "pencil",
+    "audio": "n5-0093"
+  },
+  {
+    "id": "n5-0094",
+    "level": "N5",
+    "text": "おいしい",
+    "reading": "おいしい",
+    "meaning_en": "delicious",
+    "audio": "n5-0094"
+  },
+  {
+    "id": "n5-0095",
+    "level": "N5",
+    "text": "多い",
+    "reading": "おおい",
+    "meaning_en": "many",
+    "audio": "n5-0095"
+  },
+  {
+    "id": "n5-0096",
+    "level": "N5",
+    "text": "大きい",
+    "reading": "おおきい",
+    "meaning_en": "big",
+    "audio": "n5-0096"
+  },
+  {
+    "id": "n5-0097",
+    "level": "N5",
+    "text": "大きな",
+    "reading": "おおきな",
+    "meaning_en": "big",
+    "audio": "n5-0097"
+  },
+  {
+    "id": "n5-0098",
+    "level": "N5",
+    "text": "大勢",
+    "reading": "おおぜい",
+    "meaning_en": "great number of people",
+    "audio": "n5-0098"
+  },
+  {
+    "id": "n5-0099",
+    "level": "N5",
+    "text": "お母さん",
+    "reading": "おかあさん",
+    "meaning_en": "(honorable) mother",
+    "audio": "n5-0099"
+  },
+  {
+    "id": "n5-0100",
+    "level": "N5",
+    "text": "お菓子",
+    "reading": "おかし",
+    "meaning_en": "sweets; candy",
+    "audio": "n5-0100"
+  },
+  {
+    "id": "n5-0101",
+    "level": "N5",
+    "text": "お金",
+    "reading": "おかね",
+    "meaning_en": "money",
+    "audio": "n5-0101"
+  },
+  {
+    "id": "n5-0102",
+    "level": "N5",
+    "text": "起きる",
+    "reading": "おきる",
+    "meaning_en": "to get up",
+    "audio": "n5-0102"
+  },
+  {
+    "id": "n5-0103",
+    "level": "N5",
+    "text": "置く",
+    "reading": "おく",
+    "meaning_en": "to put",
+    "audio": "n5-0103"
+  },
+  {
+    "id": "n5-0104",
+    "level": "N5",
+    "text": "奥さん",
+    "reading": "おくさん",
+    "meaning_en": "(honorable) wife",
+    "audio": "n5-0104"
+  },
+  {
+    "id": "n5-0105",
+    "level": "N5",
+    "text": "お酒",
+    "reading": "おさけ",
+    "meaning_en": "alcohol; rice wine",
+    "audio": "n5-0105"
+  },
+  {
+    "id": "n5-0106",
+    "level": "N5",
+    "text": "お皿",
+    "reading": "おさら",
+    "meaning_en": "plate; dish",
+    "audio": "n5-0106"
+  },
+  {
+    "id": "n5-0107",
+    "level": "N5",
+    "text": "お祖父さん",
+    "reading": "おじいさん",
+    "meaning_en": "grandfather; male senior citizen",
+    "audio": "n5-0107"
+  },
+  {
+    "id": "n5-0108",
+    "level": "N5",
+    "text": "教える",
+    "reading": "おしえる",
+    "meaning_en": "to teach; to tell",
+    "audio": "n5-0108"
+  },
+  {
+    "id": "n5-0109",
+    "level": "N5",
+    "text": "押す",
+    "reading": "おす",
+    "meaning_en": "to push; to stamp something",
+    "audio": "n5-0109"
+  },
+  {
+    "id": "n5-0110",
+    "level": "N5",
+    "text": "遅い",
+    "reading": "おそい",
+    "meaning_en": "late; slow",
+    "audio": "n5-0110"
+  },
+  {
+    "id": "n5-0111",
+    "level": "N5",
+    "text": "お茶",
+    "reading": "おちゃ",
+    "meaning_en": "green tea",
+    "audio": "n5-0111"
+  },
+  {
+    "id": "n5-0112",
+    "level": "N5",
+    "text": "お手洗い",
+    "reading": "おてあらい",
+    "meaning_en": "bathroom",
+    "audio": "n5-0112"
+  },
+  {
+    "id": "n5-0113",
+    "level": "N5",
+    "text": "お父さん",
+    "reading": "おとうさん",
+    "meaning_en": "(honorable) father",
+    "audio": "n5-0113"
+  },
+  {
+    "id": "n5-0114",
+    "level": "N5",
+    "text": "弟",
+    "reading": "おとうと",
+    "meaning_en": "younger brother",
+    "audio": "n5-0114"
+  },
+  {
+    "id": "n5-0115",
+    "level": "N5",
+    "text": "男",
+    "reading": "おとこ",
+    "meaning_en": "man",
+    "audio": "n5-0115"
+  },
+  {
+    "id": "n5-0116",
+    "level": "N5",
+    "text": "男の子",
+    "reading": "おとこのこ",
+    "meaning_en": "boy",
+    "audio": "n5-0116"
+  },
+  {
+    "id": "n5-0117",
+    "level": "N5",
+    "text": "一昨日",
+    "reading": "おととい",
+    "meaning_en": "day before yesterday",
+    "audio": "n5-0117"
+  },
+  {
+    "id": "n5-0118",
+    "level": "N5",
+    "text": "一昨年",
+    "reading": "おととし",
+    "meaning_en": "year before last",
+    "audio": "n5-0118"
+  },
+  {
+    "id": "n5-0119",
+    "level": "N5",
+    "text": "大人",
+    "reading": "おとな",
+    "meaning_en": "adult",
+    "audio": "n5-0119"
+  },
+  {
+    "id": "n5-0120",
+    "level": "N5",
+    "text": "おなか",
+    "reading": "おなか",
+    "meaning_en": "stomach",
+    "audio": "n5-0120"
+  },
+  {
+    "id": "n5-0121",
+    "level": "N5",
+    "text": "同じ",
+    "reading": "おなじ",
+    "meaning_en": "same",
+    "audio": "n5-0121"
+  },
+  {
+    "id": "n5-0122",
+    "level": "N5",
+    "text": "お兄さん",
+    "reading": "おにいさん",
+    "meaning_en": "(honorable) older brother",
+    "audio": "n5-0122"
+  },
+  {
+    "id": "n5-0123",
+    "level": "N5",
+    "text": "お姉さん",
+    "reading": "おねえさん",
+    "meaning_en": "(honorable) older sister",
+    "audio": "n5-0123"
+  },
+  {
+    "id": "n5-0124",
+    "level": "N5",
+    "text": "お願いします",
+    "reading": "おねがいします",
+    "meaning_en": "please",
+    "audio": "n5-0124"
+  },
+  {
+    "id": "n5-0125",
+    "level": "N5",
+    "text": "おばあさん",
+    "reading": "おばあさん",
+    "meaning_en": "grandmother; female senior-citizen",
+    "audio": "n5-0125"
+  },
+  {
+    "id": "n5-0126",
+    "level": "N5",
+    "text": "伯母さん",
+    "reading": "おばさん",
+    "meaning_en": "aunt",
+    "audio": "n5-0126"
+  },
+  {
+    "id": "n5-0127",
+    "level": "N5",
+    "text": "おはよう",
+    "reading": "おはよう",
+    "meaning_en": "(abbreviation) Good morning",
+    "audio": "n5-0127"
+  },
+  {
+    "id": "n5-0128",
+    "level": "N5",
+    "text": "お風呂",
+    "reading": "おふろ",
+    "meaning_en": "bath",
+    "audio": "n5-0128"
+  },
+  {
+    "id": "n5-0129",
+    "level": "N5",
+    "text": "お弁当",
+    "reading": "おべんとう",
+    "meaning_en": "boxed lunch",
+    "audio": "n5-0129"
+  },
+  {
+    "id": "n5-0130",
+    "level": "N5",
+    "text": "覚える",
+    "reading": "おぼえる",
+    "meaning_en": "to remember",
+    "audio": "n5-0130"
+  },
+  {
+    "id": "n5-0131",
+    "level": "N5",
+    "text": "おまわりさん",
+    "reading": "おまわりさん",
+    "meaning_en": "friendly term for policeman",
+    "audio": "n5-0131"
+  },
+  {
+    "id": "n5-0132",
+    "level": "N5",
+    "text": "重い",
+    "reading": "おもい",
+    "meaning_en": "heavy",
+    "audio": "n5-0132"
+  },
+  {
+    "id": "n5-0133",
+    "level": "N5",
+    "text": "おもしろい",
+    "reading": "おもしろい",
+    "meaning_en": "interesting",
+    "audio": "n5-0133"
+  },
+  {
+    "id": "n5-0134",
+    "level": "N5",
+    "text": "泳ぐ",
+    "reading": "およぐ",
+    "meaning_en": "to swim",
+    "audio": "n5-0134"
+  },
+  {
+    "id": "n5-0135",
+    "level": "N5",
+    "text": "降りる",
+    "reading": "おりる",
+    "meaning_en": "to get off; to descend",
+    "audio": "n5-0135"
+  },
+  {
+    "id": "n5-0136",
+    "level": "N5",
+    "text": "終る",
+    "reading": "おわる",
+    "meaning_en": "to finish",
+    "audio": "n5-0136"
+  },
+  {
+    "id": "n5-0137",
+    "level": "N5",
+    "text": "音楽",
+    "reading": "おんがく",
+    "meaning_en": "music",
+    "audio": "n5-0137"
+  },
+  {
+    "id": "n5-0138",
+    "level": "N5",
+    "text": "女",
+    "reading": "おんな",
+    "meaning_en": "woman",
+    "audio": "n5-0138"
+  },
+  {
+    "id": "n5-0139",
+    "level": "N5",
+    "text": "女の子",
+    "reading": "おんなのこ",
+    "meaning_en": "girl",
+    "audio": "n5-0139"
+  },
+  {
+    "id": "n5-0140",
+    "level": "N5",
+    "text": "外国",
+    "reading": "がいこく",
+    "meaning_en": "foreign country",
+    "audio": "n5-0140"
+  },
+  {
+    "id": "n5-0141",
+    "level": "N5",
+    "text": "外国人",
+    "reading": "がいこくじん",
+    "meaning_en": "foreigner",
+    "audio": "n5-0141"
+  },
+  {
+    "id": "n5-0142",
+    "level": "N5",
+    "text": "会社",
+    "reading": "かいしゃ",
+    "meaning_en": "company",
+    "audio": "n5-0142"
+  },
+  {
+    "id": "n5-0143",
+    "level": "N5",
+    "text": "階段",
+    "reading": "かいだん",
+    "meaning_en": "stairs",
+    "audio": "n5-0143"
+  },
+  {
+    "id": "n5-0144",
+    "level": "N5",
+    "text": "買い物",
+    "reading": "かいもの",
+    "meaning_en": "shopping",
+    "audio": "n5-0144"
+  },
+  {
+    "id": "n5-0145",
+    "level": "N5",
+    "text": "買う",
+    "reading": "かう",
+    "meaning_en": "to buy",
+    "audio": "n5-0145"
+  },
+  {
+    "id": "n5-0146",
+    "level": "N5",
+    "text": "返す",
+    "reading": "かえす",
+    "meaning_en": "to return something",
+    "audio": "n5-0146"
+  },
+  {
+    "id": "n5-0147",
+    "level": "N5",
+    "text": "帰る",
+    "reading": "かえる",
+    "meaning_en": "to go back",
+    "audio": "n5-0147"
+  },
+  {
+    "id": "n5-0148",
+    "level": "N5",
+    "text": "かかる",
+    "reading": "かかる",
+    "meaning_en": "to take time or money",
+    "audio": "n5-0148"
+  },
+  {
+    "id": "n5-0149",
+    "level": "N5",
+    "text": "かぎ",
+    "reading": "かぎ",
+    "meaning_en": "key",
+    "audio": "n5-0149"
+  },
+  {
+    "id": "n5-0150",
+    "level": "N5",
+    "text": "書く",
+    "reading": "かく",
+    "meaning_en": "to write",
+    "audio": "n5-0150"
+  },
+  {
+    "id": "n5-0151",
+    "level": "N5",
+    "text": "学生",
+    "reading": "がくせい",
+    "meaning_en": "student",
+    "audio": "n5-0151"
+  },
+  {
+    "id": "n5-0152",
+    "level": "N5",
+    "text": "かける",
+    "reading": "かける",
+    "meaning_en": "to call by phone",
+    "audio": "n5-0152"
+  },
+  {
+    "id": "n5-0153",
+    "level": "N5",
+    "text": "傘",
+    "reading": "かさ",
+    "meaning_en": "umbrella",
+    "audio": "n5-0153"
+  },
+  {
+    "id": "n5-0154",
+    "level": "N5",
+    "text": "貸す",
+    "reading": "かす",
+    "meaning_en": "to lend",
+    "audio": "n5-0154"
+  },
+  {
+    "id": "n5-0155",
+    "level": "N5",
+    "text": "風",
+    "reading": "かぜ",
+    "meaning_en": "wind",
+    "audio": "n5-0155"
+  },
+  {
+    "id": "n5-0156",
+    "level": "N5",
+    "text": "風邪",
+    "reading": "かぜ",
+    "meaning_en": "a cold",
+    "audio": "n5-0156"
+  },
+  {
+    "id": "n5-0157",
+    "level": "N5",
+    "text": "家族",
+    "reading": "かぞく",
+    "meaning_en": "family",
+    "audio": "n5-0157"
+  },
+  {
+    "id": "n5-0158",
+    "level": "N5",
+    "text": "方",
+    "reading": "かた",
+    "meaning_en": "person; way of doing",
+    "audio": "n5-0158"
+  },
+  {
+    "id": "n5-0159",
+    "level": "N5",
+    "text": "学校",
+    "reading": "がっこう",
+    "meaning_en": "school",
+    "audio": "n5-0159"
+  },
+  {
+    "id": "n5-0160",
+    "level": "N5",
+    "text": "カップ",
+    "reading": "カップ",
+    "meaning_en": "cup",
+    "audio": "n5-0160"
+  },
+  {
+    "id": "n5-0161",
+    "level": "N5",
+    "text": "家庭",
+    "reading": "かてい",
+    "meaning_en": "household",
+    "audio": "n5-0161"
+  },
+  {
+    "id": "n5-0162",
+    "level": "N5",
+    "text": "角",
+    "reading": "かど",
+    "meaning_en": "a corner",
+    "audio": "n5-0162"
+  },
+  {
+    "id": "n5-0163",
+    "level": "N5",
+    "text": "かばん",
+    "reading": "かばん",
+    "meaning_en": "bag; basket",
+    "audio": "n5-0163"
+  },
+  {
+    "id": "n5-0164",
+    "level": "N5",
+    "text": "花瓶",
+    "reading": "かびん",
+    "meaning_en": "a vase",
+    "audio": "n5-0164"
+  },
+  {
+    "id": "n5-0165",
+    "level": "N5",
+    "text": "紙",
+    "reading": "かみ",
+    "meaning_en": "paper",
+    "audio": "n5-0165"
+  },
+  {
+    "id": "n5-0166",
+    "level": "N5",
+    "text": "カメラ",
+    "reading": "カメラ",
+    "meaning_en": "camera",
+    "audio": "n5-0166"
+  },
+  {
+    "id": "n5-0167",
+    "level": "N5",
+    "text": "火曜日",
+    "reading": "かようび",
+    "meaning_en": "Tuesday",
+    "audio": "n5-0167"
+  },
+  {
+    "id": "n5-0168",
+    "level": "N5",
+    "text": "辛い",
+    "reading": "からい",
+    "meaning_en": "spicy",
+    "audio": "n5-0168"
+  },
+  {
+    "id": "n5-0169",
+    "level": "N5",
+    "text": "体",
+    "reading": "からだ",
+    "meaning_en": "body",
+    "audio": "n5-0169"
+  },
+  {
+    "id": "n5-0170",
+    "level": "N5",
+    "text": "借りる",
+    "reading": "かりる",
+    "meaning_en": "to borrow",
+    "audio": "n5-0170"
+  },
+  {
+    "id": "n5-0171",
+    "level": "N5",
+    "text": "軽い",
+    "reading": "かるい",
+    "meaning_en": "light",
+    "audio": "n5-0171"
+  },
+  {
+    "id": "n5-0172",
+    "level": "N5",
+    "text": "カレー",
+    "reading": "カレー",
+    "meaning_en": "curry",
+    "audio": "n5-0172"
+  },
+  {
+    "id": "n5-0173",
+    "level": "N5",
+    "text": "カレンダー",
+    "reading": "カレンダー",
+    "meaning_en": "calendar",
+    "audio": "n5-0173"
+  },
+  {
+    "id": "n5-0174",
+    "level": "N5",
+    "text": "川",
+    "reading": "かわ",
+    "meaning_en": "river",
+    "audio": "n5-0174"
+  },
+  {
+    "id": "n5-0175",
+    "level": "N5",
+    "text": "かわいい",
+    "reading": "かわいい",
+    "meaning_en": "cute",
+    "audio": "n5-0175"
+  },
+  {
+    "id": "n5-0176",
+    "level": "N5",
+    "text": "漢字",
+    "reading": "かんじ",
+    "meaning_en": "Chinese character",
+    "audio": "n5-0176"
+  },
+  {
+    "id": "n5-0177",
+    "level": "N5",
+    "text": "木",
+    "reading": "き",
+    "meaning_en": "tree; wood",
+    "audio": "n5-0177"
+  },
+  {
+    "id": "n5-0178",
+    "level": "N5",
+    "text": "黄色",
+    "reading": "きいろ",
+    "meaning_en": "yellow",
+    "audio": "n5-0178"
+  },
+  {
+    "id": "n5-0179",
+    "level": "N5",
+    "text": "黄色い",
+    "reading": "きいろい",
+    "meaning_en": "yellow",
+    "audio": "n5-0179"
+  },
+  {
+    "id": "n5-0180",
+    "level": "N5",
+    "text": "消える",
+    "reading": "きえる",
+    "meaning_en": "to disappear",
+    "audio": "n5-0180"
+  },
+  {
+    "id": "n5-0181",
+    "level": "N5",
+    "text": "聞く",
+    "reading": "きく",
+    "meaning_en": "to hear; to listen to; to ask",
+    "audio": "n5-0181"
+  },
+  {
+    "id": "n5-0182",
+    "level": "N5",
+    "text": "北",
+    "reading": "きた",
+    "meaning_en": "north",
+    "audio": "n5-0182"
+  },
+  {
+    "id": "n5-0183",
+    "level": "N5",
+    "text": "ギター",
+    "reading": "ギター",
+    "meaning_en": "guitar",
+    "audio": "n5-0183"
+  },
+  {
+    "id": "n5-0184",
+    "level": "N5",
+    "text": "汚い",
+    "reading": "きたない",
+    "meaning_en": "dirty",
+    "audio": "n5-0184"
+  },
+  {
+    "id": "n5-0185",
+    "level": "N5",
+    "text": "喫茶店",
+    "reading": "きっさてん",
+    "meaning_en": "coffee lounge",
+    "audio": "n5-0185"
+  },
+  {
+    "id": "n5-0186",
+    "level": "N5",
+    "text": "切手",
+    "reading": "きって",
+    "meaning_en": "postage stamp",
+    "audio": "n5-0186"
+  },
+  {
+    "id": "n5-0187",
+    "level": "N5",
+    "text": "切符",
+    "reading": "きっぷ",
+    "meaning_en": "ticket",
+    "audio": "n5-0187"
+  },
+  {
+    "id": "n5-0188",
+    "level": "N5",
+    "text": "昨日",
+    "reading": "きのう",
+    "meaning_en": "yesterday",
+    "audio": "n5-0188"
+  },
+  {
+    "id": "n5-0189",
+    "level": "N5",
+    "text": "九",
+    "reading": "きゅう",
+    "meaning_en": "nine",
+    "audio": "n5-0189"
+  },
+  {
+    "id": "n5-0190",
+    "level": "N5",
+    "text": "牛肉",
+    "reading": "ぎゅうにく",
+    "meaning_en": "beef",
+    "audio": "n5-0190"
+  },
+  {
+    "id": "n5-0191",
+    "level": "N5",
+    "text": "牛乳",
+    "reading": "ぎゅうにゅう",
+    "meaning_en": "milk",
+    "audio": "n5-0191"
+  },
+  {
+    "id": "n5-0192",
+    "level": "N5",
+    "text": "今日",
+    "reading": "きょう",
+    "meaning_en": "today",
+    "audio": "n5-0192"
+  },
+  {
+    "id": "n5-0193",
+    "level": "N5",
+    "text": "教室",
+    "reading": "きょうしつ",
+    "meaning_en": "classroom",
+    "audio": "n5-0193"
+  },
+  {
+    "id": "n5-0194",
+    "level": "N5",
+    "text": "兄弟",
+    "reading": "きょうだい",
+    "meaning_en": "(humble) siblings",
+    "audio": "n5-0194"
+  },
+  {
+    "id": "n5-0195",
+    "level": "N5",
+    "text": "去年",
+    "reading": "きょねん",
+    "meaning_en": "last year",
+    "audio": "n5-0195"
+  },
+  {
+    "id": "n5-0196",
+    "level": "N5",
+    "text": "嫌い",
+    "reading": "きらい",
+    "meaning_en": "hate",
+    "audio": "n5-0196"
+  },
+  {
+    "id": "n5-0197",
+    "level": "N5",
+    "text": "切る",
+    "reading": "きる",
+    "meaning_en": "to cut",
+    "audio": "n5-0197"
+  },
+  {
+    "id": "n5-0198",
+    "level": "N5",
+    "text": "着る",
+    "reading": "きる",
+    "meaning_en": "to put on from the shoulders down",
+    "audio": "n5-0198"
+  },
+  {
+    "id": "n5-0199",
+    "level": "N5",
+    "text": "きれい",
+    "reading": "きれい",
+    "meaning_en": "pretty; clean",
+    "audio": "n5-0199"
+  },
+  {
+    "id": "n5-0200",
+    "level": "N5",
+    "text": "キロ",
+    "reading": "キロ",
+    "meaning_en": "kilometre; kilogram",
+    "audio": "n5-0200"
+  },
+  {
+    "id": "n5-0201",
+    "level": "N5",
+    "text": "銀行",
+    "reading": "ぎんこう",
+    "meaning_en": "bank",
+    "audio": "n5-0201"
+  },
+  {
+    "id": "n5-0202",
+    "level": "N5",
+    "text": "金曜日",
+    "reading": "きんようび",
+    "meaning_en": "Friday",
+    "audio": "n5-0202"
+  },
+  {
+    "id": "n5-0203",
+    "level": "N5",
+    "text": "薬",
+    "reading": "くすり",
+    "meaning_en": "medicine",
+    "audio": "n5-0203"
+  },
+  {
+    "id": "n5-0204",
+    "level": "N5",
+    "text": "ください",
+    "reading": "ください",
+    "meaning_en": "please",
+    "audio": "n5-0204"
+  },
+  {
+    "id": "n5-0205",
+    "level": "N5",
+    "text": "果物",
+    "reading": "くだもの",
+    "meaning_en": "fruit",
+    "audio": "n5-0205"
+  },
+  {
+    "id": "n5-0206",
+    "level": "N5",
+    "text": "口",
+    "reading": "くち",
+    "meaning_en": "mouth; opening",
+    "audio": "n5-0206"
+  },
+  {
+    "id": "n5-0207",
+    "level": "N5",
+    "text": "靴",
+    "reading": "くつ",
+    "meaning_en": "shoes",
+    "audio": "n5-0207"
+  },
+  {
+    "id": "n5-0208",
+    "level": "N5",
+    "text": "靴下",
+    "reading": "くつした",
+    "meaning_en": "socks",
+    "audio": "n5-0208"
+  },
+  {
+    "id": "n5-0209",
+    "level": "N5",
+    "text": "国",
+    "reading": "くに",
+    "meaning_en": "country",
+    "audio": "n5-0209"
+  },
+  {
+    "id": "n5-0210",
+    "level": "N5",
+    "text": "曇り",
+    "reading": "くもり",
+    "meaning_en": "cloudy weather",
+    "audio": "n5-0210"
+  },
+  {
+    "id": "n5-0211",
+    "level": "N5",
+    "text": "曇る",
+    "reading": "くもる",
+    "meaning_en": "to become cloudy; to become dim",
+    "audio": "n5-0211"
+  },
+  {
+    "id": "n5-0212",
+    "level": "N5",
+    "text": "暗い",
+    "reading": "くらい",
+    "meaning_en": "gloomy",
+    "audio": "n5-0212"
+  },
+  {
+    "id": "n5-0213",
+    "level": "N5",
+    "text": "クラス",
+    "reading": "クラス",
+    "meaning_en": "class",
+    "audio": "n5-0213"
+  },
+  {
+    "id": "n5-0214",
+    "level": "N5",
+    "text": "グラム",
+    "reading": "グラム",
+    "meaning_en": "gram",
+    "audio": "n5-0214"
+  },
+  {
+    "id": "n5-0215",
+    "level": "N5",
+    "text": "来る",
+    "reading": "くる",
+    "meaning_en": "to come",
+    "audio": "n5-0215"
+  },
+  {
+    "id": "n5-0216",
+    "level": "N5",
+    "text": "車",
+    "reading": "くるま",
+    "meaning_en": "car; vehicle",
+    "audio": "n5-0216"
+  },
+  {
+    "id": "n5-0217",
+    "level": "N5",
+    "text": "黒",
+    "reading": "くろ",
+    "meaning_en": "black",
+    "audio": "n5-0217"
+  },
+  {
+    "id": "n5-0218",
+    "level": "N5",
+    "text": "黒い",
+    "reading": "くろい",
+    "meaning_en": "black",
+    "audio": "n5-0218"
+  },
+  {
+    "id": "n5-0219",
+    "level": "N5",
+    "text": "警官",
+    "reading": "けいかん",
+    "meaning_en": "policeman",
+    "audio": "n5-0219"
+  },
+  {
+    "id": "n5-0220",
+    "level": "N5",
+    "text": "今朝",
+    "reading": "けさ",
+    "meaning_en": "this morning",
+    "audio": "n5-0220"
+  },
+  {
+    "id": "n5-0221",
+    "level": "N5",
+    "text": "消す",
+    "reading": "けす",
+    "meaning_en": "to erase; to turn off power",
+    "audio": "n5-0221"
+  },
+  {
+    "id": "n5-0222",
+    "level": "N5",
+    "text": "結構",
+    "reading": "けっこう",
+    "meaning_en": "splendid; enough",
+    "audio": "n5-0222"
+  },
+  {
+    "id": "n5-0223",
+    "level": "N5",
+    "text": "結婚",
+    "reading": "けっこん",
+    "meaning_en": "marriage",
+    "audio": "n5-0223"
+  },
+  {
+    "id": "n5-0224",
+    "level": "N5",
+    "text": "月曜日",
+    "reading": "げつようび",
+    "meaning_en": "Monday",
+    "audio": "n5-0224"
+  },
+  {
+    "id": "n5-0225",
+    "level": "N5",
+    "text": "玄関",
+    "reading": "げんかん",
+    "meaning_en": "entry hall",
+    "audio": "n5-0225"
+  },
+  {
+    "id": "n5-0226",
+    "level": "N5",
+    "text": "元気",
+    "reading": "げんき",
+    "meaning_en": "health; vitality",
+    "audio": "n5-0226"
+  },
+  {
+    "id": "n5-0227",
+    "level": "N5",
+    "text": "五",
+    "reading": "ご",
+    "meaning_en": "five",
+    "audio": "n5-0227"
+  },
+  {
+    "id": "n5-0228",
+    "level": "N5",
+    "text": "公園",
+    "reading": "こうえん",
+    "meaning_en": "park",
+    "audio": "n5-0228"
+  },
+  {
+    "id": "n5-0229",
+    "level": "N5",
+    "text": "交差点",
+    "reading": "こうさてん",
+    "meaning_en": "intersection",
+    "audio": "n5-0229"
+  },
+  {
+    "id": "n5-0230",
+    "level": "N5",
+    "text": "紅茶",
+    "reading": "こうちゃ",
+    "meaning_en": "black tea",
+    "audio": "n5-0230"
+  },
+  {
+    "id": "n5-0231",
+    "level": "N5",
+    "text": "交番",
+    "reading": "こうばん",
+    "meaning_en": "police box",
+    "audio": "n5-0231"
+  },
+  {
+    "id": "n5-0232",
+    "level": "N5",
+    "text": "声",
+    "reading": "こえ",
+    "meaning_en": "voice",
+    "audio": "n5-0232"
+  },
+  {
+    "id": "n5-0233",
+    "level": "N5",
+    "text": "コート",
+    "reading": "コート",
+    "meaning_en": "coat; tennis court",
+    "audio": "n5-0233"
+  },
+  {
+    "id": "n5-0234",
+    "level": "N5",
+    "text": "コーヒー",
+    "reading": "コーヒー",
+    "meaning_en": "coffee",
+    "audio": "n5-0234"
+  },
+  {
+    "id": "n5-0235",
+    "level": "N5",
+    "text": "ここ",
+    "reading": "ここ",
+    "meaning_en": "here",
+    "audio": "n5-0235"
+  },
+  {
+    "id": "n5-0236",
+    "level": "N5",
+    "text": "午後",
+    "reading": "ごご",
+    "meaning_en": "afternoon",
+    "audio": "n5-0236"
+  },
+  {
+    "id": "n5-0237",
+    "level": "N5",
+    "text": "九日",
+    "reading": "ここのか",
+    "meaning_en": "nine days; ninth day",
+    "audio": "n5-0237"
+  },
+  {
+    "id": "n5-0238",
+    "level": "N5",
+    "text": "九つ",
+    "reading": "ここのつ",
+    "meaning_en": "nine",
+    "audio": "n5-0238"
+  },
+  {
+    "id": "n5-0239",
+    "level": "N5",
+    "text": "午前",
+    "reading": "ごぜん",
+    "meaning_en": "morning",
+    "audio": "n5-0239"
+  },
+  {
+    "id": "n5-0240",
+    "level": "N5",
+    "text": "答える",
+    "reading": "こたえる",
+    "meaning_en": "to answer",
+    "audio": "n5-0240"
+  },
+  {
+    "id": "n5-0241",
+    "level": "N5",
+    "text": "ごちそうさま",
+    "reading": "ごちそうさま",
+    "meaning_en": "feast",
+    "audio": "n5-0241"
+  },
+  {
+    "id": "n5-0242",
+    "level": "N5",
+    "text": "こちら",
+    "reading": "こちら",
+    "meaning_en": "this person or way",
+    "audio": "n5-0242"
+  },
+  {
+    "id": "n5-0243",
+    "level": "N5",
+    "text": "こっち",
+    "reading": "こっち",
+    "meaning_en": "this person or way",
+    "audio": "n5-0243"
+  },
+  {
+    "id": "n5-0244",
+    "level": "N5",
+    "text": "コップ",
+    "reading": "コップ",
+    "meaning_en": "a glass",
+    "audio": "n5-0244"
+  },
+  {
+    "id": "n5-0245",
+    "level": "N5",
+    "text": "今年",
+    "reading": "ことし",
+    "meaning_en": "this year",
+    "audio": "n5-0245"
+  },
+  {
+    "id": "n5-0246",
+    "level": "N5",
+    "text": "言葉",
+    "reading": "ことば",
+    "meaning_en": "word; language",
+    "audio": "n5-0246"
+  },
+  {
+    "id": "n5-0247",
+    "level": "N5",
+    "text": "子供",
+    "reading": "こども",
+    "meaning_en": "child",
+    "audio": "n5-0247"
+  },
+  {
+    "id": "n5-0248",
+    "level": "N5",
+    "text": "この",
+    "reading": "この",
+    "meaning_en": "this",
+    "audio": "n5-0248"
+  },
+  {
+    "id": "n5-0249",
+    "level": "N5",
+    "text": "御飯",
+    "reading": "ごはん",
+    "meaning_en": "cooked rice; meal",
+    "audio": "n5-0249"
+  },
+  {
+    "id": "n5-0250",
+    "level": "N5",
+    "text": "コピーする",
+    "reading": "コピーする",
+    "meaning_en": "to copy",
+    "audio": "n5-0250"
+  },
+  {
+    "id": "n5-0251",
+    "level": "N5",
+    "text": "困る",
+    "reading": "こまる",
+    "meaning_en": "to be worried",
+    "audio": "n5-0251"
+  },
+  {
+    "id": "n5-0252",
+    "level": "N5",
+    "text": "ごめんなさい",
+    "reading": "ごめんなさい",
+    "meaning_en": "I beg your pardon; excuse me",
+    "audio": "n5-0252"
+  },
+  {
+    "id": "n5-0253",
+    "level": "N5",
+    "text": "これ",
+    "reading": "これ",
+    "meaning_en": "this",
+    "audio": "n5-0253"
+  },
+  {
+    "id": "n5-0254",
+    "level": "N5",
+    "text": "今月",
+    "reading": "こんげつ",
+    "meaning_en": "this month",
+    "audio": "n5-0254"
+  },
+  {
+    "id": "n5-0255",
+    "level": "N5",
+    "text": "今週",
+    "reading": "こんしゅう",
+    "meaning_en": "this week",
+    "audio": "n5-0255"
+  },
+  {
+    "id": "n5-0256",
+    "level": "N5",
+    "text": "こんな",
+    "reading": "こんな",
+    "meaning_en": "such",
+    "audio": "n5-0256"
+  },
+  {
+    "id": "n5-0257",
+    "level": "N5",
+    "text": "こんにちは",
+    "reading": "こんにちは",
+    "meaning_en": "hello; good day (daytime greeting, id)",
+    "audio": "n5-0257"
+  },
+  {
+    "id": "n5-0258",
+    "level": "N5",
+    "text": "今晩",
+    "reading": "こんばん",
+    "meaning_en": "this evening",
+    "audio": "n5-0258"
+  },
+  {
+    "id": "n5-0259",
+    "level": "N5",
+    "text": "こんばんは",
+    "reading": "こんばんは",
+    "meaning_en": "good evening",
+    "audio": "n5-0259"
+  },
+  {
+    "id": "n5-0260",
+    "level": "N5",
+    "text": "さあ",
+    "reading": "さあ",
+    "meaning_en": "well…",
+    "audio": "n5-0260"
+  },
+  {
+    "id": "n5-0261",
+    "level": "N5",
+    "text": "財布",
+    "reading": "さいふ",
+    "meaning_en": "wallet",
+    "audio": "n5-0261"
+  },
+  {
+    "id": "n5-0262",
+    "level": "N5",
+    "text": "魚",
+    "reading": "さかな",
+    "meaning_en": "fish",
+    "audio": "n5-0262"
+  },
+  {
+    "id": "n5-0263",
+    "level": "N5",
+    "text": "先",
+    "reading": "さき",
+    "meaning_en": "the future; previous",
+    "audio": "n5-0263"
+  },
+  {
+    "id": "n5-0264",
+    "level": "N5",
+    "text": "咲く",
+    "reading": "さく",
+    "meaning_en": "to bloom",
+    "audio": "n5-0264"
+  },
+  {
+    "id": "n5-0265",
+    "level": "N5",
+    "text": "作文",
+    "reading": "さくぶん",
+    "meaning_en": "composition; writing",
+    "audio": "n5-0265"
+  },
+  {
+    "id": "n5-0266",
+    "level": "N5",
+    "text": "差す",
+    "reading": "さす",
+    "meaning_en": "to stretch out hands; to raise an umbrella",
+    "audio": "n5-0266"
+  },
+  {
+    "id": "n5-0267",
+    "level": "N5",
+    "text": "雑誌",
+    "reading": "ざっし",
+    "meaning_en": "magazine",
+    "audio": "n5-0267"
+  },
+  {
+    "id": "n5-0268",
+    "level": "N5",
+    "text": "砂糖",
+    "reading": "さとう",
+    "meaning_en": "sugar",
+    "audio": "n5-0268"
+  },
+  {
+    "id": "n5-0269",
+    "level": "N5",
+    "text": "寒い",
+    "reading": "さむい",
+    "meaning_en": "cold",
+    "audio": "n5-0269"
+  },
+  {
+    "id": "n5-0270",
+    "level": "N5",
+    "text": "さようなら",
+    "reading": "さようなら",
+    "meaning_en": "good-bye",
+    "audio": "n5-0270"
+  },
+  {
+    "id": "n5-0271",
+    "level": "N5",
+    "text": "再来年",
+    "reading": "さらいねん",
+    "meaning_en": "year after next",
+    "audio": "n5-0271"
+  },
+  {
+    "id": "n5-0272",
+    "level": "N5",
+    "text": "三",
+    "reading": "さん",
+    "meaning_en": "three",
+    "audio": "n5-0272"
+  },
+  {
+    "id": "n5-0273",
+    "level": "N5",
+    "text": "散歩",
+    "reading": "さんぽ",
+    "meaning_en": "to stroll",
+    "audio": "n5-0273"
+  },
+  {
+    "id": "n5-0274",
+    "level": "N5",
+    "text": "四",
+    "reading": "し",
+    "meaning_en": "four",
+    "audio": "n5-0274"
+  },
+  {
+    "id": "n5-0275",
+    "level": "N5",
+    "text": "塩",
+    "reading": "しお",
+    "meaning_en": "salt",
+    "audio": "n5-0275"
+  },
+  {
+    "id": "n5-0276",
+    "level": "N5",
+    "text": "しかし",
+    "reading": "しかし",
+    "meaning_en": "however",
+    "audio": "n5-0276"
+  },
+  {
+    "id": "n5-0277",
+    "level": "N5",
+    "text": "時間",
+    "reading": "じかん",
+    "meaning_en": "time",
+    "audio": "n5-0277"
+  },
+  {
+    "id": "n5-0278",
+    "level": "N5",
+    "text": "仕事",
+    "reading": "しごと",
+    "meaning_en": "job",
+    "audio": "n5-0278"
+  },
+  {
+    "id": "n5-0279",
+    "level": "N5",
+    "text": "辞書",
+    "reading": "じしょ",
+    "meaning_en": "dictionary",
+    "audio": "n5-0279"
+  },
+  {
+    "id": "n5-0280",
+    "level": "N5",
+    "text": "静か",
+    "reading": "しずか",
+    "meaning_en": "quiet",
+    "audio": "n5-0280"
+  },
+  {
+    "id": "n5-0281",
+    "level": "N5",
+    "text": "下",
+    "reading": "した",
+    "meaning_en": "below",
+    "audio": "n5-0281"
+  },
+  {
+    "id": "n5-0282",
+    "level": "N5",
+    "text": "七",
+    "reading": "しち",
+    "meaning_en": "seven",
+    "audio": "n5-0282"
+  },
+  {
+    "id": "n5-0283",
+    "level": "N5",
+    "text": "質問",
+    "reading": "しつもん",
+    "meaning_en": "question",
+    "audio": "n5-0283"
+  },
+  {
+    "id": "n5-0284",
+    "level": "N5",
+    "text": "自転車",
+    "reading": "じてんしゃ",
+    "meaning_en": "bicycle",
+    "audio": "n5-0284"
+  },
+  {
+    "id": "n5-0285",
+    "level": "N5",
+    "text": "自動車",
+    "reading": "じどうしゃ",
+    "meaning_en": "automobile",
+    "audio": "n5-0285"
+  },
+  {
+    "id": "n5-0286",
+    "level": "N5",
+    "text": "死ぬ",
+    "reading": "しぬ",
+    "meaning_en": "to die",
+    "audio": "n5-0286"
+  },
+  {
+    "id": "n5-0287",
+    "level": "N5",
+    "text": "字引",
+    "reading": "じびき",
+    "meaning_en": "dictionary",
+    "audio": "n5-0287"
+  },
+  {
+    "id": "n5-0288",
+    "level": "N5",
+    "text": "自分",
+    "reading": "じぶん",
+    "meaning_en": "oneself",
+    "audio": "n5-0288"
+  },
+  {
+    "id": "n5-0289",
+    "level": "N5",
+    "text": "閉まる",
+    "reading": "しまる",
+    "meaning_en": "to close; to be closed",
+    "audio": "n5-0289"
+  },
+  {
+    "id": "n5-0290",
+    "level": "N5",
+    "text": "締める",
+    "reading": "しめる",
+    "meaning_en": "to tie",
+    "audio": "n5-0290"
+  },
+  {
+    "id": "n5-0291",
+    "level": "N5",
+    "text": "閉める",
+    "reading": "しめる",
+    "meaning_en": "to close something",
+    "audio": "n5-0291"
+  },
+  {
+    "id": "n5-0292",
+    "level": "N5",
+    "text": "じゃ",
+    "reading": "じゃ",
+    "meaning_en": "well then…",
+    "audio": "n5-0292"
+  },
+  {
+    "id": "n5-0293",
+    "level": "N5",
+    "text": "写真",
+    "reading": "しゃしん",
+    "meaning_en": "photograph",
+    "audio": "n5-0293"
+  },
+  {
+    "id": "n5-0294",
+    "level": "N5",
+    "text": "シャツ",
+    "reading": "シャツ",
+    "meaning_en": "shirt",
+    "audio": "n5-0294"
+  },
+  {
+    "id": "n5-0295",
+    "level": "N5",
+    "text": "シャワー",
+    "reading": "シャワー",
+    "meaning_en": "shower",
+    "audio": "n5-0295"
+  },
+  {
+    "id": "n5-0296",
+    "level": "N5",
+    "text": "十",
+    "reading": "じゅう",
+    "meaning_en": "ten",
+    "audio": "n5-0296"
+  },
+  {
+    "id": "n5-0297",
+    "level": "N5",
+    "text": "授業",
+    "reading": "じゅぎょう",
+    "meaning_en": "lesson; class work",
+    "audio": "n5-0297"
+  },
+  {
+    "id": "n5-0298",
+    "level": "N5",
+    "text": "宿題",
+    "reading": "しゅくだい",
+    "meaning_en": "homework",
+    "audio": "n5-0298"
+  },
+  {
+    "id": "n5-0299",
+    "level": "N5",
+    "text": "上手",
+    "reading": "じょうず",
+    "meaning_en": "skillful",
+    "audio": "n5-0299"
+  },
+  {
+    "id": "n5-0300",
+    "level": "N5",
+    "text": "丈夫",
+    "reading": "じょうぶ",
+    "meaning_en": "strong; durable",
+    "audio": "n5-0300"
+  },
+  {
+    "id": "n5-0301",
+    "level": "N5",
+    "text": "しょうゆ",
+    "reading": "しょうゆ",
+    "meaning_en": "soy sauce",
+    "audio": "n5-0301"
+  },
+  {
+    "id": "n5-0302",
+    "level": "N5",
+    "text": "食堂",
+    "reading": "しょくどう",
+    "meaning_en": "dining hall",
+    "audio": "n5-0302"
+  },
+  {
+    "id": "n5-0303",
+    "level": "N5",
+    "text": "知る",
+    "reading": "しる",
+    "meaning_en": "to know",
+    "audio": "n5-0303"
+  },
+  {
+    "id": "n5-0304",
+    "level": "N5",
+    "text": "白",
+    "reading": "しろ",
+    "meaning_en": "white",
+    "audio": "n5-0304"
+  },
+  {
+    "id": "n5-0305",
+    "level": "N5",
+    "text": "白い",
+    "reading": "しろい",
+    "meaning_en": "white",
+    "audio": "n5-0305"
+  },
+  {
+    "id": "n5-0306",
+    "level": "N5",
+    "text": "新聞",
+    "reading": "しんぶん",
+    "meaning_en": "newspaper",
+    "audio": "n5-0306"
+  },
+  {
+    "id": "n5-0307",
+    "level": "N5",
+    "text": "水曜日",
+    "reading": "すいようび",
+    "meaning_en": "Wednesday",
+    "audio": "n5-0307"
+  },
+  {
+    "id": "n5-0308",
+    "level": "N5",
+    "text": "吸う",
+    "reading": "すう",
+    "meaning_en": "to smoke; to suck",
+    "audio": "n5-0308"
+  },
+  {
+    "id": "n5-0309",
+    "level": "N5",
+    "text": "スカート",
+    "reading": "スカート",
+    "meaning_en": "skirt",
+    "audio": "n5-0309"
+  },
+  {
+    "id": "n5-0310",
+    "level": "N5",
+    "text": "好き",
+    "reading": "すき",
+    "meaning_en": "likeable",
+    "audio": "n5-0310"
+  },
+  {
+    "id": "n5-0311",
+    "level": "N5",
+    "text": "すぐ",
+    "reading": "すぐ",
+    "meaning_en": "immediately; soon; easily; right (near); honest; upright",
+    "audio": "n5-0311"
+  },
+  {
+    "id": "n5-0312",
+    "level": "N5",
+    "text": "少ない",
+    "reading": "すくない",
+    "meaning_en": "a few",
+    "audio": "n5-0312"
+  },
+  {
+    "id": "n5-0313",
+    "level": "N5",
+    "text": "すぐに",
+    "reading": "すぐに",
+    "meaning_en": "instantly",
+    "audio": "n5-0313"
+  },
+  {
+    "id": "n5-0314",
+    "level": "N5",
+    "text": "少し",
+    "reading": "すこし",
+    "meaning_en": "few",
+    "audio": "n5-0314"
+  },
+  {
+    "id": "n5-0315",
+    "level": "N5",
+    "text": "涼しい",
+    "reading": "すずしい",
+    "meaning_en": "refreshing",
+    "audio": "n5-0315"
+  },
+  {
+    "id": "n5-0316",
+    "level": "N5",
+    "text": "ストーブ",
+    "reading": "ストーブ",
+    "meaning_en": "heater",
+    "audio": "n5-0316"
+  },
+  {
+    "id": "n5-0317",
+    "level": "N5",
+    "text": "スプーン",
+    "reading": "スプーン",
+    "meaning_en": "spoon",
+    "audio": "n5-0317"
+  },
+  {
+    "id": "n5-0318",
+    "level": "N5",
+    "text": "スポーツ",
+    "reading": "スポーツ",
+    "meaning_en": "sport",
+    "audio": "n5-0318"
+  },
+  {
+    "id": "n5-0319",
+    "level": "N5",
+    "text": "ズボン",
+    "reading": "ズボン",
+    "meaning_en": "trousers",
+    "audio": "n5-0319"
+  },
+  {
+    "id": "n5-0320",
+    "level": "N5",
+    "text": "すみません",
+    "reading": "すみません",
+    "meaning_en": "sorry; excuse me",
+    "audio": "n5-0320"
+  },
+  {
+    "id": "n5-0321",
+    "level": "N5",
+    "text": "住む",
+    "reading": "すむ",
+    "meaning_en": "to live in",
+    "audio": "n5-0321"
+  },
+  {
+    "id": "n5-0322",
+    "level": "N5",
+    "text": "スリッパ",
+    "reading": "スリッパ",
+    "meaning_en": "slippers",
+    "audio": "n5-0322"
+  },
+  {
+    "id": "n5-0323",
+    "level": "N5",
+    "text": "する",
+    "reading": "する",
+    "meaning_en": "to do",
+    "audio": "n5-0323"
+  },
+  {
+    "id": "n5-0324",
+    "level": "N5",
+    "text": "座る",
+    "reading": "すわる",
+    "meaning_en": "to sit",
+    "audio": "n5-0324"
+  },
+  {
+    "id": "n5-0325",
+    "level": "N5",
+    "text": "背",
+    "reading": "せ",
+    "meaning_en": "height; stature",
+    "audio": "n5-0325"
+  },
+  {
+    "id": "n5-0326",
+    "level": "N5",
+    "text": "生徒",
+    "reading": "せいと",
+    "meaning_en": "pupil",
+    "audio": "n5-0326"
+  },
+  {
+    "id": "n5-0327",
+    "level": "N5",
+    "text": "セーター",
+    "reading": "セーター",
+    "meaning_en": "sweater; jumper",
+    "audio": "n5-0327"
+  },
+  {
+    "id": "n5-0328",
+    "level": "N5",
+    "text": "せっけん",
+    "reading": "せっけん",
+    "meaning_en": "economy",
+    "audio": "n5-0328"
+  },
+  {
+    "id": "n5-0329",
+    "level": "N5",
+    "text": "背広",
+    "reading": "せびろ",
+    "meaning_en": "business suit",
+    "audio": "n5-0329"
+  },
+  {
+    "id": "n5-0330",
+    "level": "N5",
+    "text": "狭い",
+    "reading": "せまい",
+    "meaning_en": "narrow",
+    "audio": "n5-0330"
+  },
+  {
+    "id": "n5-0331",
+    "level": "N5",
+    "text": "ゼロ",
+    "reading": "ゼロ",
+    "meaning_en": "zero",
+    "audio": "n5-0331"
+  },
+  {
+    "id": "n5-0332",
+    "level": "N5",
+    "text": "千",
+    "reading": "せん",
+    "meaning_en": "thousand",
+    "audio": "n5-0332"
+  },
+  {
+    "id": "n5-0333",
+    "level": "N5",
+    "text": "先月",
+    "reading": "せんげつ",
+    "meaning_en": "last month",
+    "audio": "n5-0333"
+  },
+  {
+    "id": "n5-0334",
+    "level": "N5",
+    "text": "先週",
+    "reading": "せんしゅう",
+    "meaning_en": "last week",
+    "audio": "n5-0334"
+  },
+  {
+    "id": "n5-0335",
+    "level": "N5",
+    "text": "先生",
+    "reading": "せんせい",
+    "meaning_en": "teacher; doctor",
+    "audio": "n5-0335"
+  },
+  {
+    "id": "n5-0336",
+    "level": "N5",
+    "text": "洗濯",
+    "reading": "せんたく",
+    "meaning_en": "washing",
+    "audio": "n5-0336"
+  },
+  {
+    "id": "n5-0337",
+    "level": "N5",
+    "text": "全部",
+    "reading": "ぜんぶ",
+    "meaning_en": "all",
+    "audio": "n5-0337"
+  },
+  {
+    "id": "n5-0338",
+    "level": "N5",
+    "text": "掃除",
+    "reading": "そうじ",
+    "meaning_en": "to clean; to sweep",
+    "audio": "n5-0338"
+  },
+  {
+    "id": "n5-0339",
+    "level": "N5",
+    "text": "そうして",
+    "reading": "そうして",
+    "meaning_en": "and",
+    "audio": "n5-0339"
+  },
+  {
+    "id": "n5-0340",
+    "level": "N5",
+    "text": "そこ",
+    "reading": "そこ",
+    "meaning_en": "that place",
+    "audio": "n5-0340"
+  },
+  {
+    "id": "n5-0341",
+    "level": "N5",
+    "text": "そちら",
+    "reading": "そちら",
+    "meaning_en": "over there",
+    "audio": "n5-0341"
+  },
+  {
+    "id": "n5-0342",
+    "level": "N5",
+    "text": "そっち",
+    "reading": "そっち",
+    "meaning_en": "over there",
+    "audio": "n5-0342"
+  },
+  {
+    "id": "n5-0343",
+    "level": "N5",
+    "text": "外",
+    "reading": "そと",
+    "meaning_en": "outside",
+    "audio": "n5-0343"
+  },
+  {
+    "id": "n5-0344",
+    "level": "N5",
+    "text": "その",
+    "reading": "その",
+    "meaning_en": "that",
+    "audio": "n5-0344"
+  },
+  {
+    "id": "n5-0345",
+    "level": "N5",
+    "text": "そば",
+    "reading": "そば",
+    "meaning_en": "near; beside",
+    "audio": "n5-0345"
+  },
+  {
+    "id": "n5-0346",
+    "level": "N5",
+    "text": "空",
+    "reading": "そら",
+    "meaning_en": "sky",
+    "audio": "n5-0346"
+  },
+  {
+    "id": "n5-0347",
+    "level": "N5",
+    "text": "それ",
+    "reading": "それ",
+    "meaning_en": "that",
+    "audio": "n5-0347"
+  },
+  {
+    "id": "n5-0348",
+    "level": "N5",
+    "text": "それから",
+    "reading": "それから",
+    "meaning_en": "after that",
+    "audio": "n5-0348"
+  },
+  {
+    "id": "n5-0349",
+    "level": "N5",
+    "text": "それでは",
+    "reading": "それでは",
+    "meaning_en": "in that situation",
+    "audio": "n5-0349"
+  },
+  {
+    "id": "n5-0350",
+    "level": "N5",
+    "text": "大学",
+    "reading": "だいがく",
+    "meaning_en": "university",
+    "audio": "n5-0350"
+  },
+  {
+    "id": "n5-0351",
+    "level": "N5",
+    "text": "大使館",
+    "reading": "たいしかん",
+    "meaning_en": "embassy",
+    "audio": "n5-0351"
+  },
+  {
+    "id": "n5-0352",
+    "level": "N5",
+    "text": "大丈夫",
+    "reading": "だいじょうぶ",
+    "meaning_en": "all right",
+    "audio": "n5-0352"
+  },
+  {
+    "id": "n5-0353",
+    "level": "N5",
+    "text": "大好き",
+    "reading": "だいすき",
+    "meaning_en": "to be very likeable",
+    "audio": "n5-0353"
+  },
+  {
+    "id": "n5-0354",
+    "level": "N5",
+    "text": "大切",
+    "reading": "たいせつ",
+    "meaning_en": "important",
+    "audio": "n5-0354"
+  },
+  {
+    "id": "n5-0355",
+    "level": "N5",
+    "text": "台所",
+    "reading": "だいどころ",
+    "meaning_en": "kitchen",
+    "audio": "n5-0355"
+  },
+  {
+    "id": "n5-0356",
+    "level": "N5",
+    "text": "たいへん",
+    "reading": "たいへん",
+    "meaning_en": "very",
+    "audio": "n5-0356"
+  },
+  {
+    "id": "n5-0357",
+    "level": "N5",
+    "text": "高い",
+    "reading": "たかい",
+    "meaning_en": "tall; expensive",
+    "audio": "n5-0357"
+  },
+  {
+    "id": "n5-0358",
+    "level": "N5",
+    "text": "たくさん",
+    "reading": "たくさん",
+    "meaning_en": "many",
+    "audio": "n5-0358"
+  },
+  {
+    "id": "n5-0359",
+    "level": "N5",
+    "text": "タクシー",
+    "reading": "タクシー",
+    "meaning_en": "taxi",
+    "audio": "n5-0359"
+  },
+  {
+    "id": "n5-0360",
+    "level": "N5",
+    "text": "出す",
+    "reading": "だす",
+    "meaning_en": "to put out",
+    "audio": "n5-0360"
+  },
+  {
+    "id": "n5-0361",
+    "level": "N5",
+    "text": "立つ",
+    "reading": "たつ",
+    "meaning_en": "to stand",
+    "audio": "n5-0361"
+  },
+  {
+    "id": "n5-0362",
+    "level": "N5",
+    "text": "たて",
+    "reading": "たて",
+    "meaning_en": "length; height",
+    "audio": "n5-0362"
+  },
+  {
+    "id": "n5-0363",
+    "level": "N5",
+    "text": "建物",
+    "reading": "たてもの",
+    "meaning_en": "building",
+    "audio": "n5-0363"
+  },
+  {
+    "id": "n5-0364",
+    "level": "N5",
+    "text": "楽しい",
+    "reading": "たのしい",
+    "meaning_en": "enjoyable",
+    "audio": "n5-0364"
+  },
+  {
+    "id": "n5-0365",
+    "level": "N5",
+    "text": "頼む",
+    "reading": "たのむ",
+    "meaning_en": "to ask",
+    "audio": "n5-0365"
+  },
+  {
+    "id": "n5-0366",
+    "level": "N5",
+    "text": "たばこ",
+    "reading": "たばこ",
+    "meaning_en": "tobacco; cigarettes",
+    "audio": "n5-0366"
+  },
+  {
+    "id": "n5-0367",
+    "level": "N5",
+    "text": "たぶん",
+    "reading": "たぶん",
+    "meaning_en": "probably",
+    "audio": "n5-0367"
+  },
+  {
+    "id": "n5-0368",
+    "level": "N5",
+    "text": "食べ物",
+    "reading": "たべもの",
+    "meaning_en": "food",
+    "audio": "n5-0368"
+  },
+  {
+    "id": "n5-0369",
+    "level": "N5",
+    "text": "食べる",
+    "reading": "たべる",
+    "meaning_en": "to eat",
+    "audio": "n5-0369"
+  },
+  {
+    "id": "n5-0370",
+    "level": "N5",
+    "text": "卵",
+    "reading": "たまご",
+    "meaning_en": "egg",
+    "audio": "n5-0370"
+  },
+  {
+    "id": "n5-0371",
+    "level": "N5",
+    "text": "誰",
+    "reading": "だれ",
+    "meaning_en": "who",
+    "audio": "n5-0371"
+  },
+  {
+    "id": "n5-0372",
+    "level": "N5",
+    "text": "誕生日",
+    "reading": "たんじょうび",
+    "meaning_en": "birthday",
+    "audio": "n5-0372"
+  },
+  {
+    "id": "n5-0373",
+    "level": "N5",
+    "text": "だんだん",
+    "reading": "だんだん",
+    "meaning_en": "gradually",
+    "audio": "n5-0373"
+  },
+  {
+    "id": "n5-0374",
+    "level": "N5",
+    "text": "小さい",
+    "reading": "ちいさい",
+    "meaning_en": "little",
+    "audio": "n5-0374"
+  },
+  {
+    "id": "n5-0375",
+    "level": "N5",
+    "text": "小さな",
+    "reading": "ちいさな",
+    "meaning_en": "little",
+    "audio": "n5-0375"
+  },
+  {
+    "id": "n5-0376",
+    "level": "N5",
+    "text": "近い",
+    "reading": "ちかい",
+    "meaning_en": "near",
+    "audio": "n5-0376"
+  },
+  {
+    "id": "n5-0377",
+    "level": "N5",
+    "text": "違う",
+    "reading": "ちがう",
+    "meaning_en": "to differ",
+    "audio": "n5-0377"
+  },
+  {
+    "id": "n5-0378",
+    "level": "N5",
+    "text": "近く",
+    "reading": "ちかく",
+    "meaning_en": "near",
+    "audio": "n5-0378"
+  },
+  {
+    "id": "n5-0379",
+    "level": "N5",
+    "text": "地下鉄",
+    "reading": "ちかてつ",
+    "meaning_en": "underground train",
+    "audio": "n5-0379"
+  },
+  {
+    "id": "n5-0380",
+    "level": "N5",
+    "text": "地図",
+    "reading": "ちず",
+    "meaning_en": "map",
+    "audio": "n5-0380"
+  },
+  {
+    "id": "n5-0381",
+    "level": "N5",
+    "text": "茶色",
+    "reading": "ちゃいろ",
+    "meaning_en": "brown",
+    "audio": "n5-0381"
+  },
+  {
+    "id": "n5-0382",
+    "level": "N5",
+    "text": "ちゃわん",
+    "reading": "ちゃわん",
+    "meaning_en": "rice bowl",
+    "audio": "n5-0382"
+  },
+  {
+    "id": "n5-0383",
+    "level": "N5",
+    "text": "ちょうど",
+    "reading": "ちょうど",
+    "meaning_en": "exactly",
+    "audio": "n5-0383"
+  },
+  {
+    "id": "n5-0384",
+    "level": "N5",
+    "text": "ちょっと",
+    "reading": "ちょっと",
+    "meaning_en": "somewhat",
+    "audio": "n5-0384"
+  },
+  {
+    "id": "n5-0385",
+    "level": "N5",
+    "text": "使う",
+    "reading": "つかう",
+    "meaning_en": "to use",
+    "audio": "n5-0385"
+  },
+  {
+    "id": "n5-0386",
+    "level": "N5",
+    "text": "疲れる",
+    "reading": "つかれる",
+    "meaning_en": "to get tired",
+    "audio": "n5-0386"
+  },
+  {
+    "id": "n5-0387",
+    "level": "N5",
+    "text": "次",
+    "reading": "つぎ",
+    "meaning_en": "next",
+    "audio": "n5-0387"
+  },
+  {
+    "id": "n5-0388",
+    "level": "N5",
+    "text": "着く",
+    "reading": "つく",
+    "meaning_en": "to arrive at",
+    "audio": "n5-0388"
+  },
+  {
+    "id": "n5-0389",
+    "level": "N5",
+    "text": "机",
+    "reading": "つくえ",
+    "meaning_en": "desk",
+    "audio": "n5-0389"
+  },
+  {
+    "id": "n5-0390",
+    "level": "N5",
+    "text": "作る",
+    "reading": "つくる",
+    "meaning_en": "to make",
+    "audio": "n5-0390"
+  },
+  {
+    "id": "n5-0391",
+    "level": "N5",
+    "text": "つける",
+    "reading": "つける",
+    "meaning_en": "to turn on",
+    "audio": "n5-0391"
+  },
+  {
+    "id": "n5-0392",
+    "level": "N5",
+    "text": "勤める",
+    "reading": "つとめる",
+    "meaning_en": "to work for someone",
+    "audio": "n5-0392"
+  },
+  {
+    "id": "n5-0393",
+    "level": "N5",
+    "text": "つまらない",
+    "reading": "つまらない",
+    "meaning_en": "boring",
+    "audio": "n5-0393"
+  },
+  {
+    "id": "n5-0394",
+    "level": "N5",
+    "text": "冷たい",
+    "reading": "つめたい",
+    "meaning_en": "cold to the touch",
+    "audio": "n5-0394"
+  },
+  {
+    "id": "n5-0395",
+    "level": "N5",
+    "text": "強い",
+    "reading": "つよい",
+    "meaning_en": "powerful",
+    "audio": "n5-0395"
+  },
+  {
+    "id": "n5-0396",
+    "level": "N5",
+    "text": "手",
+    "reading": "て",
+    "meaning_en": "hand",
+    "audio": "n5-0396"
+  },
+  {
+    "id": "n5-0397",
+    "level": "N5",
+    "text": "テープ",
+    "reading": "テープ",
+    "meaning_en": "tape",
+    "audio": "n5-0397"
+  },
+  {
+    "id": "n5-0398",
+    "level": "N5",
+    "text": "テーブル",
+    "reading": "テーブル",
+    "meaning_en": "table",
+    "audio": "n5-0398"
+  },
+  {
+    "id": "n5-0399",
+    "level": "N5",
+    "text": "テープレコーダー",
+    "reading": "テープレコーダー",
+    "meaning_en": "tape recorder",
+    "audio": "n5-0399"
+  },
+  {
+    "id": "n5-0400",
+    "level": "N5",
+    "text": "出かける",
+    "reading": "でかける",
+    "meaning_en": "to go out",
+    "audio": "n5-0400"
+  },
+  {
+    "id": "n5-0401",
+    "level": "N5",
+    "text": "手紙",
+    "reading": "てがみ",
+    "meaning_en": "letter",
+    "audio": "n5-0401"
+  },
+  {
+    "id": "n5-0402",
+    "level": "N5",
+    "text": "できる",
+    "reading": "できる",
+    "meaning_en": "to be able to",
+    "audio": "n5-0402"
+  },
+  {
+    "id": "n5-0403",
+    "level": "N5",
+    "text": "出口",
+    "reading": "でぐち",
+    "meaning_en": "exit",
+    "audio": "n5-0403"
+  },
+  {
+    "id": "n5-0404",
+    "level": "N5",
+    "text": "テスト",
+    "reading": "テスト",
+    "meaning_en": "test",
+    "audio": "n5-0404"
+  },
+  {
+    "id": "n5-0405",
+    "level": "N5",
+    "text": "では",
+    "reading": "では",
+    "meaning_en": "with that...",
+    "audio": "n5-0405"
+  },
+  {
+    "id": "n5-0406",
+    "level": "N5",
+    "text": "デパート",
+    "reading": "デパート",
+    "meaning_en": "department store",
+    "audio": "n5-0406"
+  },
+  {
+    "id": "n5-0407",
+    "level": "N5",
+    "text": "でも",
+    "reading": "でも",
+    "meaning_en": "but",
+    "audio": "n5-0407"
+  },
+  {
+    "id": "n5-0408",
+    "level": "N5",
+    "text": "出る",
+    "reading": "でる",
+    "meaning_en": "to appear; to leave",
+    "audio": "n5-0408"
+  },
+  {
+    "id": "n5-0409",
+    "level": "N5",
+    "text": "テレビ",
+    "reading": "テレビ",
+    "meaning_en": "television",
+    "audio": "n5-0409"
+  },
+  {
+    "id": "n5-0410",
+    "level": "N5",
+    "text": "天気",
+    "reading": "てんき",
+    "meaning_en": "weather",
+    "audio": "n5-0410"
+  },
+  {
+    "id": "n5-0411",
+    "level": "N5",
+    "text": "電気",
+    "reading": "でんき",
+    "meaning_en": "electricity; electric light",
+    "audio": "n5-0411"
+  },
+  {
+    "id": "n5-0412",
+    "level": "N5",
+    "text": "電車",
+    "reading": "でんしゃ",
+    "meaning_en": "electric train",
+    "audio": "n5-0412"
+  },
+  {
+    "id": "n5-0413",
+    "level": "N5",
+    "text": "電話",
+    "reading": "でんわ",
+    "meaning_en": "telephone",
+    "audio": "n5-0413"
+  },
+  {
+    "id": "n5-0414",
+    "level": "N5",
+    "text": "戸",
+    "reading": "と",
+    "meaning_en": "Japanese style door",
+    "audio": "n5-0414"
+  },
+  {
+    "id": "n5-0415",
+    "level": "N5",
+    "text": "ドア",
+    "reading": "ドア",
+    "meaning_en": "Western style door",
+    "audio": "n5-0415"
+  },
+  {
+    "id": "n5-0416",
+    "level": "N5",
+    "text": "トイレ",
+    "reading": "トイレ",
+    "meaning_en": "toilet",
+    "audio": "n5-0416"
+  },
+  {
+    "id": "n5-0417",
+    "level": "N5",
+    "text": "どう",
+    "reading": "どう",
+    "meaning_en": "how; in what way",
+    "audio": "n5-0417"
+  },
+  {
+    "id": "n5-0418",
+    "level": "N5",
+    "text": "どうして",
+    "reading": "どうして",
+    "meaning_en": "for what reason",
+    "audio": "n5-0418"
+  },
+  {
+    "id": "n5-0419",
+    "level": "N5",
+    "text": "どうぞ",
+    "reading": "どうぞ",
+    "meaning_en": "please",
+    "audio": "n5-0419"
+  },
+  {
+    "id": "n5-0420",
+    "level": "N5",
+    "text": "どうぞよろしく",
+    "reading": "どうぞよろしく",
+    "meaning_en": "pleased to meet you",
+    "audio": "n5-0420"
+  },
+  {
+    "id": "n5-0421",
+    "level": "N5",
+    "text": "動物",
+    "reading": "どうぶつ",
+    "meaning_en": "animal",
+    "audio": "n5-0421"
+  },
+  {
+    "id": "n5-0422",
+    "level": "N5",
+    "text": "どうも",
+    "reading": "どうも",
+    "meaning_en": "thanks",
+    "audio": "n5-0422"
+  },
+  {
+    "id": "n5-0423",
+    "level": "N5",
+    "text": "遠い",
+    "reading": "とおい",
+    "meaning_en": "far",
+    "audio": "n5-0423"
+  },
+  {
+    "id": "n5-0424",
+    "level": "N5",
+    "text": "十日",
+    "reading": "とおか",
+    "meaning_en": "ten days; the tenth day",
+    "audio": "n5-0424"
+  },
+  {
+    "id": "n5-0425",
+    "level": "N5",
+    "text": "時々",
+    "reading": "ときどき",
+    "meaning_en": "sometimes",
+    "audio": "n5-0425"
+  },
+  {
+    "id": "n5-0426",
+    "level": "N5",
+    "text": "時計",
+    "reading": "とけい",
+    "meaning_en": "watch; clock",
+    "audio": "n5-0426"
+  },
+  {
+    "id": "n5-0427",
+    "level": "N5",
+    "text": "どこ",
+    "reading": "どこ",
+    "meaning_en": "where",
+    "audio": "n5-0427"
+  },
+  {
+    "id": "n5-0428",
+    "level": "N5",
+    "text": "所",
+    "reading": "ところ",
+    "meaning_en": "place",
+    "audio": "n5-0428"
+  },
+  {
+    "id": "n5-0429",
+    "level": "N5",
+    "text": "年",
+    "reading": "とし",
+    "meaning_en": "year",
+    "audio": "n5-0429"
+  },
+  {
+    "id": "n5-0430",
+    "level": "N5",
+    "text": "図書館",
+    "reading": "としょかん",
+    "meaning_en": "library",
+    "audio": "n5-0430"
+  },
+  {
+    "id": "n5-0431",
+    "level": "N5",
+    "text": "どちら",
+    "reading": "どちら",
+    "meaning_en": "which of two",
+    "audio": "n5-0431"
+  },
+  {
+    "id": "n5-0432",
+    "level": "N5",
+    "text": "どっち",
+    "reading": "どっち",
+    "meaning_en": "which",
+    "audio": "n5-0432"
+  },
+  {
+    "id": "n5-0433",
+    "level": "N5",
+    "text": "とても",
+    "reading": "とても",
+    "meaning_en": "very",
+    "audio": "n5-0433"
+  },
+  {
+    "id": "n5-0434",
+    "level": "N5",
+    "text": "どなた",
+    "reading": "どなた",
+    "meaning_en": "who",
+    "audio": "n5-0434"
+  },
+  {
+    "id": "n5-0435",
+    "level": "N5",
+    "text": "隣",
+    "reading": "となり",
+    "meaning_en": "next door to",
+    "audio": "n5-0435"
+  },
+  {
+    "id": "n5-0436",
+    "level": "N5",
+    "text": "どの",
+    "reading": "どの",
+    "meaning_en": "which",
+    "audio": "n5-0436"
+  },
+  {
+    "id": "n5-0437",
+    "level": "N5",
+    "text": "飛ぶ",
+    "reading": "とぶ",
+    "meaning_en": "to fly; to hop",
+    "audio": "n5-0437"
+  },
+  {
+    "id": "n5-0438",
+    "level": "N5",
+    "text": "止まる",
+    "reading": "とまる",
+    "meaning_en": "to come to a halt",
+    "audio": "n5-0438"
+  },
+  {
+    "id": "n5-0439",
+    "level": "N5",
+    "text": "友達",
+    "reading": "ともだち",
+    "meaning_en": "friend",
+    "audio": "n5-0439"
+  },
+  {
+    "id": "n5-0440",
+    "level": "N5",
+    "text": "土曜日",
+    "reading": "どようび",
+    "meaning_en": "Saturday",
+    "audio": "n5-0440"
+  },
+  {
+    "id": "n5-0441",
+    "level": "N5",
+    "text": "鳥",
+    "reading": "とり",
+    "meaning_en": "bird",
+    "audio": "n5-0441"
+  },
+  {
+    "id": "n5-0442",
+    "level": "N5",
+    "text": "鶏肉",
+    "reading": "とりにく",
+    "meaning_en": "chicken meat",
+    "audio": "n5-0442"
+  },
+  {
+    "id": "n5-0443",
+    "level": "N5",
+    "text": "撮る",
+    "reading": "とる",
+    "meaning_en": "to take a photo or record a film",
+    "audio": "n5-0443"
+  },
+  {
+    "id": "n5-0444",
+    "level": "N5",
+    "text": "取る",
+    "reading": "とる",
+    "meaning_en": "to take something",
+    "audio": "n5-0444"
+  },
+  {
+    "id": "n5-0445",
+    "level": "N5",
+    "text": "どれ",
+    "reading": "どれ",
+    "meaning_en": "which (of three or more)",
+    "audio": "n5-0445"
+  },
+  {
+    "id": "n5-0446",
+    "level": "N5",
+    "text": "ナイフ",
+    "reading": "ナイフ",
+    "meaning_en": "knife",
+    "audio": "n5-0446"
+  },
+  {
+    "id": "n5-0447",
+    "level": "N5",
+    "text": "中",
+    "reading": "なか",
+    "meaning_en": "middle",
+    "audio": "n5-0447"
+  },
+  {
+    "id": "n5-0448",
+    "level": "N5",
+    "text": "長い",
+    "reading": "ながい",
+    "meaning_en": "long",
+    "audio": "n5-0448"
+  },
+  {
+    "id": "n5-0449",
+    "level": "N5",
+    "text": "鳴く",
+    "reading": "なく",
+    "meaning_en": "to make a sound (of an animal); to cry; to chirp; to sing (of birds)",
+    "audio": "n5-0449"
+  },
+  {
+    "id": "n5-0450",
+    "level": "N5",
+    "text": "無くす",
+    "reading": "なくす",
+    "meaning_en": "to lose something",
+    "audio": "n5-0450"
+  },
+  {
+    "id": "n5-0451",
+    "level": "N5",
+    "text": "なぜ",
+    "reading": "なぜ",
+    "meaning_en": "why",
+    "audio": "n5-0451"
+  },
+  {
+    "id": "n5-0452",
+    "level": "N5",
+    "text": "夏",
+    "reading": "なつ",
+    "meaning_en": "summer",
+    "audio": "n5-0452"
+  },
+  {
+    "id": "n5-0453",
+    "level": "N5",
+    "text": "夏休み",
+    "reading": "なつやすみ",
+    "meaning_en": "summer holiday",
+    "audio": "n5-0453"
+  },
+  {
+    "id": "n5-0454",
+    "level": "N5",
+    "text": "など",
+    "reading": "など",
+    "meaning_en": "et cetera",
+    "audio": "n5-0454"
+  },
+  {
+    "id": "n5-0455",
+    "level": "N5",
+    "text": "七つ",
+    "reading": "ななつ",
+    "meaning_en": "seven",
+    "audio": "n5-0455"
+  },
+  {
+    "id": "n5-0456",
+    "level": "N5",
+    "text": "七日",
+    "reading": "なのか",
+    "meaning_en": "seven days; the seventh day",
+    "audio": "n5-0456"
+  },
+  {
+    "id": "n5-0457",
+    "level": "N5",
+    "text": "名前",
+    "reading": "なまえ",
+    "meaning_en": "name",
+    "audio": "n5-0457"
+  },
+  {
+    "id": "n5-0458",
+    "level": "N5",
+    "text": "習う",
+    "reading": "ならう",
+    "meaning_en": "to learn",
+    "audio": "n5-0458"
+  },
+  {
+    "id": "n5-0459",
+    "level": "N5",
+    "text": "並ぶ",
+    "reading": "ならぶ",
+    "meaning_en": "to line up; to stand in a line",
+    "audio": "n5-0459"
+  },
+  {
+    "id": "n5-0460",
+    "level": "N5",
+    "text": "並べる",
+    "reading": "ならべる",
+    "meaning_en": "to line up; to set up",
+    "audio": "n5-0460"
+  },
+  {
+    "id": "n5-0461",
+    "level": "N5",
+    "text": "なる",
+    "reading": "なる",
+    "meaning_en": "to become",
+    "audio": "n5-0461"
+  },
+  {
+    "id": "n5-0462",
+    "level": "N5",
+    "text": "何",
+    "reading": "なん",
+    "meaning_en": "what",
+    "audio": "n5-0462"
+  },
+  {
+    "id": "n5-0463",
+    "level": "N5",
+    "text": "二",
+    "reading": "に",
+    "meaning_en": "two",
+    "audio": "n5-0463"
+  },
+  {
+    "id": "n5-0464",
+    "level": "N5",
+    "text": "賑やか",
+    "reading": "にぎやか",
+    "meaning_en": "bustling; busy",
+    "audio": "n5-0464"
+  },
+  {
+    "id": "n5-0465",
+    "level": "N5",
+    "text": "肉",
+    "reading": "にく",
+    "meaning_en": "meat",
+    "audio": "n5-0465"
+  },
+  {
+    "id": "n5-0466",
+    "level": "N5",
+    "text": "西",
+    "reading": "にし",
+    "meaning_en": "west",
+    "audio": "n5-0466"
+  },
+  {
+    "id": "n5-0467",
+    "level": "N5",
+    "text": "日曜日",
+    "reading": "にちようび",
+    "meaning_en": "Sunday",
+    "audio": "n5-0467"
+  },
+  {
+    "id": "n5-0468",
+    "level": "N5",
+    "text": "荷物",
+    "reading": "にもつ",
+    "meaning_en": "luggage",
+    "audio": "n5-0468"
+  },
+  {
+    "id": "n5-0469",
+    "level": "N5",
+    "text": "ニュース",
+    "reading": "ニュース",
+    "meaning_en": "news",
+    "audio": "n5-0469"
+  },
+  {
+    "id": "n5-0470",
+    "level": "N5",
+    "text": "庭",
+    "reading": "にわ",
+    "meaning_en": "garden",
+    "audio": "n5-0470"
+  },
+  {
+    "id": "n5-0471",
+    "level": "N5",
+    "text": "脱ぐ",
+    "reading": "ぬぐ",
+    "meaning_en": "to take off clothes",
+    "audio": "n5-0471"
+  },
+  {
+    "id": "n5-0472",
+    "level": "N5",
+    "text": "温い",
+    "reading": "ぬるい",
+    "meaning_en": "luke warm",
+    "audio": "n5-0472"
+  },
+  {
+    "id": "n5-0473",
+    "level": "N5",
+    "text": "ネクタイ",
+    "reading": "ネクタイ",
+    "meaning_en": "tie; necktie",
+    "audio": "n5-0473"
+  },
+  {
+    "id": "n5-0474",
+    "level": "N5",
+    "text": "猫",
+    "reading": "ねこ",
+    "meaning_en": "cat",
+    "audio": "n5-0474"
+  },
+  {
+    "id": "n5-0475",
+    "level": "N5",
+    "text": "寝る",
+    "reading": "ねる",
+    "meaning_en": "to go to bed; to sleep",
+    "audio": "n5-0475"
+  },
+  {
+    "id": "n5-0476",
+    "level": "N5",
+    "text": "ノート",
+    "reading": "ノート",
+    "meaning_en": "notebook; exercise book",
+    "audio": "n5-0476"
+  },
+  {
+    "id": "n5-0477",
+    "level": "N5",
+    "text": "登る",
+    "reading": "のぼる",
+    "meaning_en": "to climb",
+    "audio": "n5-0477"
+  },
+  {
+    "id": "n5-0478",
+    "level": "N5",
+    "text": "飲み物",
+    "reading": "のみもの",
+    "meaning_en": "a drink",
+    "audio": "n5-0478"
+  },
+  {
+    "id": "n5-0479",
+    "level": "N5",
+    "text": "飲む",
+    "reading": "のむ",
+    "meaning_en": "to drink",
+    "audio": "n5-0479"
+  },
+  {
+    "id": "n5-0480",
+    "level": "N5",
+    "text": "乗る",
+    "reading": "のる",
+    "meaning_en": "to get on; to ride",
+    "audio": "n5-0480"
+  },
+  {
+    "id": "n5-0481",
+    "level": "N5",
+    "text": "歯",
+    "reading": "は",
+    "meaning_en": "tooth",
+    "audio": "n5-0481"
+  },
+  {
+    "id": "n5-0482",
+    "level": "N5",
+    "text": "パーティー",
+    "reading": "パーティー",
+    "meaning_en": "party",
+    "audio": "n5-0482"
+  },
+  {
+    "id": "n5-0483",
+    "level": "N5",
+    "text": "はい",
+    "reading": "はい",
+    "meaning_en": "yes",
+    "audio": "n5-0483"
+  },
+  {
+    "id": "n5-0484",
+    "level": "N5",
+    "text": "灰皿",
+    "reading": "はいざら",
+    "meaning_en": "ashtray",
+    "audio": "n5-0484"
+  },
+  {
+    "id": "n5-0485",
+    "level": "N5",
+    "text": "入る",
+    "reading": "はいる",
+    "meaning_en": "to enter; to contain",
+    "audio": "n5-0485"
+  },
+  {
+    "id": "n5-0486",
+    "level": "N5",
+    "text": "葉書",
+    "reading": "はがき",
+    "meaning_en": "postcard",
+    "audio": "n5-0486"
+  },
+  {
+    "id": "n5-0487",
+    "level": "N5",
+    "text": "はく",
+    "reading": "はく",
+    "meaning_en": "to wear; to put on trousers",
+    "audio": "n5-0487"
+  },
+  {
+    "id": "n5-0488",
+    "level": "N5",
+    "text": "箱",
+    "reading": "はこ",
+    "meaning_en": "box",
+    "audio": "n5-0488"
+  },
+  {
+    "id": "n5-0489",
+    "level": "N5",
+    "text": "はし",
+    "reading": "はし",
+    "meaning_en": "chopsticks",
+    "audio": "n5-0489"
+  },
+  {
+    "id": "n5-0490",
+    "level": "N5",
+    "text": "橋",
+    "reading": "はし",
+    "meaning_en": "bridge",
+    "audio": "n5-0490"
+  },
+  {
+    "id": "n5-0491",
+    "level": "N5",
+    "text": "始まる",
+    "reading": "はじまる",
+    "meaning_en": "to begin",
+    "audio": "n5-0491"
+  },
+  {
+    "id": "n5-0492",
+    "level": "N5",
+    "text": "初め",
+    "reading": "はじめ",
+    "meaning_en": "beginning",
+    "audio": "n5-0492"
+  },
+  {
+    "id": "n5-0493",
+    "level": "N5",
+    "text": "初めて",
+    "reading": "はじめて",
+    "meaning_en": "for the first time",
+    "audio": "n5-0493"
+  },
+  {
+    "id": "n5-0494",
+    "level": "N5",
+    "text": "はじめまして",
+    "reading": "はじめまして",
+    "meaning_en": "How do you do?; I am glad to meet you",
+    "audio": "n5-0494"
+  },
+  {
+    "id": "n5-0495",
+    "level": "N5",
+    "text": "走る",
+    "reading": "はしる",
+    "meaning_en": "to run",
+    "audio": "n5-0495"
+  },
+  {
+    "id": "n5-0496",
+    "level": "N5",
+    "text": "バス",
+    "reading": "バス",
+    "meaning_en": "bus",
+    "audio": "n5-0496"
+  },
+  {
+    "id": "n5-0497",
+    "level": "N5",
+    "text": "バター",
+    "reading": "バター",
+    "meaning_en": "butter",
+    "audio": "n5-0497"
+  },
+  {
+    "id": "n5-0498",
+    "level": "N5",
+    "text": "二十歳",
+    "reading": "はたち",
+    "meaning_en": "20 years old; 20th year",
+    "audio": "n5-0498"
+  },
+  {
+    "id": "n5-0499",
+    "level": "N5",
+    "text": "働く",
+    "reading": "はたらく",
+    "meaning_en": "to work",
+    "audio": "n5-0499"
+  },
+  {
+    "id": "n5-0500",
+    "level": "N5",
+    "text": "八",
+    "reading": "はち",
+    "meaning_en": "eight",
+    "audio": "n5-0500"
+  },
+  {
+    "id": "n5-0501",
+    "level": "N5",
+    "text": "二十日",
+    "reading": "はつか",
+    "meaning_en": "twenty days; twentieth",
+    "audio": "n5-0501"
+  },
+  {
+    "id": "n5-0502",
+    "level": "N5",
+    "text": "花",
+    "reading": "はな",
+    "meaning_en": "flower",
+    "audio": "n5-0502"
+  },
+  {
+    "id": "n5-0503",
+    "level": "N5",
+    "text": "鼻",
+    "reading": "はな",
+    "meaning_en": "nose",
+    "audio": "n5-0503"
+  },
+  {
+    "id": "n5-0504",
+    "level": "N5",
+    "text": "話",
+    "reading": "はなし",
+    "meaning_en": "talk; story",
+    "audio": "n5-0504"
+  },
+  {
+    "id": "n5-0505",
+    "level": "N5",
+    "text": "話す",
+    "reading": "はなす",
+    "meaning_en": "to speak",
+    "audio": "n5-0505"
+  },
+  {
+    "id": "n5-0506",
+    "level": "N5",
+    "text": "早い",
+    "reading": "はやい",
+    "meaning_en": "early",
+    "audio": "n5-0506"
+  },
+  {
+    "id": "n5-0507",
+    "level": "N5",
+    "text": "速い",
+    "reading": "はやい",
+    "meaning_en": "quick",
+    "audio": "n5-0507"
+  },
+  {
+    "id": "n5-0508",
+    "level": "N5",
+    "text": "春",
+    "reading": "はる",
+    "meaning_en": "spring",
+    "audio": "n5-0508"
+  },
+  {
+    "id": "n5-0509",
+    "level": "N5",
+    "text": "貼る",
+    "reading": "はる",
+    "meaning_en": "to stick",
+    "audio": "n5-0509"
+  },
+  {
+    "id": "n5-0510",
+    "level": "N5",
+    "text": "晴れ",
+    "reading": "はれ",
+    "meaning_en": "clear weather",
+    "audio": "n5-0510"
+  },
+  {
+    "id": "n5-0511",
+    "level": "N5",
+    "text": "晴れる",
+    "reading": "はれる",
+    "meaning_en": "to be sunny",
+    "audio": "n5-0511"
+  },
+  {
+    "id": "n5-0512",
+    "level": "N5",
+    "text": "半",
+    "reading": "はん",
+    "meaning_en": "half",
+    "audio": "n5-0512"
+  },
+  {
+    "id": "n5-0513",
+    "level": "N5",
+    "text": "晩",
+    "reading": "ばん",
+    "meaning_en": "evening",
+    "audio": "n5-0513"
+  },
+  {
+    "id": "n5-0514",
+    "level": "N5",
+    "text": "パン",
+    "reading": "パン",
+    "meaning_en": "bread",
+    "audio": "n5-0514"
+  },
+  {
+    "id": "n5-0515",
+    "level": "N5",
+    "text": "ハンカチ",
+    "reading": "ハンカチ",
+    "meaning_en": "handkerchief",
+    "audio": "n5-0515"
+  },
+  {
+    "id": "n5-0516",
+    "level": "N5",
+    "text": "番号",
+    "reading": "ばんごう",
+    "meaning_en": "number",
+    "audio": "n5-0516"
+  },
+  {
+    "id": "n5-0517",
+    "level": "N5",
+    "text": "晩御飯",
+    "reading": "ばんごはん",
+    "meaning_en": "evening meal",
+    "audio": "n5-0517"
+  },
+  {
+    "id": "n5-0518",
+    "level": "N5",
+    "text": "半分",
+    "reading": "はんぶん",
+    "meaning_en": "half minute",
+    "audio": "n5-0518"
+  },
+  {
+    "id": "n5-0519",
+    "level": "N5",
+    "text": "東",
+    "reading": "ひがし",
+    "meaning_en": "east",
+    "audio": "n5-0519"
+  },
+  {
+    "id": "n5-0520",
+    "level": "N5",
+    "text": "引く",
+    "reading": "ひく",
+    "meaning_en": "to pull",
+    "audio": "n5-0520"
+  },
+  {
+    "id": "n5-0521",
+    "level": "N5",
+    "text": "弾く",
+    "reading": "ひく",
+    "meaning_en": "to play an instrument with strings; including piano",
+    "audio": "n5-0521"
+  },
+  {
+    "id": "n5-0522",
+    "level": "N5",
+    "text": "低い",
+    "reading": "ひくい",
+    "meaning_en": "short; low",
+    "audio": "n5-0522"
+  },
+  {
+    "id": "n5-0523",
+    "level": "N5",
+    "text": "飛行機",
+    "reading": "ひこうき",
+    "meaning_en": "aeroplane",
+    "audio": "n5-0523"
+  },
+  {
+    "id": "n5-0524",
+    "level": "N5",
+    "text": "左",
+    "reading": "ひだり",
+    "meaning_en": "left hand side",
+    "audio": "n5-0524"
+  },
+  {
+    "id": "n5-0525",
+    "level": "N5",
+    "text": "人",
+    "reading": "ひと",
+    "meaning_en": "person",
+    "audio": "n5-0525"
+  },
+  {
+    "id": "n5-0526",
+    "level": "N5",
+    "text": "一つ",
+    "reading": "ひとつ",
+    "meaning_en": "one",
+    "audio": "n5-0526"
+  },
+  {
+    "id": "n5-0527",
+    "level": "N5",
+    "text": "一月",
+    "reading": "ひとつき",
+    "meaning_en": "one month",
+    "audio": "n5-0527"
+  },
+  {
+    "id": "n5-0528",
+    "level": "N5",
+    "text": "一人",
+    "reading": "ひとり",
+    "meaning_en": "one person",
+    "audio": "n5-0528"
+  },
+  {
+    "id": "n5-0529",
+    "level": "N5",
+    "text": "暇",
+    "reading": "ひま",
+    "meaning_en": "free time",
+    "audio": "n5-0529"
+  },
+  {
+    "id": "n5-0530",
+    "level": "N5",
+    "text": "百",
+    "reading": "ひゃく",
+    "meaning_en": "hundred",
+    "audio": "n5-0530"
+  },
+  {
+    "id": "n5-0531",
+    "level": "N5",
+    "text": "病院",
+    "reading": "びょういん",
+    "meaning_en": "hospital",
+    "audio": "n5-0531"
+  },
+  {
+    "id": "n5-0532",
+    "level": "N5",
+    "text": "病気",
+    "reading": "びょうき",
+    "meaning_en": "illness",
+    "audio": "n5-0532"
+  },
+  {
+    "id": "n5-0533",
+    "level": "N5",
+    "text": "昼",
+    "reading": "ひる",
+    "meaning_en": "noon; daytime",
+    "audio": "n5-0533"
+  },
+  {
+    "id": "n5-0534",
+    "level": "N5",
+    "text": "昼御飯",
+    "reading": "ひるごはん",
+    "meaning_en": "midday meal",
+    "audio": "n5-0534"
+  },
+  {
+    "id": "n5-0535",
+    "level": "N5",
+    "text": "広い",
+    "reading": "ひろい",
+    "meaning_en": "spacious; wide",
+    "audio": "n5-0535"
+  },
+  {
+    "id": "n5-0536",
+    "level": "N5",
+    "text": "フィルム",
+    "reading": "フィルム",
+    "meaning_en": "roll of film",
+    "audio": "n5-0536"
+  },
+  {
+    "id": "n5-0537",
+    "level": "N5",
+    "text": "封筒",
+    "reading": "ふうとう",
+    "meaning_en": "envelope",
+    "audio": "n5-0537"
+  },
+  {
+    "id": "n5-0538",
+    "level": "N5",
+    "text": "プール",
+    "reading": "プール",
+    "meaning_en": "swimming pool",
+    "audio": "n5-0538"
+  },
+  {
+    "id": "n5-0539",
+    "level": "N5",
+    "text": "フォーク",
+    "reading": "フォーク",
+    "meaning_en": "fork",
+    "audio": "n5-0539"
+  },
+  {
+    "id": "n5-0540",
+    "level": "N5",
+    "text": "吹く",
+    "reading": "ふく",
+    "meaning_en": "to blow",
+    "audio": "n5-0540"
+  },
+  {
+    "id": "n5-0541",
+    "level": "N5",
+    "text": "服",
+    "reading": "ふく",
+    "meaning_en": "clothes",
+    "audio": "n5-0541"
+  },
+  {
+    "id": "n5-0542",
+    "level": "N5",
+    "text": "二つ",
+    "reading": "ふたつ",
+    "meaning_en": "two",
+    "audio": "n5-0542"
+  },
+  {
+    "id": "n5-0543",
+    "level": "N5",
+    "text": "豚肉",
+    "reading": "ぶたにく",
+    "meaning_en": "pork",
+    "audio": "n5-0543"
+  },
+  {
+    "id": "n5-0544",
+    "level": "N5",
+    "text": "二人",
+    "reading": "ふたり",
+    "meaning_en": "two people",
+    "audio": "n5-0544"
+  },
+  {
+    "id": "n5-0545",
+    "level": "N5",
+    "text": "二日",
+    "reading": "ふつか",
+    "meaning_en": "two days; second day of the month",
+    "audio": "n5-0545"
+  },
+  {
+    "id": "n5-0546",
+    "level": "N5",
+    "text": "太い",
+    "reading": "ふとい",
+    "meaning_en": "fat",
+    "audio": "n5-0546"
+  },
+  {
+    "id": "n5-0547",
+    "level": "N5",
+    "text": "冬",
+    "reading": "ふゆ",
+    "meaning_en": "winter",
+    "audio": "n5-0547"
+  },
+  {
+    "id": "n5-0548",
+    "level": "N5",
+    "text": "降る",
+    "reading": "ふる",
+    "meaning_en": "to fall (e.g. rain or snow)",
+    "audio": "n5-0548"
+  },
+  {
+    "id": "n5-0549",
+    "level": "N5",
+    "text": "古い",
+    "reading": "ふるい",
+    "meaning_en": "old (not used for people)",
+    "audio": "n5-0549"
+  },
+  {
+    "id": "n5-0550",
+    "level": "N5",
+    "text": "ふろ",
+    "reading": "ふろ",
+    "meaning_en": "bath",
+    "audio": "n5-0550"
+  },
+  {
+    "id": "n5-0551",
+    "level": "N5",
+    "text": "文章",
+    "reading": "ぶんしょう",
+    "meaning_en": "sentence; text",
+    "audio": "n5-0551"
+  },
+  {
+    "id": "n5-0552",
+    "level": "N5",
+    "text": "ページ",
+    "reading": "ページ",
+    "meaning_en": "page",
+    "audio": "n5-0552"
+  },
+  {
+    "id": "n5-0553",
+    "level": "N5",
+    "text": "下手",
+    "reading": "へた",
+    "meaning_en": "unskillful",
+    "audio": "n5-0553"
+  },
+  {
+    "id": "n5-0554",
+    "level": "N5",
+    "text": "ベッド",
+    "reading": "ベッド",
+    "meaning_en": "bed",
+    "audio": "n5-0554"
+  },
+  {
+    "id": "n5-0555",
+    "level": "N5",
+    "text": "ペット",
+    "reading": "ペット",
+    "meaning_en": "pet",
+    "audio": "n5-0555"
+  },
+  {
+    "id": "n5-0556",
+    "level": "N5",
+    "text": "部屋",
+    "reading": "へや",
+    "meaning_en": "room",
+    "audio": "n5-0556"
+  },
+  {
+    "id": "n5-0557",
+    "level": "N5",
+    "text": "辺",
+    "reading": "へん",
+    "meaning_en": "area",
+    "audio": "n5-0557"
+  },
+  {
+    "id": "n5-0558",
+    "level": "N5",
+    "text": "ペン",
+    "reading": "ペン",
+    "meaning_en": "pen",
+    "audio": "n5-0558"
+  },
+  {
+    "id": "n5-0559",
+    "level": "N5",
+    "text": "勉強",
+    "reading": "べんきょう",
+    "meaning_en": "to study",
+    "audio": "n5-0559"
+  },
+  {
+    "id": "n5-0560",
+    "level": "N5",
+    "text": "便利",
+    "reading": "べんり",
+    "meaning_en": "useful; convenient",
+    "audio": "n5-0560"
+  },
+  {
+    "id": "n5-0561",
+    "level": "N5",
+    "text": "帽子",
+    "reading": "ぼうし",
+    "meaning_en": "hat",
+    "audio": "n5-0561"
+  },
+  {
+    "id": "n5-0562",
+    "level": "N5",
+    "text": "ボールペン",
+    "reading": "ボールペン",
+    "meaning_en": "ball-point pen",
+    "audio": "n5-0562"
+  },
+  {
+    "id": "n5-0563",
+    "level": "N5",
+    "text": "ほか",
+    "reading": "ほか",
+    "meaning_en": "other; the rest",
+    "audio": "n5-0563"
+  },
+  {
+    "id": "n5-0564",
+    "level": "N5",
+    "text": "ポケット",
+    "reading": "ポケット",
+    "meaning_en": "pocket",
+    "audio": "n5-0564"
+  },
+  {
+    "id": "n5-0565",
+    "level": "N5",
+    "text": "欲しい",
+    "reading": "ほしい",
+    "meaning_en": "want",
+    "audio": "n5-0565"
+  },
+  {
+    "id": "n5-0566",
+    "level": "N5",
+    "text": "ポスト",
+    "reading": "ポスト",
+    "meaning_en": "post",
+    "audio": "n5-0566"
+  },
+  {
+    "id": "n5-0567",
+    "level": "N5",
+    "text": "細い",
+    "reading": "ほそい",
+    "meaning_en": "thin",
+    "audio": "n5-0567"
+  },
+  {
+    "id": "n5-0568",
+    "level": "N5",
+    "text": "ボタン",
+    "reading": "ボタン",
+    "meaning_en": "button",
+    "audio": "n5-0568"
+  },
+  {
+    "id": "n5-0569",
+    "level": "N5",
+    "text": "ホテル",
+    "reading": "ホテル",
+    "meaning_en": "hotel",
+    "audio": "n5-0569"
+  },
+  {
+    "id": "n5-0570",
+    "level": "N5",
+    "text": "本",
+    "reading": "ほん",
+    "meaning_en": "book",
+    "audio": "n5-0570"
+  },
+  {
+    "id": "n5-0571",
+    "level": "N5",
+    "text": "本棚",
+    "reading": "ほんだな",
+    "meaning_en": "bookshelves",
+    "audio": "n5-0571"
+  },
+  {
+    "id": "n5-0572",
+    "level": "N5",
+    "text": "ほんとう",
+    "reading": "ほんとう",
+    "meaning_en": "truth",
+    "audio": "n5-0572"
+  },
+  {
+    "id": "n5-0573",
+    "level": "N5",
+    "text": "毎朝",
+    "reading": "まいあさ",
+    "meaning_en": "every morning",
+    "audio": "n5-0573"
+  },
+  {
+    "id": "n5-0574",
+    "level": "N5",
+    "text": "毎月",
+    "reading": "まいげつ",
+    "meaning_en": "every month",
+    "audio": "n5-0574"
+  },
+  {
+    "id": "n5-0575",
+    "level": "N5",
+    "text": "毎週",
+    "reading": "まいしゅう",
+    "meaning_en": "every week",
+    "audio": "n5-0575"
+  },
+  {
+    "id": "n5-0576",
+    "level": "N5",
+    "text": "毎日",
+    "reading": "まいにち",
+    "meaning_en": "every day",
+    "audio": "n5-0576"
+  },
+  {
+    "id": "n5-0577",
+    "level": "N5",
+    "text": "毎年",
+    "reading": "まいねん",
+    "meaning_en": "every year",
+    "audio": "n5-0577"
+  },
+  {
+    "id": "n5-0578",
+    "level": "N5",
+    "text": "毎晩",
+    "reading": "まいばん",
+    "meaning_en": "every night",
+    "audio": "n5-0578"
+  },
+  {
+    "id": "n5-0579",
+    "level": "N5",
+    "text": "前",
+    "reading": "まえ",
+    "meaning_en": "before",
+    "audio": "n5-0579"
+  },
+  {
+    "id": "n5-0580",
+    "level": "N5",
+    "text": "曲る",
+    "reading": "まがる",
+    "meaning_en": "to turn; to bend",
+    "audio": "n5-0580"
+  },
+  {
+    "id": "n5-0581",
+    "level": "N5",
+    "text": "まずい",
+    "reading": "まずい",
+    "meaning_en": "unpleasant",
+    "audio": "n5-0581"
+  },
+  {
+    "id": "n5-0582",
+    "level": "N5",
+    "text": "また",
+    "reading": "また",
+    "meaning_en": "again; and",
+    "audio": "n5-0582"
+  },
+  {
+    "id": "n5-0583",
+    "level": "N5",
+    "text": "まだ",
+    "reading": "まだ",
+    "meaning_en": "yet; still",
+    "audio": "n5-0583"
+  },
+  {
+    "id": "n5-0584",
+    "level": "N5",
+    "text": "町",
+    "reading": "まち",
+    "meaning_en": "town; city",
+    "audio": "n5-0584"
+  },
+  {
+    "id": "n5-0585",
+    "level": "N5",
+    "text": "待つ",
+    "reading": "まつ",
+    "meaning_en": "to wait",
+    "audio": "n5-0585"
+  },
+  {
+    "id": "n5-0586",
+    "level": "N5",
+    "text": "まっすぐ",
+    "reading": "まっすぐ",
+    "meaning_en": "straight ahead; direct",
+    "audio": "n5-0586"
+  },
+  {
+    "id": "n5-0587",
+    "level": "N5",
+    "text": "マッチ",
+    "reading": "マッチ",
+    "meaning_en": "match",
+    "audio": "n5-0587"
+  },
+  {
+    "id": "n5-0588",
+    "level": "N5",
+    "text": "窓",
+    "reading": "まど",
+    "meaning_en": "window",
+    "audio": "n5-0588"
+  },
+  {
+    "id": "n5-0589",
+    "level": "N5",
+    "text": "丸い",
+    "reading": "まるい",
+    "meaning_en": "round; circular",
+    "audio": "n5-0589"
+  },
+  {
+    "id": "n5-0590",
+    "level": "N5",
+    "text": "万",
+    "reading": "まん",
+    "meaning_en": "ten thousand",
+    "audio": "n5-0590"
+  },
+  {
+    "id": "n5-0591",
+    "level": "N5",
+    "text": "万年筆",
+    "reading": "まんねんひつ",
+    "meaning_en": "fountain pen",
+    "audio": "n5-0591"
+  },
+  {
+    "id": "n5-0592",
+    "level": "N5",
+    "text": "磨く",
+    "reading": "みがく",
+    "meaning_en": "to brush teeth; to polish",
+    "audio": "n5-0592"
+  },
+  {
+    "id": "n5-0593",
+    "level": "N5",
+    "text": "右",
+    "reading": "みぎ",
+    "meaning_en": "right side",
+    "audio": "n5-0593"
+  },
+  {
+    "id": "n5-0594",
+    "level": "N5",
+    "text": "短い",
+    "reading": "みじかい",
+    "meaning_en": "short",
+    "audio": "n5-0594"
+  },
+  {
+    "id": "n5-0595",
+    "level": "N5",
+    "text": "水",
+    "reading": "みず",
+    "meaning_en": "water",
+    "audio": "n5-0595"
+  },
+  {
+    "id": "n5-0596",
+    "level": "N5",
+    "text": "店",
+    "reading": "みせ",
+    "meaning_en": "shop",
+    "audio": "n5-0596"
+  },
+  {
+    "id": "n5-0597",
+    "level": "N5",
+    "text": "見せる",
+    "reading": "みせる",
+    "meaning_en": "to show",
+    "audio": "n5-0597"
+  },
+  {
+    "id": "n5-0598",
+    "level": "N5",
+    "text": "道",
+    "reading": "みち",
+    "meaning_en": "street",
+    "audio": "n5-0598"
+  },
+  {
+    "id": "n5-0599",
+    "level": "N5",
+    "text": "三日",
+    "reading": "みっか",
+    "meaning_en": "three days; third day of the month",
+    "audio": "n5-0599"
+  },
+  {
+    "id": "n5-0600",
+    "level": "N5",
+    "text": "三つ",
+    "reading": "みっつ",
+    "meaning_en": "three",
+    "audio": "n5-0600"
+  },
+  {
+    "id": "n5-0601",
+    "level": "N5",
+    "text": "緑",
+    "reading": "みどり",
+    "meaning_en": "green",
+    "audio": "n5-0601"
+  },
+  {
+    "id": "n5-0602",
+    "level": "N5",
+    "text": "皆さん",
+    "reading": "みなさん",
+    "meaning_en": "everyone",
+    "audio": "n5-0602"
+  },
+  {
+    "id": "n5-0603",
+    "level": "N5",
+    "text": "南",
+    "reading": "みなみ",
+    "meaning_en": "south",
+    "audio": "n5-0603"
+  },
+  {
+    "id": "n5-0604",
+    "level": "N5",
+    "text": "耳",
+    "reading": "みみ",
+    "meaning_en": "ear",
+    "audio": "n5-0604"
+  },
+  {
+    "id": "n5-0605",
+    "level": "N5",
+    "text": "見る",
+    "reading": "みる",
+    "meaning_en": "to see; to watch",
+    "audio": "n5-0605"
+  },
+  {
+    "id": "n5-0606",
+    "level": "N5",
+    "text": "みんな",
+    "reading": "みんな",
+    "meaning_en": "everyone",
+    "audio": "n5-0606"
+  },
+  {
+    "id": "n5-0607",
+    "level": "N5",
+    "text": "六日",
+    "reading": "むいか",
+    "meaning_en": "six days; sixth day of the month",
+    "audio": "n5-0607"
+  },
+  {
+    "id": "n5-0608",
+    "level": "N5",
+    "text": "向こう",
+    "reading": "むこう",
+    "meaning_en": "over there",
+    "audio": "n5-0608"
+  },
+  {
+    "id": "n5-0609",
+    "level": "N5",
+    "text": "難しい",
+    "reading": "むずかしい",
+    "meaning_en": "difficult",
+    "audio": "n5-0609"
+  },
+  {
+    "id": "n5-0610",
+    "level": "N5",
+    "text": "六つ",
+    "reading": "むっつ",
+    "meaning_en": "six",
+    "audio": "n5-0610"
+  },
+  {
+    "id": "n5-0611",
+    "level": "N5",
+    "text": "村",
+    "reading": "むら",
+    "meaning_en": "village",
+    "audio": "n5-0611"
+  },
+  {
+    "id": "n5-0612",
+    "level": "N5",
+    "text": "目",
+    "reading": "め",
+    "meaning_en": "eye",
+    "audio": "n5-0612"
+  },
+  {
+    "id": "n5-0613",
+    "level": "N5",
+    "text": "メートル",
+    "reading": "メートル",
+    "meaning_en": "metre",
+    "audio": "n5-0613"
+  },
+  {
+    "id": "n5-0614",
+    "level": "N5",
+    "text": "眼鏡",
+    "reading": "めがね",
+    "meaning_en": "glasses",
+    "audio": "n5-0614"
+  },
+  {
+    "id": "n5-0615",
+    "level": "N5",
+    "text": "もう",
+    "reading": "もう",
+    "meaning_en": "already",
+    "audio": "n5-0615"
+  },
+  {
+    "id": "n5-0616",
+    "level": "N5",
+    "text": "もう一度",
+    "reading": "もういちど",
+    "meaning_en": "again",
+    "audio": "n5-0616"
+  },
+  {
+    "id": "n5-0617",
+    "level": "N5",
+    "text": "木曜日",
+    "reading": "もくようび",
+    "meaning_en": "Thursday",
+    "audio": "n5-0617"
+  },
+  {
+    "id": "n5-0618",
+    "level": "N5",
+    "text": "持つ",
+    "reading": "もつ",
+    "meaning_en": "to hold",
+    "audio": "n5-0618"
+  },
+  {
+    "id": "n5-0619",
+    "level": "N5",
+    "text": "もっと",
+    "reading": "もっと",
+    "meaning_en": "more",
+    "audio": "n5-0619"
+  },
+  {
+    "id": "n5-0620",
+    "level": "N5",
+    "text": "物",
+    "reading": "もの",
+    "meaning_en": "thing",
+    "audio": "n5-0620"
+  },
+  {
+    "id": "n5-0621",
+    "level": "N5",
+    "text": "門",
+    "reading": "もん",
+    "meaning_en": "gate",
+    "audio": "n5-0621"
+  },
+  {
+    "id": "n5-0622",
+    "level": "N5",
+    "text": "問題",
+    "reading": "もんだい",
+    "meaning_en": "problem",
+    "audio": "n5-0622"
+  },
+  {
+    "id": "n5-0623",
+    "level": "N5",
+    "text": "八百屋",
+    "reading": "やおや",
+    "meaning_en": "greengrocer",
+    "audio": "n5-0623"
+  },
+  {
+    "id": "n5-0624",
+    "level": "N5",
+    "text": "野菜",
+    "reading": "やさい",
+    "meaning_en": "vegetable",
+    "audio": "n5-0624"
+  },
+  {
+    "id": "n5-0625",
+    "level": "N5",
+    "text": "易しい",
+    "reading": "やさしい",
+    "meaning_en": "easy; simple",
+    "audio": "n5-0625"
+  },
+  {
+    "id": "n5-0626",
+    "level": "N5",
+    "text": "安い",
+    "reading": "やすい",
+    "meaning_en": "cheap",
+    "audio": "n5-0626"
+  },
+  {
+    "id": "n5-0627",
+    "level": "N5",
+    "text": "休み",
+    "reading": "やすみ",
+    "meaning_en": "rest; holiday",
+    "audio": "n5-0627"
+  },
+  {
+    "id": "n5-0628",
+    "level": "N5",
+    "text": "休む",
+    "reading": "やすむ",
+    "meaning_en": "to rest",
+    "audio": "n5-0628"
+  },
+  {
+    "id": "n5-0629",
+    "level": "N5",
+    "text": "八つ",
+    "reading": "やっつ",
+    "meaning_en": "eight",
+    "audio": "n5-0629"
+  },
+  {
+    "id": "n5-0630",
+    "level": "N5",
+    "text": "山",
+    "reading": "やま",
+    "meaning_en": "mountain",
+    "audio": "n5-0630"
+  },
+  {
+    "id": "n5-0631",
+    "level": "N5",
+    "text": "やる",
+    "reading": "やる",
+    "meaning_en": "to do",
+    "audio": "n5-0631"
+  },
+  {
+    "id": "n5-0632",
+    "level": "N5",
+    "text": "夕方",
+    "reading": "ゆうがた",
+    "meaning_en": "evening",
+    "audio": "n5-0632"
+  },
+  {
+    "id": "n5-0633",
+    "level": "N5",
+    "text": "夕飯",
+    "reading": "ゆうはん",
+    "meaning_en": "dinner",
+    "audio": "n5-0633"
+  },
+  {
+    "id": "n5-0634",
+    "level": "N5",
+    "text": "郵便局",
+    "reading": "ゆうびんきょく",
+    "meaning_en": "post office",
+    "audio": "n5-0634"
+  },
+  {
+    "id": "n5-0635",
+    "level": "N5",
+    "text": "昨夜",
+    "reading": "ゆうべ",
+    "meaning_en": "last night",
+    "audio": "n5-0635"
+  },
+  {
+    "id": "n5-0636",
+    "level": "N5",
+    "text": "有名",
+    "reading": "ゆうめい",
+    "meaning_en": "famous",
+    "audio": "n5-0636"
+  },
+  {
+    "id": "n5-0637",
+    "level": "N5",
+    "text": "雪",
+    "reading": "ゆき",
+    "meaning_en": "snow",
+    "audio": "n5-0637"
+  },
+  {
+    "id": "n5-0638",
+    "level": "N5",
+    "text": "ゆっくりと",
+    "reading": "ゆっくりと",
+    "meaning_en": "slowly",
+    "audio": "n5-0638"
+  },
+  {
+    "id": "n5-0639",
+    "level": "N5",
+    "text": "八日",
+    "reading": "ようか",
+    "meaning_en": "eight days; eighth day of the month",
+    "audio": "n5-0639"
+  },
+  {
+    "id": "n5-0640",
+    "level": "N5",
+    "text": "洋服",
+    "reading": "ようふく",
+    "meaning_en": "western-style clothes",
+    "audio": "n5-0640"
+  },
+  {
+    "id": "n5-0641",
+    "level": "N5",
+    "text": "よく",
+    "reading": "よく",
+    "meaning_en": "often; well",
+    "audio": "n5-0641"
+  },
+  {
+    "id": "n5-0642",
+    "level": "N5",
+    "text": "横",
+    "reading": "よこ",
+    "meaning_en": "beside; side; width",
+    "audio": "n5-0642"
+  },
+  {
+    "id": "n5-0643",
+    "level": "N5",
+    "text": "四日",
+    "reading": "よっか",
+    "meaning_en": "four days; fouth day of the month",
+    "audio": "n5-0643"
+  },
+  {
+    "id": "n5-0644",
+    "level": "N5",
+    "text": "四つ",
+    "reading": "よっつ",
+    "meaning_en": "four",
+    "audio": "n5-0644"
+  },
+  {
+    "id": "n5-0645",
+    "level": "N5",
+    "text": "呼ぶ",
+    "reading": "よぶ",
+    "meaning_en": "to call out; to invite",
+    "audio": "n5-0645"
+  },
+  {
+    "id": "n5-0646",
+    "level": "N5",
+    "text": "読む",
+    "reading": "よむ",
+    "meaning_en": "to read",
+    "audio": "n5-0646"
+  },
+  {
+    "id": "n5-0647",
+    "level": "N5",
+    "text": "より",
+    "reading": "より",
+    "meaning_en": "than; (used for comparison)",
+    "audio": "n5-0647"
+  },
+  {
+    "id": "n5-0648",
+    "level": "N5",
+    "text": "夜",
+    "reading": "よる",
+    "meaning_en": "evening; night",
+    "audio": "n5-0648"
+  },
+  {
+    "id": "n5-0649",
+    "level": "N5",
+    "text": "弱い",
+    "reading": "よわい",
+    "meaning_en": "weak",
+    "audio": "n5-0649"
+  },
+  {
+    "id": "n5-0650",
+    "level": "N5",
+    "text": "来月",
+    "reading": "らいげつ",
+    "meaning_en": "next month",
+    "audio": "n5-0650"
+  },
+  {
+    "id": "n5-0651",
+    "level": "N5",
+    "text": "来週",
+    "reading": "らいしゅう",
+    "meaning_en": "next week",
+    "audio": "n5-0651"
+  },
+  {
+    "id": "n5-0652",
+    "level": "N5",
+    "text": "来年",
+    "reading": "らいねん",
+    "meaning_en": "next year",
+    "audio": "n5-0652"
+  },
+  {
+    "id": "n5-0653",
+    "level": "N5",
+    "text": "ラジオ",
+    "reading": "ラジオ",
+    "meaning_en": "radio",
+    "audio": "n5-0653"
+  },
+  {
+    "id": "n5-0654",
+    "level": "N5",
+    "text": "ラジカセ",
+    "reading": "ラジカセ",
+    "meaning_en": "radio cassette player",
+    "audio": "n5-0654"
+  },
+  {
+    "id": "n5-0655",
+    "level": "N5",
+    "text": "りっぱ",
+    "reading": "りっぱ",
+    "meaning_en": "splendid",
+    "audio": "n5-0655"
+  },
+  {
+    "id": "n5-0656",
+    "level": "N5",
+    "text": "留学生",
+    "reading": "りゅうがくせい",
+    "meaning_en": "overseas student",
+    "audio": "n5-0656"
+  },
+  {
+    "id": "n5-0657",
+    "level": "N5",
+    "text": "両親",
+    "reading": "りょうしん",
+    "meaning_en": "both parents",
+    "audio": "n5-0657"
+  },
+  {
+    "id": "n5-0658",
+    "level": "N5",
+    "text": "料理",
+    "reading": "りょうり",
+    "meaning_en": "cuisine",
+    "audio": "n5-0658"
+  },
+  {
+    "id": "n5-0659",
+    "level": "N5",
+    "text": "旅行",
+    "reading": "りょこう",
+    "meaning_en": "travel",
+    "audio": "n5-0659"
+  },
+  {
+    "id": "n5-0660",
+    "level": "N5",
+    "text": "零",
+    "reading": "れい",
+    "meaning_en": "zero",
+    "audio": "n5-0660"
+  },
+  {
+    "id": "n5-0661",
+    "level": "N5",
+    "text": "冷蔵庫",
+    "reading": "れいぞうこ",
+    "meaning_en": "refrigerator",
+    "audio": "n5-0661"
+  },
+  {
+    "id": "n5-0662",
+    "level": "N5",
+    "text": "レコード",
+    "reading": "レコード",
+    "meaning_en": "record",
+    "audio": "n5-0662"
+  },
+  {
+    "id": "n5-0663",
+    "level": "N5",
+    "text": "レストラン",
+    "reading": "レストラン",
+    "meaning_en": "restaurant",
+    "audio": "n5-0663"
+  },
+  {
+    "id": "n5-0664",
+    "level": "N5",
+    "text": "練習",
+    "reading": "れんしゅう",
+    "meaning_en": "to practice",
+    "audio": "n5-0664"
+  },
+  {
+    "id": "n5-0665",
+    "level": "N5",
+    "text": "廊下",
+    "reading": "ろうか",
+    "meaning_en": "corridor",
+    "audio": "n5-0665"
+  },
+  {
+    "id": "n5-0666",
+    "level": "N5",
+    "text": "六",
+    "reading": "ろく",
+    "meaning_en": "six",
+    "audio": "n5-0666"
+  },
+  {
+    "id": "n5-0667",
+    "level": "N5",
+    "text": "ワイシャツ",
+    "reading": "ワイシャツ",
+    "meaning_en": "business shirt",
+    "audio": "n5-0667"
+  },
+  {
+    "id": "n5-0668",
+    "level": "N5",
+    "text": "若い",
+    "reading": "わかい",
+    "meaning_en": "young",
+    "audio": "n5-0668"
+  },
+  {
+    "id": "n5-0669",
+    "level": "N5",
+    "text": "分かる",
+    "reading": "わかる",
+    "meaning_en": "to be understood",
+    "audio": "n5-0669"
+  },
+  {
+    "id": "n5-0670",
+    "level": "N5",
+    "text": "忘れる",
+    "reading": "わすれる",
+    "meaning_en": "to forget",
+    "audio": "n5-0670"
+  },
+  {
+    "id": "n5-0671",
+    "level": "N5",
+    "text": "私",
+    "reading": "わたくし",
+    "meaning_en": "(humble) I; myself",
+    "audio": "n5-0671"
+  },
+  {
+    "id": "n5-0672",
+    "level": "N5",
+    "text": "渡す",
+    "reading": "わたす",
+    "meaning_en": "to hand over",
+    "audio": "n5-0672"
+  },
+  {
+    "id": "n5-0673",
+    "level": "N5",
+    "text": "渡る",
+    "reading": "わたる",
+    "meaning_en": "to go across",
+    "audio": "n5-0673"
+  },
+  {
+    "id": "n5-0674",
+    "level": "N5",
+    "text": "悪い",
+    "reading": "わるい",
+    "meaning_en": "bad",
+    "audio": "n5-0674"
+  }
+]
