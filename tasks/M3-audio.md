@@ -49,3 +49,7 @@
 - 声线：上游男女声混合且无标记；对 12 个候选词做基频分析，10 个判定男声（109–132 Hz）采用为 MVP；友達为女声（250 Hz，后续女声批次）、今日为不确定（154 Hz）排除。
 - 播放器 `src/audio/audio-web.ts`：读音打断、缺失静默 + warn + speechSynthesis 兜底；音效 Web Audio 合成（fly 520→880Hz 正弦 0.14s / wrong 低音方波 / win 三音琶音），与读音独立。
 - 选关页改列 MVP 10 词；新增 `#about` 署名页；测试 38 项全过（新增 14 项音频测试）。
+
+## 交付方式修订（2026-12-01，symbi 指示）
+- MP3 **不提交进 Git、也不再手工上传**：`scripts/download-audio-assets.ts` 按 `public/audio/manifest.json` 的 `upstreamFile` 从固定上游 commit 下载并逐个校验字节数；`package.json` 的 `pretest` / `prebuild` 钩子自动执行，GitHub CI 与 Cloudflare 构建都会自动取得音频。`public/audio/words/*.mp3` 已加入 `.gitignore`。
+- 干净状态验证：删光 MP3 后 `npm ci` → `npm test`（预下载后 38 项全过）；再删光后 `npm run build`，`dist/audio/` 含 manifest 与 10 个 MP3 且字节数与清单一致。
