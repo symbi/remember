@@ -14,7 +14,7 @@
 | 2 | [M1a-core.md](./M1a-core.md) | 核心规则 + 关卡生成器 + 求解器 | M0 | 已完成（PR #2 已合并） |
 | 3 | [M1b-data-levels.md](./M1b-data-levels.md) | N5 词表 + 字形 mask + 前 12 个候选词的关卡 | M1a | 已完成（PR #3 已合并） |
 | 4 | [M2-web-game.md](./M2-web-game.md) | 网页游戏本体 | M1b | 已完成（PR #4 已合并，main b7738c99；已部署 Cloudflare 生产） |
-| 5 | [M3-audio.md](./M3-audio.md) | 10 个单词的读音、播放器、署名 | M0（可与 M1 并行），接入需 M2 | 待做 |
+| 5 | [M3-audio.md](./M3-audio.md) | 10 个单词的读音、播放器、署名 | M0（可与 M1 并行），接入需 M2 | 已交付（PR 待审查；真机验收待 symbi） |
 
 每完成一个：把这张表里的状态改成“已完成（PR #）”，并更新 `docs/STATUS.md`。
 
