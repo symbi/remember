@@ -8,7 +8,14 @@ import {
 } from "../core/session";
 import type { Arrow, Level, Word } from "../core/types";
 import { BoardRenderer } from "../render/canvas-web";
+import { computeBoardCssWidth } from "./board-size";
 import { PLAYABLE, levelsFor } from "./data";
+import {
+  clampBoardScale,
+  loadSettings,
+  saveSettings,
+  type DisplaySettings,
+} from "./settings";
 import { AnimationLifecycle } from "./lifecycle";
 import "./style.css";
 
@@ -28,6 +35,10 @@ const HIT_TOLERANCE_CSS_PX = 12;
 const appEl = document.querySelector<HTMLDivElement>("#app");
 if (appEl === null) throw new Error("#app missing");
 const app: HTMLDivElement = appEl;
+
+/** Display settings (M4a): board zoom persisted in localStorage. */
+let displaySettings: DisplaySettings = loadSettings();
+let boardWrapEl: HTMLDivElement | null = null;
 
 let currentWordIndex = 0;
 let session: Session | null = null;
@@ -68,6 +79,7 @@ function showSelect(): void {
   resetTransientState();
   session = null;
   renderer = null;
+  boardWrapEl = null;
   app.replaceChildren();
   const title = el("h1", "select-title", "remember");
   const subtitle = el(
@@ -103,6 +115,7 @@ function showAbout(): void {
   resetTransientState();
   session = null;
   renderer = null;
+  boardWrapEl = null;
   app.replaceChildren();
   const back = el("button", "icon-btn", "‹");
   back.setAttribute("aria-label", "back to word list");
@@ -152,8 +165,43 @@ function showAbout(): void {
 
 /* ---------------- game view ---------------- */
 
-function boardCssWidth(): number {
-  return Math.min(window.innerWidth * 0.92, 400);
+/**
+ * Size the canvas for the current viewport/container and the saved zoom
+ * setting (M4a). Rendering only: level coordinates never change, and
+ * pointer hit-testing maps through the canvas bounding rect, so clicks
+ * stay exact at any size.
+ */
+function fitBoard(): void {
+  if (session === null || renderer === null || boardWrapEl === null) return;
+  const { cols, rows } = session.level.grid;
+  const cssWidth = computeBoardCssWidth({
+    viewportWidth: window.innerWidth,
+    viewportHeight: window.innerHeight,
+    containerWidth: boardWrapEl.clientWidth,
+    cols,
+    rows,
+    userScale: displaySettings.boardScale,
+  });
+  renderer.resize(cssWidth, session.level);
+}
+
+function setBoardScale(scale: number | null): void {
+  displaySettings = {
+    boardScale: scale === null ? null : clampBoardScale(scale),
+  };
+  saveSettings(displaySettings);
+  updateZoomLabel();
+  fitBoard();
+  draw();
+}
+
+function updateZoomLabel(): void {
+  const label = document.querySelector<HTMLSpanElement>("#zoom-label");
+  if (label === null) return;
+  label.textContent =
+    displaySettings.boardScale === null
+      ? "自动"
+      : `${Math.round(displaySettings.boardScale * 100)}%`;
 }
 
 function startGame(wordIndex: number): void {
@@ -179,6 +227,9 @@ function startGame(wordIndex: number): void {
     el("div", "level-name", `Level ${wordIndex + 1}`),
     el("div", "level-reading", `${word.text} · ${word.reading}`),
   );
+  if (word.meaning_en !== undefined && word.meaning_en !== "") {
+    titles.append(el("div", "level-meaning", word.meaning_en));
+  }
   // Palette and settings are placeholders in M2 (no behaviour yet).
   const palette = el("button", "icon-btn", "🎨");
   palette.setAttribute("aria-label", "colour scheme (coming soon)");
@@ -196,7 +247,26 @@ function startGame(wordIndex: number): void {
   hint.addEventListener("click", onHint);
   statusRow.append(lives, hint);
 
+  const zoomRow = el("div", "zoom-row");
+  const zoomOut = el("button", "zoom-btn", "−");
+  zoomOut.setAttribute("aria-label", "zoom out board");
+  zoomOut.addEventListener("click", () =>
+    setBoardScale((displaySettings.boardScale ?? 1) - 0.1),
+  );
+  const zoomLabel = el("span", "zoom-label");
+  zoomLabel.id = "zoom-label";
+  const zoomIn = el("button", "zoom-btn", "+");
+  zoomIn.setAttribute("aria-label", "zoom in board");
+  zoomIn.addEventListener("click", () =>
+    setBoardScale((displaySettings.boardScale ?? 1) + 0.1),
+  );
+  const zoomReset = el("button", "zoom-btn zoom-reset", "恢复默认");
+  zoomReset.setAttribute("aria-label", "reset board size to auto");
+  zoomReset.addEventListener("click", () => setBoardScale(null));
+  zoomRow.append(zoomOut, zoomLabel, zoomIn, zoomReset);
+
   const wrap = el("div", "board-wrap");
+  boardWrapEl = wrap;
   const canvas = el("canvas");
   canvas.id = "board";
   const overlay = el("div", "overlay");
@@ -204,10 +274,11 @@ function startGame(wordIndex: number): void {
   overlay.hidden = true;
   wrap.append(canvas, overlay);
 
-  app.append(topbar, divider, statusRow, wrap);
+  app.append(topbar, divider, statusRow, zoomRow, wrap);
 
   renderer = new BoardRenderer(canvas);
-  renderer.resize(boardCssWidth(), level);
+  updateZoomLabel();
+  fitBoard();
   canvas.addEventListener("pointerdown", onPointerDown);
   updateLives();
   void renderer.loadGlyph(word.id).then(() => draw());
@@ -243,6 +314,11 @@ function showOverlay(kind: "won" | "lost"): void {
   overlay.append(
     el("div", "big", word.text),
     el("div", "reading", word.reading),
+  );
+  if (word.meaning_en !== undefined && word.meaning_en !== "") {
+    overlay.append(el("div", "meaning", word.meaning_en));
+  }
+  overlay.append(
     el("div", "message", kind === "won" ? "🎉 过关！" : "水滴用完了…"),
   );
   const actions = el("div", "actions");
@@ -423,11 +499,14 @@ function onHint(): void {
 }
 
 /* Keep the canvas sized to the window (rotation, resize, URL bar show/hide). */
-window.addEventListener("resize", () => {
+function onViewportChange(): void {
   if (session === null || renderer === null) return;
-  renderer.resize(boardCssWidth(), session.level);
+  fitBoard();
   draw();
-});
+}
+window.addEventListener("resize", onViewportChange);
+window.addEventListener("orientationchange", onViewportChange);
+window.visualViewport?.addEventListener("resize", onViewportChange);
 
 if (window.location.hash === "#about") {
   showAbout();
