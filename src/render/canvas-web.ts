@@ -1,0 +1,167 @@
+import type { Arrow, Level } from "../core/types";
+import { bodyPolyline, buildFlyPath, type FlyPath } from "./arrow-path";
+import { THEME } from "./theme";
+
+/**
+ * Canvas 2D renderer for one board. Handles devicePixelRatio, draws the
+ * pre-rendered glyph PNG as background, arrows as polylines with heads,
+ * and the dots left by cleared arrows. It never runs its own animation
+ * loop: the app calls draw() per frame only while an animation runs.
+ */
+export interface DrawOptions {
+  /** Arrow currently flying out, with its tail advance in board px. */
+  flying?: { arrow: Arrow; tailAdvance: number } | undefined;
+  /** Arrow being shaken (blocked click), with x offset in board px. */
+  shaking?: { arrowId: number; offsetX: number } | undefined;
+  /** Arrow highlighted by the hint button. */
+  highlightId?: number | undefined;
+}
+
+export class BoardRenderer {
+  private readonly canvas: HTMLCanvasElement;
+  private readonly ctx: CanvasRenderingContext2D;
+  private glyph: HTMLImageElement | null = null;
+  private paths = new Map<number, FlyPath>();
+  /** CSS pixel width of the canvas element (set by resize). */
+  cssWidth = 0;
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas;
+    const ctx = canvas.getContext("2d");
+    if (ctx === null) throw new Error("Canvas 2D is not available");
+    this.ctx = ctx;
+  }
+
+  /** Load the glyph background PNG for a word (public/glyphs/<id>.png). */
+  loadGlyph(wordId: string): Promise<void> {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        this.glyph = img;
+        resolve();
+      };
+      img.onerror = () => {
+        this.glyph = null;
+        resolve();
+      };
+      img.src = `${import.meta.env.BASE_URL}glyphs/${wordId}.png`;
+    });
+  }
+
+  /** Size the canvas for its container, honouring devicePixelRatio. */
+  resize(cssWidth: number, level: Level): void {
+    const { cols, rows, cell } = level.grid;
+    const boardW = cols * cell;
+    const boardH = rows * cell;
+    const cssHeight = (cssWidth * boardH) / boardW;
+    const dpr = window.devicePixelRatio || 1;
+    this.canvas.style.width = `${cssWidth}px`;
+    this.canvas.style.height = `${cssHeight}px`;
+    this.canvas.width = Math.round(cssWidth * dpr);
+    this.canvas.height = Math.round(cssHeight * dpr);
+    this.cssWidth = cssWidth;
+    this.paths = new Map(
+      level.arrows.map((a) => [a.id, buildFlyPath(a, level.grid)]),
+    );
+  }
+
+  draw(
+    level: Level,
+    alive: ReadonlySet<number>,
+    dots: ReadonlyArray<readonly [number, number]>,
+    options: DrawOptions = {},
+  ): void {
+    const { ctx } = this;
+    const { cols, rows, cell } = level.grid;
+    const boardW = cols * cell;
+    const boardH = rows * cell;
+    const k = this.canvas.width / boardW;
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.clearRect(0, 0, boardW, boardH);
+
+    if (this.glyph !== null) {
+      ctx.drawImage(this.glyph, 0, 0, boardW, boardH);
+    }
+
+    // Dots left behind by cleared arrows.
+    ctx.fillStyle = THEME.dot;
+    for (const [x, y] of dots) {
+      ctx.beginPath();
+      ctx.arc(
+        (x + 0.5) * cell,
+        (y + 0.5) * cell,
+        THEME.dotRadius,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
+    }
+
+    for (const arrow of level.arrows) {
+      if (options.flying?.arrow.id === arrow.id) {
+        const path = this.paths.get(arrow.id);
+        if (path !== undefined) {
+          this.strokePolyline(
+            bodyPolyline(path, options.flying.tailAdvance),
+            arrow,
+            THEME.arrow,
+          );
+        }
+        continue;
+      }
+      if (!alive.has(arrow.id)) continue;
+      const isHighlight = options.highlightId === arrow.id;
+      const isShaking = options.shaking?.arrowId === arrow.id;
+      const color = isHighlight || isShaking ? THEME.alert : THEME.arrow;
+      const offsetX = isShaking ? (options.shaking?.offsetX ?? 0) : 0;
+      const pts = arrow.cells.map(
+        (c) =>
+          [(c[0] + 0.5) * cell + offsetX, (c[1] + 0.5) * cell] as [
+            number,
+            number,
+          ],
+      );
+      this.strokePolyline(pts, arrow, color);
+    }
+  }
+
+  private strokePolyline(
+    pts: Array<[number, number]>,
+    arrow: Arrow,
+    color: string,
+  ): void {
+    if (pts.length === 0) return;
+    const { ctx } = this;
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = THEME.arrowLineWidth;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    const first = pts[0] as [number, number];
+    ctx.moveTo(first[0], first[1]);
+    for (let i = 1; i < pts.length; i++) {
+      const p = pts[i] as [number, number];
+      ctx.lineTo(p[0], p[1]);
+    }
+    ctx.stroke();
+    // Arrowhead at the last point, oriented along the arrow's direction.
+    const head = pts[pts.length - 1] as [number, number];
+    const [dx, dy] = arrow.dir;
+    const len = THEME.arrowHeadLength;
+    const back: [number, number] = [head[0] - dx * len, head[1] - dy * len];
+    const perp: [number, number] = [-dy, dx];
+    const half = len * 0.45;
+    ctx.beginPath();
+    ctx.moveTo(head[0] + dx * 2, head[1] + dy * 2);
+    ctx.lineTo(back[0] + perp[0] * half, back[1] + perp[1] * half);
+    ctx.lineTo(back[0] - perp[0] * half, back[1] - perp[1] * half);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  /** Fly-path for an arrow (for the app's animation timing). */
+  flyPath(arrow: Arrow): FlyPath | undefined {
+    return this.paths.get(arrow.id);
+  }
+}

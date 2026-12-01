@@ -77,6 +77,12 @@ for (const id of candidateIds) {
     console.log(
       `<!-- ${word.text} (${id}): default params fell short of ${MIN_ARROWS}, compact params used -->`,
     );
+    const minArrows = Math.min(...levels.map((l) => l.arrows.length));
+    if (minArrows < MIN_ARROWS) {
+      throw new Error(
+        `${id} (${word.text}): only ${minArrows} arrows after compact params, need >= ${MIN_ARROWS}`,
+      );
+    }
   }
   levels.forEach((level, i) => {
     console.log(
