@@ -144,3 +144,30 @@ describe("validateLevel", () => {
     expect(validateLevel(good)).toEqual([]);
   });
 });
+
+describe("validateLevel solution requirement", () => {
+  it("rejects a non-empty level whose solution is empty", async () => {
+    const { validateLevel } = await import("../src/core/validate");
+    const level = levelOf([
+      {
+        id: 0,
+        cells: [
+          [0, 0],
+          [1, 0],
+        ],
+        dir: [1, 0],
+      },
+      {
+        id: 1,
+        cells: [
+          [3, 0],
+          [3, 1],
+        ],
+        dir: [0, 1],
+      },
+    ]);
+    expect(level.solution).toEqual([]);
+    const errors = validateLevel(level);
+    expect(errors.some((e) => e.includes("solution"))).toBe(true);
+  });
+});

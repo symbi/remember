@@ -6,3 +6,9 @@ dist/
 .env.*
 coverage/
 *.log
+
+# Cloudflare Wrangler local state and secrets (never commit)
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example

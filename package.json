@@ -1,5 +1,6 @@
 {
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.70.2",
     "@eslint/js": "^9.17.0",
     "@napi-rs/canvas": "^1.2.1",
     "@types/node": "^22.10.2",
@@ -9,7 +10,8 @@
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.18.2",
     "vite": "^6.0.5",
-    "vitest": "^2.1.8"
+    "vitest": "^2.1.8",
+    "wrangler": "^4.169.1"
   },
   "name": "remember",
   "private": true,
@@ -24,7 +26,9 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.core.json",
     "fetch-words": "tsx scripts/fetch-wordlist.ts",
     "build-masks": "tsx scripts/build-masks.ts",
-    "build-levels": "tsx scripts/build-levels.ts"
+    "build-levels": "tsx scripts/build-levels.ts",
+    "deploy": "npm run build && wrangler deploy",
+    "preview:worker": "npm run build && wrangler dev"
   },
   "type": "module",
   "version": "0.1.0"

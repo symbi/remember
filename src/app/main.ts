@@ -1,5 +1,374 @@
-const app = document.querySelector<HTMLDivElement>("#app");
+import { audioPlayer } from "../audio/audio-null";
+import { mulberry32 } from "../core/rng";
+import {
+  clickArrow,
+  createSession,
+  pickHint,
+  type Session,
+} from "../core/session";
+import type { Arrow, Level, Word } from "../core/types";
+import { BoardRenderer } from "../render/canvas-web";
+import { CANDIDATES, levelsFor } from "./data";
+import { AnimationLifecycle } from "./lifecycle";
+import "./style.css";
 
-if (app) {
-  app.textContent = "remember";
+/**
+ * Web shell (M2): a word-select view and a Canvas game view.
+ * Rules live in src/core (session/rules); this file only wires DOM,
+ * pointer input and animations. Levels are read from data/levels/*.json
+ * (generated offline) - nothing is generated at runtime.
+ */
+
+const FLY_SPEED_PX_PER_SEC = 340;
+const SHAKE_MS = 320;
+const HINT_MS = 1500;
+/** Pointer hit tolerance in CSS px (DESIGN section 6). */
+const HIT_TOLERANCE_CSS_PX = 12;
+
+const appEl = document.querySelector<HTMLDivElement>("#app");
+if (appEl === null) throw new Error("#app missing");
+const app: HTMLDivElement = appEl;
+
+let currentWordIndex = 0;
+let session: Session | null = null;
+let renderer: BoardRenderer | null = null;
+let animating = false;
+let highlightId: number | undefined;
+let dotsBeforeFlight = 0;
+
+/**
+ * Guards every animation frame and timer in this file. Leaving the game
+ * view or (re)starting a level invalidates it, so callbacks scheduled by a
+ * previous level can never touch the new session/renderer.
+ */
+const lifecycle = new AnimationLifecycle();
+
+/** Cancel all pending animation work and reset per-level transient state. */
+function resetTransientState(): void {
+  lifecycle.invalidate();
+  animating = false;
+  highlightId = undefined;
+  dotsBeforeFlight = 0;
 }
+
+function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className?: string,
+  text?: string,
+): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (className !== undefined) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+/* ---------------- select view ---------------- */
+
+function showSelect(): void {
+  resetTransientState();
+  session = null;
+  renderer = null;
+  app.replaceChildren();
+  const title = el("h1", "select-title", "remember");
+  const subtitle = el(
+    "p",
+    "select-subtitle",
+    "選んだ言葉の漢字の中で、矢印を全部飛ばそう。",
+  );
+  const list = el("div", "word-list");
+  CANDIDATES.forEach((word, i) => {
+    const card = el("button", "word-card");
+    card.append(
+      el("span", "word-text", word.text),
+      el("span", "word-reading", word.reading),
+      el("span", "word-meaning", word.meaning_en ?? ""),
+    );
+    card.addEventListener("click", () => {
+      audioPlayer.unlock();
+      startGame(i);
+    });
+    list.append(card);
+  });
+  app.append(title, subtitle, list);
+}
+
+/* ---------------- game view ---------------- */
+
+function boardCssWidth(): number {
+  return Math.min(window.innerWidth * 0.92, 400);
+}
+
+function startGame(wordIndex: number): void {
+  // Kill any animation/timer still pending from the previous level first,
+  // so its callbacks cannot fire against the new session.
+  resetTransientState();
+  currentWordIndex = wordIndex;
+  const word = CANDIDATES[wordIndex] as Word;
+  const variants = levelsFor(word.id);
+  if (variants.length === 0) throw new Error(`no levels for ${word.id}`);
+  const level = variants[Math.floor(Math.random() * variants.length)] as Level;
+  session = createSession(level);
+  audioPlayer.preload([word.id]);
+
+  app.replaceChildren();
+
+  const topbar = el("div", "topbar");
+  const back = el("button", "icon-btn", "‹");
+  back.setAttribute("aria-label", "back to word list");
+  back.addEventListener("click", () => showSelect());
+  const titles = el("div", "titles");
+  titles.append(
+    el("div", "level-name", `Level ${wordIndex + 1}`),
+    el("div", "level-reading", `${word.text} · ${word.reading}`),
+  );
+  // Palette and settings are placeholders in M2 (no behaviour yet).
+  const palette = el("button", "icon-btn", "🎨");
+  palette.setAttribute("aria-label", "colour scheme (coming soon)");
+  const settings = el("button", "icon-btn", "⚙");
+  settings.setAttribute("aria-label", "settings (coming soon)");
+  topbar.append(back, titles, palette, settings);
+
+  const divider = el("hr", "divider");
+
+  const statusRow = el("div", "status-row");
+  const lives = el("div", "lives");
+  lives.id = "lives";
+  const hint = el("button", "hint-btn", "💡");
+  hint.setAttribute("aria-label", "hint");
+  hint.addEventListener("click", onHint);
+  statusRow.append(lives, hint);
+
+  const wrap = el("div", "board-wrap");
+  const canvas = el("canvas");
+  canvas.id = "board";
+  const overlay = el("div", "overlay");
+  overlay.id = "overlay";
+  overlay.hidden = true;
+  wrap.append(canvas, overlay);
+
+  app.append(topbar, divider, statusRow, wrap);
+
+  renderer = new BoardRenderer(canvas);
+  renderer.resize(boardCssWidth(), level);
+  canvas.addEventListener("pointerdown", onPointerDown);
+  updateLives();
+  void renderer.loadGlyph(word.id).then(() => draw());
+  draw();
+}
+
+function currentWord(): Word {
+  return CANDIDATES[currentWordIndex] as Word;
+}
+
+function draw(): void {
+  if (session === null || renderer === null) return;
+  renderer.draw(session.level, session.state.alive, session.dots, {
+    highlightId,
+  });
+}
+
+function updateLives(): void {
+  const lives = document.querySelector<HTMLDivElement>("#lives");
+  if (lives === null || session === null) return;
+  lives.replaceChildren();
+  for (let i = 0; i < session.maxLives; i++) {
+    const drop = el("span", i < session.lives ? "" : "spent", "💧");
+    lives.append(drop);
+  }
+}
+
+function showOverlay(kind: "won" | "lost"): void {
+  const overlay = document.querySelector<HTMLDivElement>("#overlay");
+  if (overlay === null || session === null) return;
+  const word = currentWord();
+  overlay.replaceChildren();
+  overlay.append(
+    el("div", "big", word.text),
+    el("div", "reading", word.reading),
+    el("div", "message", kind === "won" ? "🎉 过关！" : "水滴用完了…"),
+  );
+  const actions = el("div", "actions");
+  if (kind === "won") {
+    const next = el("button", "primary-btn", "下一关");
+    next.addEventListener("click", () =>
+      startGame((currentWordIndex + 1) % CANDIDATES.length),
+    );
+    actions.append(next);
+  } else {
+    const retry = el("button", "primary-btn", "重来");
+    retry.addEventListener("click", () => startGame(currentWordIndex));
+    actions.append(retry);
+  }
+  const toList = el("button", "ghost-btn", "选关");
+  toList.addEventListener("click", () => showSelect());
+  actions.append(toList);
+  overlay.append(actions);
+  overlay.hidden = false;
+}
+
+/* ---------------- input ---------------- */
+
+function distanceToSegment(
+  px: number,
+  py: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+): number {
+  const abx = bx - ax;
+  const aby = by - ay;
+  const lenSq = abx * abx + aby * aby;
+  const t =
+    lenSq === 0
+      ? 0
+      : Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / lenSq));
+  return Math.hypot(px - (ax + abx * t), py - (ay + aby * t));
+}
+
+function hitArrow(
+  boardX: number,
+  boardY: number,
+  tol: number,
+): Arrow | undefined {
+  if (session === null) return undefined;
+  const { cell } = session.level.grid;
+  let best: Arrow | undefined;
+  let bestDist = tol;
+  for (const arrow of session.level.arrows) {
+    if (!session.state.alive.has(arrow.id)) continue;
+    for (let i = 0; i < arrow.cells.length; i++) {
+      const c = arrow.cells[i] as [number, number];
+      const cx = (c[0] + 0.5) * cell;
+      const cy = (c[1] + 0.5) * cell;
+      const next = arrow.cells[i + 1];
+      const d =
+        next === undefined
+          ? Math.hypot(boardX - cx, boardY - cy)
+          : distanceToSegment(
+              boardX,
+              boardY,
+              cx,
+              cy,
+              (next[0] + 0.5) * cell,
+              (next[1] + 0.5) * cell,
+            );
+      if (d < bestDist) {
+        bestDist = d;
+        best = arrow;
+      }
+    }
+  }
+  return best;
+}
+
+function onPointerDown(event: PointerEvent): void {
+  if (session === null || renderer === null || animating) return;
+  if (session.status !== "playing") return;
+  const canvas = event.currentTarget as HTMLCanvasElement;
+  const rect = canvas.getBoundingClientRect();
+  const { cols, rows, cell } = session.level.grid;
+  const boardW = cols * cell;
+  const boardH = rows * cell;
+  const boardX = ((event.clientX - rect.left) / rect.width) * boardW;
+  const boardY = ((event.clientY - rect.top) / rect.height) * boardH;
+  const tol = (HIT_TOLERANCE_CSS_PX / rect.width) * boardW;
+  const arrow = hitArrow(boardX, boardY, tol);
+  if (arrow === undefined) return;
+  handleArrowClick(arrow);
+}
+
+function handleArrowClick(arrow: Arrow): void {
+  if (session === null || renderer === null) return;
+  // Capture the identities this animation belongs to: even if a callback
+  // somehow runs late, it must not draw into a newer session/renderer.
+  const ownSession = session;
+  const ownRenderer = renderer;
+  const word = currentWord();
+  dotsBeforeFlight = session.dots.length;
+  const result = clickArrow(session, arrow.id);
+  if (result === "cleared") {
+    audioPlayer.playWord(word.id);
+    audioPlayer.playSfx("fly");
+    const path = ownRenderer.flyPath(arrow);
+    const exit = path?.exitDistance ?? 0;
+    const duration = Math.max(
+      250,
+      Math.min(900, (exit / FLY_SPEED_PX_PER_SEC) * 1000),
+    );
+    animating = true;
+    lifecycle.runAnimation(
+      duration,
+      (t) => {
+        if (session !== ownSession || renderer !== ownRenderer) return;
+        // Ease-out: fast start, gentle arrival.
+        const eased = 1 - (1 - t) * (1 - t);
+        ownRenderer.draw(
+          ownSession.level,
+          ownSession.state.alive,
+          ownSession.dots.slice(0, dotsBeforeFlight),
+          { flying: { arrow, tailAdvance: exit * eased } },
+        );
+      },
+      () => {
+        if (session !== ownSession || renderer !== ownRenderer) return;
+        animating = false;
+        draw();
+        if (ownSession.status === "won") {
+          audioPlayer.playSfx("win");
+          showOverlay("won");
+        }
+      },
+    );
+  } else if (result === "blocked") {
+    audioPlayer.playSfx("wrong");
+    updateLives();
+    animating = true;
+    lifecycle.runAnimation(
+      SHAKE_MS,
+      (t) => {
+        if (session !== ownSession || renderer !== ownRenderer) return;
+        const offsetX = Math.sin(t * Math.PI * 6) * 3 * (1 - t);
+        ownRenderer.draw(
+          ownSession.level,
+          ownSession.state.alive,
+          ownSession.dots,
+          {
+            shaking: { arrowId: arrow.id, offsetX },
+            highlightId,
+          },
+        );
+      },
+      () => {
+        if (session !== ownSession || renderer !== ownRenderer) return;
+        animating = false;
+        draw();
+        if (ownSession.status === "lost") showOverlay("lost");
+      },
+    );
+  }
+}
+
+function onHint(): void {
+  if (session === null || session.status !== "playing" || animating) return;
+  const rng = mulberry32(Date.now() % 2147483647);
+  const id = pickHint(session, rng);
+  if (id === undefined) return;
+  highlightId = id;
+  draw();
+  // Generation-guarded: leaving or restarting the level clears this timer,
+  // so it can never erase a newer level's highlight.
+  lifecycle.delay(HINT_MS, () => {
+    highlightId = undefined;
+    draw();
+  });
+}
+
+/* Keep the canvas sized to the window (rotation, resize, URL bar show/hide). */
+window.addEventListener("resize", () => {
+  if (session === null || renderer === null) return;
+  renderer.resize(boardCssWidth(), session.level);
+  draw();
+});
+
+showSelect();

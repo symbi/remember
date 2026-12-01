@@ -65,7 +65,9 @@ export function validateLevel(level: Level, mask?: boolean[][]): string[] {
     }
   }
 
-  if (level.solution.length > 0 && !replay(level, level.solution)) {
+  if (level.arrows.length > 0 && !replay(level, level.solution)) {
+    // replay also checks the order length matches the arrow count, so an
+    // empty solution on a non-empty level is an error, not a pass.
     errors.push("solution does not clear the level");
   }
   return errors;
