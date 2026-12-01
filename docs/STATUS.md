@@ -2,11 +2,11 @@
 
 > 谁最后动手，谁更新这个文件。保持简短、保持最新。
 
-**最后更新**：2026-11-30（Muse，M2）
+**最后更新**：2026-12-01（Muse，M2 合并 + Cloudflare 部署）
 
 ## 当前阶段
 
-**M2 已完成，已提 PR #4，等待大脑审查。** 内容：选关页 + Canvas 游戏页（蛇形飞出动画、抖动扣水、提示高亮、胜负遮罩）、`src/core/session.ts` 纯状态机、音频接口 + 空实现（M3 接真实音频）。截图在 `docs/screenshots/`（4 张 PNG 待 symbi 网页上传，见 PR 说明）。M1b 已合并（PR #3）。M1b 已交付：OpenJLPT N5 词表 674 词（`data/words/n5.json`，固定 commit、原始数据已入库）；Noto Sans JP 字形 mask + 背景图 + 预览图；12 个候选词 × 3 seed 关卡全部可解且 ≥ 30 箭头。M1a 已合并（PR #2）。M1a 已交付 `src/core/` 的 rules / rng（mulberry32）/ generator（增量检环）/ solver + replay。M0 已合并（PR #1）。
+**M2 已合并（PR #4，2026-12-01，main `b7738c99`），并已通过 Cloudflare Workers Builds 成功部署到生产环境**（Worker `remember`，Version ID `2b4af328-bef3-412c-93c8-59ae365ca896`；正式网址 https://remember.symbi21.workers.dev ）。线上验收（2026-12-01）：首页/JS/CSS/字形 PNG 均 200 且 JS 与本地验证构建同哈希；选关 12 词与候选表一致；进入学校、提示高亮、点击可飞箭头飞出留点、返回换关无状态污染均在公网实测通过；全流程通关/扣命/重开/移动端触摸与旋转 resize 在同一构建的本地无头 Chrome 实测通过。内容：选关页 + Canvas 游戏页（蛇形飞出动画、抖动扣水、提示高亮、胜负遮罩）、`src/core/session.ts` 纯状态机、音频接口 + 空实现（M3 接真实音频）；审查修复了动画生命周期（`src/app/lifecycle.ts` 世代守卫 + 5 项回归测试，全套 24 测试）；同 PR 含 Cloudflare Vite 插件 + `wrangler.jsonc` 部署配置（PR #5 的独立配置分支因此被取代，可关闭）。截图 4 张 PNG 仍待 symbi 网页上传到 `docs/screenshots/`。注意：非生产分支的 Workers Builds check 仍为 0 秒失败（后台 Preview 设置问题），生产分支构建正常。M1b 已合并（PR #3）。M1b 已交付：OpenJLPT N5 词表 674 词（`data/words/n5.json`，固定 commit、原始数据已入库）；Noto Sans JP 字形 mask + 背景图 + 预览图；12 个候选词 × 3 seed 关卡全部可解且 ≥ 30 箭头。M1a 已合并（PR #2）。M1a 已交付 `src/core/` 的 rules / rng（mulberry32）/ generator（增量检环）/ solver + replay。M0 已合并（PR #1）。
 
 ## 已完成
 
@@ -23,8 +23,8 @@
 
 ## 下一步（按顺序）
 
-1. **大脑**：审查 M2 的 PR（对照 `docs/REVIEW-CHECKLIST.md`）。
-2. **Muse**：M2 合并后开始 M3（真实音频接入）。
+1. **symbi**：在公网地址实际体验 M2，反馈问题。
+2. **Muse**：开始 M3（真实音频接入）。
 3. **Muse**：M1a → M1b → M2；M3 的找音频部分可与 M1 并行。
 4. 并行（不依赖代码）：核对音频与词表的许可证原文（M3 / M1b 里已包含）。
 
