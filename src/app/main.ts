@@ -9,6 +9,7 @@ import {
 import type { Arrow, Level, Word } from "../core/types";
 import { BoardRenderer } from "../render/canvas-web";
 import { CANDIDATES, levelsFor } from "./data";
+import { AnimationLifecycle } from "./lifecycle";
 import "./style.css";
 
 /**
@@ -33,8 +34,22 @@ let session: Session | null = null;
 let renderer: BoardRenderer | null = null;
 let animating = false;
 let highlightId: number | undefined;
-let highlightTimer: number | undefined;
 let dotsBeforeFlight = 0;
+
+/**
+ * Guards every animation frame and timer in this file. Leaving the game
+ * view or (re)starting a level invalidates it, so callbacks scheduled by a
+ * previous level can never touch the new session/renderer.
+ */
+const lifecycle = new AnimationLifecycle();
+
+/** Cancel all pending animation work and reset per-level transient state. */
+function resetTransientState(): void {
+  lifecycle.invalidate();
+  animating = false;
+  highlightId = undefined;
+  dotsBeforeFlight = 0;
+}
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -50,7 +65,9 @@ function el<K extends keyof HTMLElementTagNameMap>(
 /* ---------------- select view ---------------- */
 
 function showSelect(): void {
+  resetTransientState();
   session = null;
+  renderer = null;
   app.replaceChildren();
   const title = el("h1", "select-title", "remember");
   const subtitle = el(
@@ -77,7 +94,14 @@ function showSelect(): void {
 
 /* ---------------- game view ---------------- */
 
+function boardCssWidth(): number {
+  return Math.min(window.innerWidth * 0.92, 400);
+}
+
 function startGame(wordIndex: number): void {
+  // Kill any animation/timer still pending from the previous level first,
+  // so its callbacks cannot fire against the new session.
+  resetTransientState();
   currentWordIndex = wordIndex;
   const word = CANDIDATES[wordIndex] as Word;
   const variants = levelsFor(word.id);
@@ -125,8 +149,7 @@ function startGame(wordIndex: number): void {
   app.append(topbar, divider, statusRow, wrap);
 
   renderer = new BoardRenderer(canvas);
-  const cssWidth = Math.min(window.innerWidth * 0.92, 400);
-  renderer.resize(cssWidth, level);
+  renderer.resize(boardCssWidth(), level);
   canvas.addEventListener("pointerdown", onPointerDown);
   updateLives();
   void renderer.loadGlyph(word.id).then(() => draw());
@@ -181,27 +204,6 @@ function showOverlay(kind: "won" | "lost"): void {
   actions.append(toList);
   overlay.append(actions);
   overlay.hidden = false;
-}
-
-/* ---------------- animation ---------------- */
-
-/** Run rAF only for the duration of one animation (DESIGN section 6). */
-function animate(
-  durationMs: number,
-  frame: (t: number) => void,
-  done: () => void,
-): void {
-  const started = performance.now();
-  const step = (now: number): void => {
-    const t = Math.min(1, (now - started) / durationMs);
-    frame(t);
-    if (t < 1) {
-      requestAnimationFrame(step);
-    } else {
-      done();
-    }
-  };
-  requestAnimationFrame(step);
 }
 
 /* ---------------- input ---------------- */
@@ -278,36 +280,41 @@ function onPointerDown(event: PointerEvent): void {
 
 function handleArrowClick(arrow: Arrow): void {
   if (session === null || renderer === null) return;
+  // Capture the identities this animation belongs to: even if a callback
+  // somehow runs late, it must not draw into a newer session/renderer.
+  const ownSession = session;
+  const ownRenderer = renderer;
   const word = currentWord();
   dotsBeforeFlight = session.dots.length;
   const result = clickArrow(session, arrow.id);
   if (result === "cleared") {
     audioPlayer.playWord(word.id);
     audioPlayer.playSfx("fly");
-    const path = renderer.flyPath(arrow);
+    const path = ownRenderer.flyPath(arrow);
     const exit = path?.exitDistance ?? 0;
     const duration = Math.max(
       250,
       Math.min(900, (exit / FLY_SPEED_PX_PER_SEC) * 1000),
     );
     animating = true;
-    animate(
+    lifecycle.runAnimation(
       duration,
       (t) => {
-        if (session === null || renderer === null) return;
+        if (session !== ownSession || renderer !== ownRenderer) return;
         // Ease-out: fast start, gentle arrival.
         const eased = 1 - (1 - t) * (1 - t);
-        renderer.draw(
-          session.level,
-          session.state.alive,
-          session.dots.slice(0, dotsBeforeFlight),
+        ownRenderer.draw(
+          ownSession.level,
+          ownSession.state.alive,
+          ownSession.dots.slice(0, dotsBeforeFlight),
           { flying: { arrow, tailAdvance: exit * eased } },
         );
       },
       () => {
+        if (session !== ownSession || renderer !== ownRenderer) return;
         animating = false;
         draw();
-        if (session?.status === "won") {
+        if (ownSession.status === "won") {
           audioPlayer.playSfx("win");
           showOverlay("won");
         }
@@ -317,20 +324,26 @@ function handleArrowClick(arrow: Arrow): void {
     audioPlayer.playSfx("wrong");
     updateLives();
     animating = true;
-    animate(
+    lifecycle.runAnimation(
       SHAKE_MS,
       (t) => {
-        if (session === null || renderer === null) return;
+        if (session !== ownSession || renderer !== ownRenderer) return;
         const offsetX = Math.sin(t * Math.PI * 6) * 3 * (1 - t);
-        renderer.draw(session.level, session.state.alive, session.dots, {
-          shaking: { arrowId: arrow.id, offsetX },
-          highlightId,
-        });
+        ownRenderer.draw(
+          ownSession.level,
+          ownSession.state.alive,
+          ownSession.dots,
+          {
+            shaking: { arrowId: arrow.id, offsetX },
+            highlightId,
+          },
+        );
       },
       () => {
+        if (session !== ownSession || renderer !== ownRenderer) return;
         animating = false;
         draw();
-        if (session?.status === "lost") showOverlay("lost");
+        if (ownSession.status === "lost") showOverlay("lost");
       },
     );
   }
@@ -343,11 +356,19 @@ function onHint(): void {
   if (id === undefined) return;
   highlightId = id;
   draw();
-  if (highlightTimer !== undefined) window.clearTimeout(highlightTimer);
-  highlightTimer = window.setTimeout(() => {
+  // Generation-guarded: leaving or restarting the level clears this timer,
+  // so it can never erase a newer level's highlight.
+  lifecycle.delay(HINT_MS, () => {
     highlightId = undefined;
     draw();
-  }, HINT_MS);
+  });
 }
+
+/* Keep the canvas sized to the window (rotation, resize, URL bar show/hide). */
+window.addEventListener("resize", () => {
+  if (session === null || renderer === null) return;
+  renderer.resize(boardCssWidth(), session.level);
+  draw();
+});
 
 showSelect();
