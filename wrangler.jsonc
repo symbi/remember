@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Worker name must match the one created in the Cloudflare dashboard.
+  "name": "remember",
+  "compatibility_date": "2026-11-27",
+  "observability": {
+    "enabled": true,
+  },
+  // Static site (no Worker script): the Cloudflare Vite plugin builds the
+  // site into dist/ and Wrangler serves it as Workers Static Assets.
+  // SPA fallback: unknown paths return index.html.
+  "assets": {
+    "not_found_handling": "single-page-application",
+  },
+}
