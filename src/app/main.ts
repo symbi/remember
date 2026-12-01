@@ -39,6 +39,8 @@ const app: HTMLDivElement = appEl;
 /** Display settings (M4a): board zoom persisted in localStorage. */
 let displaySettings: DisplaySettings = loadSettings();
 let boardWrapEl: HTMLDivElement | null = null;
+let boardFrameEl: HTMLDivElement | null = null;
+let boardCanvasEl: HTMLCanvasElement | null = null;
 
 let currentWordIndex = 0;
 let session: Session | null = null;
@@ -80,6 +82,8 @@ function showSelect(): void {
   session = null;
   renderer = null;
   boardWrapEl = null;
+  boardFrameEl = null;
+  boardCanvasEl = null;
   app.replaceChildren();
   const title = el("h1", "select-title", "remember");
   const subtitle = el(
@@ -116,6 +120,8 @@ function showAbout(): void {
   session = null;
   renderer = null;
   boardWrapEl = null;
+  boardFrameEl = null;
+  boardCanvasEl = null;
   app.replaceChildren();
   const back = el("button", "icon-btn", "‹");
   back.setAttribute("aria-label", "back to word list");
@@ -183,6 +189,13 @@ function fitBoard(): void {
     userScale: displaySettings.boardScale,
   });
   renderer.resize(cssWidth, session.level);
+  // The overlay lives inside the frame, so the frame must track the
+  // canvas CSS size exactly (copied from the canvas's own style, which
+  // the renderer just set) — then overlay and canvas rects coincide.
+  if (boardFrameEl !== null && boardCanvasEl !== null) {
+    boardFrameEl.style.width = boardCanvasEl.style.width;
+    boardFrameEl.style.height = boardCanvasEl.style.height;
+  }
 }
 
 function setBoardScale(scale: number | null): void {
@@ -267,12 +280,16 @@ function startGame(wordIndex: number): void {
 
   const wrap = el("div", "board-wrap");
   boardWrapEl = wrap;
+  const frame = el("div", "board-frame");
+  boardFrameEl = frame;
   const canvas = el("canvas");
   canvas.id = "board";
+  boardCanvasEl = canvas;
   const overlay = el("div", "overlay");
   overlay.id = "overlay";
   overlay.hidden = true;
-  wrap.append(canvas, overlay);
+  frame.append(canvas, overlay);
+  wrap.append(frame);
 
   app.append(topbar, divider, statusRow, zoomRow, wrap);
 

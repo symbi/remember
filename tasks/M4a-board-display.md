@@ -24,3 +24,8 @@
 
 ## 不要做（本任务边界）
 不改游戏规则、不改 `src/core/`、不做 M2b 的圆点/密度/美术、不做 N4–N1 导入、句子模式、学习记录。
+
+## 审查修复（2026-12-01，大脑审查后）
+- **遮罩定位**：新增 `.board-frame`（position: relative，宽高与 Canvas 的 CSS 尺寸完全一致，由 `fitBoard()` 在 `renderer.resize()` 后从 canvas 自身 style 同步），Canvas 与 overlay 同置于 frame 内；overlay 不再覆盖整个 board-wrap。
+- **分隔线**：`.divider` 的 margin 改为单一 `margin: 8px auto`（旧写法后面的 `margin: 8px 0` 覆盖了左右 auto），桌面端实测中心 720 = 视口中心，宽 880。
+- **浏览器复验**（构建产物，无头 Chrome）：桌面 1440×900 自动与 150% 两种尺寸下，通关/失败遮罩与 Canvas 的 boundingClientRect 差值均为 0（left/top/width/height）；手机 390×844 通关遮罩差值 0、无横向溢出、缩放持久化与恢复默认正常；横屏 844×390 失败遮罩差值 0、棋盘仍受高度限制。
