@@ -1,5 +1,6 @@
 import type { Level, Word } from "../core/types";
 import candidatesJson from "../../data/words/candidates.json";
+import mvp10Json from "../../data/words/mvp10.json";
 import wordsJson from "../../data/words/n5.json";
 
 /**
@@ -15,6 +16,20 @@ export const CANDIDATE_IDS = candidatesJson as unknown as string[];
 export const CANDIDATES: Word[] = CANDIDATE_IDS.map((id) => {
   const word = WORD_BY_ID.get(id);
   if (word === undefined) throw new Error(`candidate ${id} missing from words`);
+  return word;
+});
+
+/**
+ * Playable words (M3): the candidates that have a verified male-voice
+ * recording (data/words/mvp10.json, built by scripts/fetch-audio.ts).
+ * The select page lists these; the two candidates without a verified
+ * male recording stay out until their voice set is added.
+ */
+export const MVP10_IDS = mvp10Json as unknown as string[];
+
+export const PLAYABLE: Word[] = MVP10_IDS.map((id) => {
+  const word = WORD_BY_ID.get(id);
+  if (word === undefined) throw new Error(`mvp10 ${id} missing from words`);
   return word;
 });
 

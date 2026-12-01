@@ -1,0 +1,102 @@
+{
+  "n5-0159": {
+    "src": "words/n5-0159.mp3",
+    "voice": "male",
+    "source": "tofugu",
+    "license": "CC-BY-SA-4.0",
+    "upstreamFile": "lib/mp3/学校【がっこう】.mp3",
+    "f0Hz": 113,
+    "durationSec": 0.952,
+    "bytes": 16420
+  },
+  "n5-0335": {
+    "src": "words/n5-0335.mp3",
+    "voice": "male",
+    "source": "tofugu",
+    "license": "CC-BY-SA-4.0",
+    "upstreamFile": "lib/mp3/先生【せんせい】.mp3",
+    "f0Hz": 132,
+    "durationSec": 0.804,
+    "bytes": 14354
+  },
+  "n5-0559": {
+    "src": "words/n5-0559.mp3",
+    "voice": "male",
+    "source": "tofugu",
+    "license": "CC-BY-SA-4.0",
+    "upstreamFile": "lib/mp3/勉強【べんきょう】.mp3",
+    "f0Hz": 120,
+    "durationSec": 0.788,
+    "bytes": 13850
+  },
+  "n5-0413": {
+    "src": "words/n5-0413.mp3",
+    "voice": "male",
+    "source": "tofugu",
+    "license": "CC-BY-SA-4.0",
+    "upstreamFile": "lib/mp3/電話【でんわ】.mp3",
+    "f0Hz": 120,
+    "durationSec": 0.859,
+    "bytes": 15224
+  },
+  "n5-0142": {
+    "src": "words/n5-0142.mp3",
+    "voice": "male",
+    "source": "tofugu",
+    "license": "CC-BY-SA-4.0",
+    "upstreamFile": "lib/mp3/会社【かいしゃ】.mp3",
+    "f0Hz": 116,
+    "durationSec": 0.785,
+    "bytes": 13936
+  },
+  "n5-0089": {
+    "src": "words/n5-0089.mp3",
+    "voice": "male",
+    "source": "tofugu",
+    "license": "CC-BY-SA-4.0",
+    "upstreamFile": "lib/mp3/英語【えいご】.mp3",
+    "f0Hz": 123,
+    "durationSec": 0.703,
+    "bytes": 12596
+  },
+  "n5-0531": {
+    "src": "words/n5-0531.mp3",
+    "voice": "male",
+    "source": "tofugu",
+    "license": "CC-BY-SA-4.0",
+    "upstreamFile": "lib/mp3/病院【びょういん】.mp3",
+    "f0Hz": 119,
+    "durationSec": 0.836,
+    "bytes": 14753
+  },
+  "n5-0277": {
+    "src": "words/n5-0277.mp3",
+    "voice": "male",
+    "source": "tofugu",
+    "license": "CC-BY-SA-4.0",
+    "upstreamFile": "lib/mp3/時間【じかん】.mp3",
+    "f0Hz": 121,
+    "durationSec": 0.929,
+    "bytes": 16478
+  },
+  "n5-0369": {
+    "src": "words/n5-0369.mp3",
+    "voice": "male",
+    "source": "tofugu",
+    "license": "CC-BY-SA-4.0",
+    "upstreamFile": "lib/mp3/食べる【たべる】.mp3",
+    "f0Hz": 114,
+    "durationSec": 0.72,
+    "bytes": 13076
+  },
+  "n5-0412": {
+    "src": "words/n5-0412.mp3",
+    "voice": "male",
+    "source": "tofugu",
+    "license": "CC-BY-SA-4.0",
+    "upstreamFile": "lib/mp3/電車【でんしゃ】.mp3",
+    "f0Hz": 110,
+    "durationSec": 0.952,
+    "bytes": 16478
+  }
+}

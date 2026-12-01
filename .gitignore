@@ -12,3 +12,7 @@ coverage/
 .dev.vars
 .dev.vars.*
 !.dev.vars.example
+
+# Word audio is fetched from the pinned upstream at test/build time
+# (scripts/download-audio-assets.ts); the mp3 files are not committed.
+public/audio/words/*.mp3

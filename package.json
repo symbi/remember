@@ -28,7 +28,11 @@
     "build-masks": "tsx scripts/build-masks.ts",
     "build-levels": "tsx scripts/build-levels.ts",
     "deploy": "npm run build && wrangler deploy",
-    "preview:worker": "npm run build && wrangler dev"
+    "preview:worker": "npm run build && wrangler dev",
+    "fetch-audio": "tsx scripts/fetch-audio.ts",
+    "download-audio-assets": "tsx scripts/download-audio-assets.ts",
+    "pretest": "npm run download-audio-assets",
+    "prebuild": "npm run download-audio-assets"
   },
   "type": "module",
   "version": "0.1.0"

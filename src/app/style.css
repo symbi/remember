@@ -221,3 +221,27 @@ canvas#board {
   padding: 10px 22px;
   font-size: 16px;
 }
+
+.about-link {
+  margin: 28px auto 8px;
+  display: block;
+  background: none;
+  border: none;
+  color: var(--subtitle);
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.about-body {
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 0 20px 40px;
+  text-align: left;
+}
+
+.about-item {
+  margin: 12px 0;
+  line-height: 1.6;
+  color: var(--ink);
+}

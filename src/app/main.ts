@@ -1,4 +1,4 @@
-import { audioPlayer } from "../audio/audio-null";
+import { audioPlayer } from "../audio/audio-web";
 import { mulberry32 } from "../core/rng";
 import {
   clickArrow,
@@ -8,7 +8,7 @@ import {
 } from "../core/session";
 import type { Arrow, Level, Word } from "../core/types";
 import { BoardRenderer } from "../render/canvas-web";
-import { CANDIDATES, levelsFor } from "./data";
+import { PLAYABLE, levelsFor } from "./data";
 import { AnimationLifecycle } from "./lifecycle";
 import "./style.css";
 
@@ -76,7 +76,7 @@ function showSelect(): void {
     "選んだ言葉の漢字の中で、矢印を全部飛ばそう。",
   );
   const list = el("div", "word-list");
-  CANDIDATES.forEach((word, i) => {
+  PLAYABLE.forEach((word, i) => {
     const card = el("button", "word-card");
     card.append(
       el("span", "word-text", word.text),
@@ -89,7 +89,65 @@ function showSelect(): void {
     });
     list.append(card);
   });
-  app.append(title, subtitle, list);
+  const aboutLink = el("button", "about-link", "About / 致谢");
+  aboutLink.addEventListener("click", () => {
+    window.location.hash = "about";
+    showAbout();
+  });
+  app.append(title, subtitle, list, aboutLink);
+}
+
+/* ---------------- about view ---------------- */
+
+function showAbout(): void {
+  resetTransientState();
+  session = null;
+  renderer = null;
+  app.replaceChildren();
+  const back = el("button", "icon-btn", "‹");
+  back.setAttribute("aria-label", "back to word list");
+  back.addEventListener("click", () => {
+    window.location.hash = "";
+    if (window.location.hash === "#about") {
+      showAbout();
+    } else {
+      showSelect();
+    }
+  });
+  const title = el("h1", "select-title", "About / 致谢");
+  const body = el("div", "about-body");
+  const lines: Array<[string, string, string?]> = [
+    ["词表", "OpenJLPT JLPT N5 词表（CC BY-SA 4.0）"],
+    [
+      "单词读音",
+      "Tofugu / WaniKani 旧词汇发音库（CC BY-SA 4.0），男声 Kenichi；署名：Tofugu、WaniKani",
+      "https://creativecommons.org/licenses/by-sa/4.0/",
+    ],
+    ["汉字字形", "Noto Sans JP（SIL Open Font License 1.1）"],
+    ["游戏音效", "本项目用 Web Audio 现场合成，无第三方素材"],
+  ];
+  for (const [head, text, href] of lines) {
+    const item = el("p", "about-item");
+    item.append(el("strong", undefined, `${head}：`));
+    if (href !== undefined) {
+      const link = document.createElement("a");
+      link.href = href;
+      link.textContent = text;
+      link.target = "_blank";
+      link.rel = "noopener";
+      item.append(link);
+    } else {
+      item.append(document.createTextNode(text));
+    }
+    body.append(item);
+  }
+  const note = el(
+    "p",
+    "about-item",
+    "完整来源、版本与许可证核对记录见仓库 LICENSES.md。本项目不收费、不商用。",
+  );
+  body.append(note);
+  app.append(back, title, body);
 }
 
 /* ---------------- game view ---------------- */
@@ -103,7 +161,7 @@ function startGame(wordIndex: number): void {
   // so its callbacks cannot fire against the new session.
   resetTransientState();
   currentWordIndex = wordIndex;
-  const word = CANDIDATES[wordIndex] as Word;
+  const word = PLAYABLE[wordIndex] as Word;
   const variants = levelsFor(word.id);
   if (variants.length === 0) throw new Error(`no levels for ${word.id}`);
   const level = variants[Math.floor(Math.random() * variants.length)] as Level;
@@ -157,7 +215,7 @@ function startGame(wordIndex: number): void {
 }
 
 function currentWord(): Word {
-  return CANDIDATES[currentWordIndex] as Word;
+  return PLAYABLE[currentWordIndex] as Word;
 }
 
 function draw(): void {
@@ -191,7 +249,7 @@ function showOverlay(kind: "won" | "lost"): void {
   if (kind === "won") {
     const next = el("button", "primary-btn", "下一关");
     next.addEventListener("click", () =>
-      startGame((currentWordIndex + 1) % CANDIDATES.length),
+      startGame((currentWordIndex + 1) % PLAYABLE.length),
     );
     actions.append(next);
   } else {
@@ -371,4 +429,8 @@ window.addEventListener("resize", () => {
   draw();
 });
 
-showSelect();
+if (window.location.hash === "#about") {
+  showAbout();
+} else {
+  showSelect();
+}
