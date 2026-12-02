@@ -1,6 +1,6 @@
 # M5c — 个人游戏库、每日挑战与成就收藏
 
-状态：待做。依赖：M5a、M5b、M4b。对应：docs/PRODUCT-EXPERIENCE.md 全文。
+状态：已交付（PR 待审查，2026-12-02）。依赖：M5a、M5b、M4b。对应：docs/PRODUCT-EXPERIENCE.md 全文。
 
 ## 目标
 
