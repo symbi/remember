@@ -1,6 +1,6 @@
 # M5a — 导入 N1–N5 完整 JLPT 参考词表
 
-状态：待做。依赖：M4c（已合并）。对应设计：docs/PRODUCT-EXPERIENCE.md 第 2、8、10、11 节。
+状态：已交付（PR 待审查，2026-12-02）。依赖：M4c（已合并）。对应设计：docs/PRODUCT-EXPERIENCE.md 第 2、8、10、11 节。
 
 ## 目标
 
@@ -26,14 +26,14 @@
 
 ## 验收
 
-- [ ] 五级分别达到指定记录数，总计 7,811。
-- [ ] 每条有非空稳定 ID、level、text、reading；释义按源数据保留。
-- [ ] N5 旧 ID 全部原样保留，旧 M4b progress 与 M3 audio 引用仍指向同一单词。
-- [ ] 新 N1–N4 ID 对相同 source commit 重跑完全确定。
-- [ ] 全局 ID、词条和 overlay 引用完整性测试通过。
-- [ ] 不在 runtime/build/test 过程中依赖网络；只在显式 download/update 命令中联网。
-- [ ] LICENSES / About attribution 完整。
-- [ ] PR 提供五级数量报告、N5 ID 映射样例和测试证据。
+- [x] 五级分别达到指定记录数，总计 7,811。
+- [x] 每条有非空稳定 ID、level、text、reading；释义按源数据保留。
+- [x] N5 旧 ID 全部原样保留，旧 M4b progress 与 M3 audio 引用仍指向同一单词。
+- [x] 新 N1–N4 ID 对相同 source commit 重跑完全确定。
+- [x] 全局 ID、词条和 overlay 引用完整性测试通过。
+- [x] 不在 runtime/build/test 过程中依赖网络；只在显式 download/update 命令中联网。
+- [x] LICENSES / About attribution 完整。
+- [x] PR 提供五级数量报告、N5 ID 映射样例和测试证据。
 
 ## 不要做
 

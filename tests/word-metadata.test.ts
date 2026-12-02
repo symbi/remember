@@ -11,17 +11,29 @@ import { SCENES, allMetadata, metadataFor } from "../src/app/word-metadata";
 const words = JSON.parse(readFileSync("data/words/n5.json", "utf8")) as {
   id: string;
 }[];
-const wordIds = new Set(words.map((w) => w.id));
+// M5a: the overlay covers the full N1-N5 catalog; every key must resolve
+// to a catalog word (the catalog test pins the exact counts).
+const catalogIds = new Set(
+  (["n1", "n2", "n3", "n4", "n5"] as const)
+    .flatMap(
+      (lv) =>
+        JSON.parse(readFileSync(`data/words/${lv}.json`, "utf8")) as {
+          id: string;
+        }[],
+    )
+    .map((w) => w.id),
+);
 const candidates = JSON.parse(
   readFileSync("data/words/candidates.json", "utf8"),
 ) as string[];
 
 describe("word metadata", () => {
-  it("covers exactly the source word list", () => {
-    expect(allMetadata().size).toBe(words.length);
+  it("covers exactly the full catalog (M5a)", () => {
+    expect(allMetadata().size).toBe(catalogIds.size);
     for (const id of allMetadata().keys()) {
-      expect(wordIds.has(id), id).toBe(true);
+      expect(catalogIds.has(id), id).toBe(true);
     }
+    for (const word of words) expect(allMetadata().has(word.id)).toBe(true);
   });
 
   it("every word carries its source list level, nothing more by default", () => {

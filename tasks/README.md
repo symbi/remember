@@ -28,7 +28,7 @@
 
 | 顺序 | 文件 | 内容 | 依赖 | 状态 |
 |---|---|---|---|---|
-| 9 | [M5a-full-catalog.md](./M5a-full-catalog.md) | 导入 N1–N5 完整 OpenJLPT 参考词表（7,811 词）、稳定 ID 与兼容迁移 | M4c | 待做 |
+| 9 | [M5a-full-catalog.md](./M5a-full-catalog.md) | 导入 N1–N5 完整 OpenJLPT 参考词表（7,811 词）、稳定 ID 与兼容迁移 | M4c | 已交付（PR 待审查） |
 | 10 | [M5b-500-playable.md](./M5b-500-playable.md) | 每级至少 100 个有可解关卡 + 有效授权读音的可玩词 | M5a | 待做 |
 | 11 | [M5c-game-library-daily-achievements.md](./M5c-game-library-daily-achievements.md) | 欢乐首页、个人游戏库、每日挑战、通关后的掌握选择、成就收藏 | M5a + M5b + M4b | 待做 |
 
