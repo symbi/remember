@@ -1,19 +1,21 @@
 /**
- * Build data/words/metadata.json (M4b) — the curated metadata overlay.
+ * Build data/words/metadata.json — the SPARSE curated metadata overlay.
  *
- * The overlay lives apart from data/words/n5.json on purpose: n5.json is
- * the OpenJLPT source data (CC BY-SA 4.0) and must never be overwritten
- * by our own curation. This script (re)generates the overlay skeleton:
+ * The overlay lives apart from the OpenJLPT source data on purpose: the
+ * word files are source data (CC BY-SA 4.0) and must never be overwritten
+ * by our own curation. The overlay is sparse (v2, M5a review): it stores
+ * an entry ONLY for words that carry hand-curated values. Words without
+ * an entry resolve to defaults at runtime (priority null, scenes []),
+ * and jlptLevel always comes from the word's own `level` field — it is
+ * never duplicated into the overlay. Community-list membership is NOT an
+ * official JLPT classification (JLPT publishes no official word lists).
  *
- * - jlptLevel: the OpenJLPT list the word came from ("N5" for every word
- *   in n5.json). This is community-list membership, NOT an official JLPT
- *   classification — JLPT publishes no official vocabulary lists.
  * - priority: OUR study order (1 = learn first), assigned only where a
  *   curated order exists — the candidate list order. Never a frequency
- *   ranking; null everywhere else.
+ *   ranking.
  * - scenes: usage scenes from the controlled vocabulary in
- *   src/app/word-metadata.ts, hand-assigned for the candidates only;
- *   empty everywhere else (no basis, no guessing).
+ *   src/app/word-metadata.ts, hand-assigned for the candidates only
+ *   (no basis, no guessing).
  *
  * Existing hand edits beyond these generated fields are not preserved:
  * edit the curation tables below, then re-run. See docs/word-metadata.md.
@@ -25,13 +27,12 @@ interface Word {
   text: string;
 }
 
-// M5a: the overlay covers the full N1-N5 catalog. jlptLevel comes from
-// each word's own list; priority/scenes stay curated (candidates only).
-const words: (Word & { level: string })[] = (
-  ["n1", "n2", "n3", "n4", "n5"] as const
-).flatMap((lv) =>
+// The full catalog is read only to validate that curated ids exist;
+// entries are emitted for curated words only (sparse overlay).
+const words: Word[] = (["n1", "n2", "n3", "n4", "n5"] as const).flatMap((lv) =>
   JSON.parse(readFileSync(`data/words/${lv}.json`, "utf8")),
-) as (Word & { level: string })[];
+) as Word[];
+const wordIds = new Set(words.map((w) => w.id));
 const candidates = JSON.parse(
   readFileSync("data/words/candidates.json", "utf8"),
 ) as string[];
@@ -52,23 +53,20 @@ const CANDIDATE_SCENES: Record<string, string[]> = {
   "n5-0412": ["交通"], // 電車
 };
 
-const entries: Record<
-  string,
-  { jlptLevel: string; priority: number | null; scenes: string[] }
-> = {};
-for (const word of words) {
-  const candidateIndex = candidates.indexOf(word.id);
-  entries[word.id] = {
-    jlptLevel: word.level,
-    priority: candidateIndex >= 0 ? candidateIndex + 1 : null,
-    scenes: CANDIDATE_SCENES[word.id] ?? [],
+const entries: Record<string, { priority: number | null; scenes: string[] }> =
+  {};
+for (const [index, id] of candidates.entries()) {
+  if (!wordIds.has(id)) throw new Error(`curated word ${id} not in catalog`);
+  entries[id] = {
+    priority: index + 1,
+    scenes: CANDIDATE_SCENES[id] ?? [],
   };
 }
 
 writeFileSync(
   "data/words/metadata.json",
-  JSON.stringify({ version: 1, entries }, null, 2) + "\n",
+  JSON.stringify({ version: 2, entries }, null, 2) + "\n",
 );
 console.log(
-  `metadata.json: ${words.length} entries (full catalog), ${candidates.length} with priority/scenes`,
+  `metadata.json: sparse overlay, ${Object.keys(entries).length} curated entries (catalog: ${words.length} words)`,
 );

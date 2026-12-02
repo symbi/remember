@@ -123,12 +123,17 @@ describe("reference integrity", () => {
     const mvp10 = load<string[]>("data/words/mvp10.json");
     for (const id of mvp10) expect(ids.has(id), id).toBe(true);
 
-    const metadata = load<{ entries: Record<string, unknown> }>(
-      "data/words/metadata.json",
-    );
-    expect(Object.keys(metadata.entries).length).toBe(7811);
-    for (const id of Object.keys(metadata.entries)) {
+    // Sparse overlay: only curated entries are stored, and every stored
+    // key must resolve to a real catalog word.
+    const metadata = load<{
+      version: number;
+      entries: Record<string, { priority: number | null; scenes: string[] }>;
+    }>("data/words/metadata.json");
+    expect(metadata.version).toBe(2);
+    expect(Object.keys(metadata.entries).length).toBe(12);
+    for (const [id, entry] of Object.entries(metadata.entries)) {
       expect(ids.has(id), id).toBe(true);
+      expect(entry.priority !== null || entry.scenes.length > 0, id).toBe(true);
     }
   });
 

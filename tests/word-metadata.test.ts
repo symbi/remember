@@ -3,76 +3,108 @@ import { describe, expect, it } from "vitest";
 import { SCENES, allMetadata, metadataFor } from "../src/app/word-metadata";
 
 /**
- * Word metadata overlay (M4b): referential integrity against the
- * OpenJLPT source list, controlled vocabularies, and honest emptiness —
- * no fabricated priorities or scenes.
+ * Sparse metadata overlay (M4b, sparse since M5a review): the overlay
+ * stores ONLY hand-curated values. Every overlay key must resolve to a
+ * real catalog word; the 12 curated entries are preserved exactly;
+ * words without an entry resolve to their own level + defaults; and no
+ * default-only records are ever generated for the other 7,799 words.
  */
 
-const words = JSON.parse(readFileSync("data/words/n5.json", "utf8")) as {
-  id: string;
-}[];
-// M5a: the overlay covers the full N1-N5 catalog; every key must resolve
-// to a catalog word (the catalog test pins the exact counts).
-const catalogIds = new Set(
-  (["n1", "n2", "n3", "n4", "n5"] as const)
-    .flatMap(
-      (lv) =>
-        JSON.parse(readFileSync(`data/words/${lv}.json`, "utf8")) as {
-          id: string;
-        }[],
-    )
-    .map((w) => w.id),
+const load = <T>(path: string): T =>
+  JSON.parse(readFileSync(path, "utf8")) as T;
+const catalog = (["n1", "n2", "n3", "n4", "n5"] as const).flatMap((lv) =>
+  load<{ id: string; level: string }[]>(`data/words/${lv}.json`),
 );
-const candidates = JSON.parse(
-  readFileSync("data/words/candidates.json", "utf8"),
-) as string[];
+const catalogById = new Map(catalog.map((w) => [w.id, w]));
+const candidates = load<string[]>("data/words/candidates.json");
 
-describe("word metadata", () => {
-  it("covers exactly the full catalog (M5a)", () => {
-    expect(allMetadata().size).toBe(catalogIds.size);
-    for (const id of allMetadata().keys()) {
-      expect(catalogIds.has(id), id).toBe(true);
-    }
-    for (const word of words) expect(allMetadata().has(word.id)).toBe(true);
-  });
+const EXPECTED_SCENES: Record<string, string[]> = {
+  "n5-0159": ["学校"],
+  "n5-0335": ["学校"],
+  "n5-0439": ["日常生活"],
+  "n5-0559": ["学校"],
+  "n5-0413": ["通讯"],
+  "n5-0142": ["工作"],
+  "n5-0089": ["学校"],
+  "n5-0531": ["健康"],
+  "n5-0277": ["时间"],
+  "n5-0192": ["时间"],
+  "n5-0369": ["饮食"],
+  "n5-0412": ["交通"],
+};
 
-  it("every word carries its source list level, nothing more by default", () => {
-    for (const word of words) {
-      const meta = metadataFor(word.id);
-      expect(meta.jlptLevel, word.id).toBe("N5");
-      if (!candidates.includes(word.id)) {
-        expect(meta.priority, word.id).toBeNull();
-        expect(meta.scenes, word.id).toEqual([]);
-      }
-    }
-  });
-
-  it("candidate priorities follow the curated candidate order", () => {
+describe("sparse metadata overlay", () => {
+  it("contains exactly the 12 curated entries, values preserved", () => {
+    expect(allMetadata().size).toBe(12);
+    expect([...allMetadata().keys()].sort()).toEqual([...candidates].sort());
     candidates.forEach((id, i) => {
-      expect(metadataFor(id).priority, id).toBe(i + 1);
+      const meta = allMetadata().get(id);
+      expect(meta?.priority, id).toBe(i + 1);
+      expect(meta?.scenes, id).toEqual(EXPECTED_SCENES[id]);
     });
-    // Priorities are a study order, unique and gapless over candidates.
-    const priorities = candidates
-      .map((id) => metadataFor(id).priority)
-      .sort((a, b) => (a ?? 0) - (b ?? 0));
-    expect(priorities).toEqual(candidates.map((_, i) => i + 1));
   });
 
-  it("scenes only ever come from the controlled vocabulary", () => {
+  it("every overlay key resolves to a real catalog word", () => {
+    for (const id of allMetadata().keys()) {
+      expect(catalogById.has(id), id).toBe(true);
+    }
+  });
+
+  it("stores no default-only records for uncurated words", () => {
     for (const [id, meta] of allMetadata()) {
-      for (const scene of meta.scenes) {
-        expect(SCENES, `${id}: ${scene}`).toContain(scene);
+      expect(meta.priority !== null || meta.scenes.length > 0, id).toBe(true);
+    }
+    for (const word of catalog) {
+      if (!candidates.includes(word.id)) {
+        expect(allMetadata().has(word.id), word.id).toBe(false);
       }
     }
-    expect(metadataFor("n5-0159").scenes).toEqual(["学校"]);
-    expect(metadataFor("n5-0412").scenes).toEqual(["交通"]);
   });
 
-  it("unknown words get the empty record", () => {
-    expect(metadataFor("n9-9999")).toEqual({
-      jlptLevel: null,
+  it("uncurated words resolve to their own level plus defaults", () => {
+    const n5Word = catalog.find(
+      (w) => w.level === "N5" && !candidates.includes(w.id),
+    );
+    expect(n5Word).toBeDefined();
+    expect(metadataFor(n5Word as { id: string; level: string })).toEqual({
+      jlptLevel: "N5",
       priority: null,
       scenes: [],
     });
+    const n1Word = catalog.find((w) => w.level === "N1");
+    expect(n1Word).toBeDefined();
+    expect(metadataFor(n1Word as { id: string; level: string })).toEqual({
+      jlptLevel: "N1",
+      priority: null,
+      scenes: [],
+    });
+    // id + level call form resolves the same way
+    expect(metadataFor("n5-0001", "N5")).toEqual({
+      jlptLevel: "N5",
+      priority: null,
+      scenes: [],
+    });
+  });
+
+  it("curated words resolve with their level and curated values", () => {
+    const word = catalogById.get("n5-0159");
+    expect(word).toBeDefined();
+    expect(metadataFor(word as { id: string; level: string })).toEqual({
+      jlptLevel: "N5",
+      priority: 1,
+      scenes: ["学校"],
+    });
+    expect(metadataFor("n5-0412", "N5").scenes).toEqual(["交通"]);
+  });
+
+  it("overlay values stay inside the controlled vocabularies", () => {
+    const priorities: number[] = [];
+    for (const meta of allMetadata().values()) {
+      for (const scene of meta.scenes) {
+        expect(SCENES as readonly string[]).toContain(scene);
+      }
+      if (meta.priority !== null) priorities.push(meta.priority);
+    }
+    expect(new Set(priorities).size).toBe(priorities.length);
   });
 });

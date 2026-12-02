@@ -27,8 +27,9 @@
   `id / sourceId（N1–N4 文件内）/ level / text / reading / meaning_en`。
   例句、POS 等大字段只留在原始快照，不进运行时数据。
 - 映射：`data/words/source-ids.json` — 全部 7,811 个项目 ID → OpenJLPT source ID。
-- 元数据 overlay：`data/words/metadata.json` 已覆盖全量词表；N1–N4 新词的
-  priority / scenes 为空（无人工依据不猜测）。
+- 元数据 overlay：`data/words/metadata.json` 是**稀疏 overlay**（v2）——只存有
+  人工整理值的词条（当前 12 个候选词），其余词条运行时解析为默认值
+  （priority 空、scenes 空），jlptLevel 取词条自身的 level 字段，不重复存储。
 
 ## ID 规则（D-017）
 

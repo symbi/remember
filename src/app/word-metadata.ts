@@ -1,19 +1,23 @@
 /**
- * Curated word metadata (M4b) — the overlay next to the OpenJLPT source
- * list. Full field definitions, sources and maintenance rules live in
- * `docs/word-metadata.md`; the short version:
+ * Curated word metadata — the SPARSE overlay next to the OpenJLPT
+ * source lists (M4b, sparse since M5a review). Full field definitions,
+ * sources and maintenance rules live in `docs/word-metadata.md`; the
+ * short version:
  *
- * - `jlptLevel`: which OpenJLPT list the word came from. Community list
- *   membership, not an official JLPT classification (JLPT publishes no
- *   official vocabulary lists).
+ * - The overlay (`data/words/metadata.json`) stores an entry ONLY for
+ *   words with hand-curated values. A word without an entry resolves to
+ *   defaults: priority `null`, scenes `[]` — never a guess.
+ * - `jlptLevel` is NOT stored in the overlay: it comes from the word's
+ *   own `level` field (which OpenJLPT list the word came from).
+ *   Community list membership, not an official JLPT classification
+ *   (JLPT publishes no official vocabulary lists).
  * - `priority`: OUR study order (1 = learn first), hand-curated. It is
- *   not a frequency ranking and must never be presented as one. `null`
- *   means "not ordered yet".
+ *   not a frequency ranking and must never be presented as one.
  * - `scenes`: usage scenes from the controlled vocabulary below,
- *   hand-assigned. Empty means "not classified yet" — never guess.
+ *   hand-assigned. Empty means "not classified yet".
  *
- * The overlay is a separate file (`data/words/metadata.json`) so the
- * OpenJLPT source data in `n5.json` is never overwritten by curation.
+ * Works for any catalog word (N1-N5): pass the word (or its id + level)
+ * to `metadataFor`.
  */
 
 import metadataData from "../../data/words/metadata.json";
@@ -36,29 +40,28 @@ export const SCENES = [
 ] as const;
 export type Scene = (typeof SCENES)[number];
 
+/** Resolved metadata for one word (overlay values + the word's level). */
 export interface WordMetadata {
   jlptLevel: JlptLevel | null;
   priority: number | null;
   scenes: Scene[];
 }
 
-const EMPTY: WordMetadata = { jlptLevel: null, priority: null, scenes: [] };
+/** What the sparse overlay actually stores: curated values only. */
+export interface CuratedMetadata {
+  priority: number | null;
+  scenes: Scene[];
+}
 
 interface RawEntry {
-  jlptLevel?: unknown;
   priority?: unknown;
   scenes?: unknown;
 }
 
-const BY_ID = new Map<string, WordMetadata>();
+const BY_ID = new Map<string, CuratedMetadata>();
 const raw = (metadataData as { entries?: Record<string, RawEntry> }).entries;
 if (raw !== undefined) {
   for (const [wordId, entry] of Object.entries(raw)) {
-    const level =
-      typeof entry.jlptLevel === "string" &&
-      (JLPT_LEVELS as readonly string[]).includes(entry.jlptLevel)
-        ? (entry.jlptLevel as JlptLevel)
-        : null;
     const priority =
       typeof entry.priority === "number" &&
       Number.isInteger(entry.priority) &&
@@ -71,15 +74,38 @@ if (raw !== undefined) {
             typeof s === "string" && (SCENES as readonly string[]).includes(s),
         )
       : [];
-    BY_ID.set(wordId, { jlptLevel: level, priority, scenes });
+    BY_ID.set(wordId, { priority, scenes });
   }
 }
 
-/** Metadata for a word; unknown words get the empty record, never a guess. */
-export function metadataFor(wordId: string): WordMetadata {
-  return BY_ID.get(wordId) ?? EMPTY;
+function asLevel(level: unknown): JlptLevel | null {
+  return typeof level === "string" &&
+    (JLPT_LEVELS as readonly string[]).includes(level)
+    ? (level as JlptLevel)
+    : null;
 }
 
-export function allMetadata(): ReadonlyMap<string, WordMetadata> {
+/**
+ * Metadata for a word from any level's catalog. Accepts the word itself
+ * (anything carrying `id` and `level`) or an id plus its level. Words
+ * without a curated overlay entry get defaults; the level always comes
+ * from the word, never from the overlay.
+ */
+export function metadataFor(
+  word: { id: string; level?: unknown } | string,
+  level?: unknown,
+): WordMetadata {
+  const id = typeof word === "string" ? word : word.id;
+  const ownLevel = typeof word === "string" ? level : word.level;
+  const curated = BY_ID.get(id);
+  return {
+    jlptLevel: asLevel(ownLevel),
+    priority: curated?.priority ?? null,
+    scenes: curated?.scenes ?? [],
+  };
+}
+
+/** The sparse overlay itself: only words with hand-curated values. */
+export function allMetadata(): ReadonlyMap<string, CuratedMetadata> {
   return BY_ID;
 }

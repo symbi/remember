@@ -24,7 +24,9 @@
 - **D-015** 2026-12-02 / symbi：**建立个人游戏库 / 今日挑战 / 成就收藏三层机制。** 用户可将某级全部可玩词、随机 10/20 个或手选词加入游戏库；每日默认从游戏库抽 10 个并固定当日清单；通关后由用户选择继续练习、明确标记“我已记住”并归档，或稍后决定。成就词可随时恢复到游戏库。通关不自动等于掌握。
 - **D-016** 2026-12-02 / 大脑提议、symbi 同意产品方向：M5 扩展音频时可使用 OpenJLPT / ToFugu 既有许可条件下，经验证可用的男声与女声真实录音；准确记录 voice，无法确认时标 unknown，不猜测。M3 男声 10 词仅是早期 MVP 白名单，不是以后扩展的硬上限。不得使用来源不明或未经授权录音。
 
-- **D-017** 2026-12-02 / Muse 实现、待大脑审查（M5a 任务书）：**全量词表 ID 规则**：N5 历史 ID（`n5-0001`…，按固定文件顺序）原样保留、永不重编号，并由 `data/words/source-ids.json` 给出到 OpenJLPT source ID 的完整映射（导入脚本逐条核对 word/reading/meaning，漂移即失败）；N1–N4 的项目 ID = `<级别小写>-<OpenJLPT source id>`（如 `n1-1cf257772e`），由固定 source ID 确定性生成，重跑不变。metadata overlay 扩展到全量 7,811 词（新词 priority/scenes 保持空，不猜测）。理由：旧 ID 已被关卡、音频与用户进度引用；source ID 是上游稳定标识，派生 ID 可复现、可审计。
+- **D-017** 2026-12-02 / Muse 实现、待大脑审查（M5a 任务书）：**全量词表 ID 规则**：N5 历史 ID（`n5-0001`…，按固定文件顺序）原样保留、永不重编号，并由 `data/words/source-ids.json` 给出到 OpenJLPT source ID 的完整映射（导入脚本逐条核对 word/reading/meaning，漂移即失败）；N1–N4 的项目 ID = `<级别小写>-<OpenJLPT source id>`（如 `n1-1cf257772e`），由固定 source ID 确定性生成，重跑不变。metadata overlay 覆盖全量目录的可达性（jlptLevel 取词条自身 level，新词 priority/scenes 默认空，不猜测；存储方式见 D-018 稀疏 overlay）。理由：旧 ID 已被关卡、音频与用户进度引用；source ID 是上游稳定标识，派生 ID 可复现、可审计。
+
+- **D-018** 2026-12-02 / 大脑审查（M5a PR #12）：**metadata overlay 必须稀疏**：只存储带人工整理值（priority / scenes）的词条，不为无标注词生成默认记录；`jlptLevel` 一律取词条自身的 `level` 字段，不在 overlay 中重复保存；未命中 overlay 时运行时返回默认值。此决定取代 D-017 中「overlay 扩展到全量 7,811 词」的实现方式（全量默认记录使主 JS 包从 274 KB 膨胀到 724 KB；稀疏化后 236,541 B / gzip 49,744 B）。
 
 ## 待定
 
