@@ -10,18 +10,20 @@ import type { Arrow, Level, Word } from "../core/types";
 import { BoardRenderer } from "../render/canvas-web";
 import { computeBoardCssWidth } from "./board-size";
 import {
-  PLAYABLE,
+  CATALOG_COUNTS,
+  PLAYABLE_COUNTS,
   PLAYABLE_IDS,
   WORDS,
-  levelsFor,
-  playableIndex,
+  loadLevels,
+  playableWordsForLevel,
+  toWord,
+  type PlayableWord,
 } from "./data";
 import {
   buildRows,
   computeHomeStats,
   filterRows,
   levelCards,
-  pickRandomPlayableId,
   sortRows,
   DEFAULT_FILTERS,
   type LibraryFilters,
@@ -76,6 +78,8 @@ let boardFrameEl: HTMLDivElement | null = null;
 let boardCanvasEl: HTMLCanvasElement | null = null;
 
 let currentWordIndex = 0;
+/** The level pool the current game rotates through (M5b). */
+let currentPool: PlayableWord[] = [];
 let session: Session | null = null;
 let renderer: BoardRenderer | null = null;
 let animating = false;
@@ -180,10 +184,11 @@ function showHome(): void {
   app.append(panel);
 
   const cards = el("div", "level-list");
-  for (const card of levelCards({ N5: stats.totalWords })) {
+  for (const card of levelCards(CATALOG_COUNTS)) {
     const btn = el("button", "level-card");
     btn.append(el("span", "level-name", `JLPT ${card.level}`));
-    if (!card.enabled) {
+    const playableCount = PLAYABLE_COUNTS[card.level] ?? 0;
+    if (playableCount === 0) {
       btn.disabled = true;
       btn.append(el("span", "level-state", "准备中"));
     } else {
@@ -191,16 +196,20 @@ function showHome(): void {
         el(
           "span",
           "level-detail",
-          `收录 ${card.totalWords} 词 · 可玩 ${stats.playableCount} 词`,
+          `收录 ${card.totalWords} 词 · 可玩 ${playableCount} 词`,
         ),
-        el(
-          "span",
-          "level-detail",
-          `已体验 ${stats.playedPlayable} 词 · 已通关 ${stats.clearedPlayable} 词 · 已掌握 ${stats.masteredTotal} 词`,
-        ),
-        el("span", "level-cta", "开始随机游戏 →"),
       );
-      btn.addEventListener("click", () => startRandomGame());
+      if (card.level === "N5") {
+        btn.append(
+          el(
+            "span",
+            "level-detail",
+            `已体验 ${stats.playedPlayable} 词 · 已通关 ${stats.clearedPlayable} 词 · 已掌握 ${stats.masteredTotal} 词`,
+          ),
+        );
+      }
+      btn.append(el("span", "level-cta", "开始随机游戏 →"));
+      btn.addEventListener("click", () => startRandomGame(card.level));
     }
     cards.append(btn);
   }
@@ -230,14 +239,17 @@ function showHome(): void {
   app.append(aboutLink);
 }
 
-/** Start a game with a random word from the PLAYABLE set only. */
-function startRandomGame(): void {
+/** Start a game with a random word from one level's playable pool. */
+function startRandomGame(level: string): void {
   progress = loadProgress();
-  const rows = buildRows(WORDS, progress, PLAYABLE_IDS);
-  const wordId = pickRandomPlayableId(rows, Math.random);
-  if (wordId === null) return;
+  const pool = playableWordsForLevel(level);
+  if (pool.length === 0) return;
+  const index = Math.min(
+    pool.length - 1,
+    Math.floor(Math.random() * pool.length),
+  );
   audioPlayer.unlock();
-  startGame(playableIndex(wordId), "home");
+  void startGame(pool, index, "home");
 }
 
 /* ---------------- library view ---------------- */
@@ -446,7 +458,9 @@ function showLibrary(): void {
       const play = el("button", "play-btn", "▶ 游戏");
       play.addEventListener("click", () => {
         audioPlayer.unlock();
-        startGame(playableIndex(row.wordId), "library");
+        const pool = playableWordsForLevel("N5");
+        const index = pool.findIndex((w) => w.id === row.wordId);
+        if (index >= 0) void startGame(pool, index, "library");
       });
       side.append(play);
     }
@@ -480,10 +494,13 @@ function showAbout(): void {
   const title = el("h1", "select-title", "About / 致谢");
   const body = el("div", "about-body");
   const lines: Array<[string, string, string?]> = [
-    ["词表", "OpenJLPT JLPT N1–N5 词表（CC BY-SA 4.0；本应用当前收录展示 N5）"],
+    [
+      "词表",
+      "OpenJLPT JLPT N1–N5 词表（CC BY-SA 4.0，社区整理、非 JLPT 官方词表）；词库浏览展示 N5，五个级别均可游玩",
+    ],
     [
       "单词读音",
-      "Tofugu / WaniKani 旧词汇发音库（CC BY-SA 4.0），男声 Kenichi；署名：Tofugu、WaniKani",
+      "Tofugu / WaniKani 旧词汇发音库（CC BY-SA 4.0），男声 Kenichi 与女声 Kyoko；署名：Tofugu、WaniKani",
       "https://creativecommons.org/licenses/by-sa/4.0/",
     ],
     ["汉字字形", "Noto Sans JP（SIL Open Font License 1.1）"],
@@ -561,15 +578,22 @@ function updateZoomLabel(): void {
       : `${Math.round(displaySettings.boardScale * 100)}%`;
 }
 
-function startGame(wordIndex: number, origin?: GameOrigin): void {
+async function startGame(
+  pool: PlayableWord[],
+  wordIndex: number,
+  origin?: GameOrigin,
+): Promise<void> {
   if (origin !== undefined) gameOrigin = origin;
   // Kill any animation/timer still pending from the previous level first,
   // so its callbacks cannot fire against the new session.
   resetTransientState();
+  currentPool = pool;
   currentWordIndex = wordIndex;
-  const word = PLAYABLE[wordIndex] as Word;
-  const variants = levelsFor(word.id);
-  if (variants.length === 0) throw new Error(`no levels for ${word.id}`);
+  const playable = pool[wordIndex] as PlayableWord;
+  const word = toWord(playable);
+  // Levels are fetched on demand for this word only (M5b lazy loading).
+  const variants = await loadLevels(playable.id);
+  if (variants.length === 0) throw new Error(`no levels for ${playable.id}`);
   const level = variants[Math.floor(Math.random() * variants.length)] as Level;
   session = createSession(level);
   sessionToken = newSessionToken();
@@ -651,7 +675,7 @@ function startGame(wordIndex: number, origin?: GameOrigin): void {
 }
 
 function currentWord(): Word {
-  return PLAYABLE[currentWordIndex] as Word;
+  return toWord(currentPool[currentWordIndex] as PlayableWord);
 }
 
 function draw(): void {
@@ -690,12 +714,14 @@ function showOverlay(kind: "won" | "lost"): void {
   if (kind === "won") {
     const next = el("button", "primary-btn", "下一关");
     next.addEventListener("click", () =>
-      startGame((currentWordIndex + 1) % PLAYABLE.length),
+      startGame(currentPool, (currentWordIndex + 1) % currentPool.length),
     );
     actions.append(next);
   } else {
     const retry = el("button", "primary-btn", "重来");
-    retry.addEventListener("click", () => startGame(currentWordIndex));
+    retry.addEventListener("click", () =>
+      startGame(currentPool, currentWordIndex),
+    );
     actions.append(retry);
   }
   const toList = el(

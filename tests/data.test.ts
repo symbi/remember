@@ -13,7 +13,12 @@ interface MaskFile {
   wordId: string;
   cols: number;
   rows: number;
-  mask: boolean[][];
+  /** Rows as "0"/"1" strings (compact storage format). */
+  mask: string[];
+}
+
+function decodeMask(file: MaskFile): boolean[][] {
+  return file.mask.map((row) => [...row].map((c) => c === "1"));
 }
 
 describe("word list", () => {
@@ -41,11 +46,11 @@ describe("word list", () => {
 describe("candidate levels", () => {
   it("every candidate has 3 levels, all valid, solvable, >= 30 arrows", () => {
     for (const id of candidateIds) {
-      const { mask } = JSON.parse(
-        readFileSync(`data/masks/${id}.json`, "utf8"),
-      ) as MaskFile;
+      const mask = decodeMask(
+        JSON.parse(readFileSync(`data/masks/${id}.json`, "utf8")) as MaskFile,
+      );
       const levels = JSON.parse(
-        readFileSync(`data/levels/${id}.json`, "utf8"),
+        readFileSync(`public/levels/${id}.json`, "utf8"),
       ) as Level[];
       expect(levels.length, `${id} has 3 levels`).toBe(3);
       levels.forEach((level, i) => {

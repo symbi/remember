@@ -11,7 +11,7 @@ import type { Level } from "../src/core/types";
 
 function loadLevel(wordId: string, index = 0): Level {
   const levels = JSON.parse(
-    readFileSync(`data/levels/${wordId}.json`, "utf8"),
+    readFileSync(`public/levels/${wordId}.json`, "utf8"),
   ) as Level[];
   return levels[index] as Level;
 }

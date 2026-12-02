@@ -59,7 +59,7 @@ class FakeScheduler implements Scheduler {
 
 function loadLevel(wordId: string): Level {
   const levels = JSON.parse(
-    readFileSync(`data/levels/${wordId}.json`, "utf8"),
+    readFileSync(`public/levels/${wordId}.json`, "utf8"),
   ) as Level[];
   return levels[0] as Level;
 }

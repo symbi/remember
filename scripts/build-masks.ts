@@ -2,7 +2,7 @@
  * Build glyph masks, background PNGs and review previews for the
  * candidate words. Offline: reads data/words/*.json and the bundled font.
  * Outputs:
- * - data/masks/<id>.json          boolean mask on the 40x36 board
+ * - data/masks/<id>.json          mask on the 40x36 board ("0"/"1" rows)
  * - public/glyphs/<id>.png        2x background art (720x648, #A98BE0)
  * - data/masks/preview/<id>.png   glyph + mask overlay for PR review
  */
@@ -32,17 +32,13 @@ for (const id of candidateIds) {
   const mask = buildMask(word.text);
   writeFileSync(
     `data/masks/${id}.json`,
-    `${JSON.stringify(
-      {
-        wordId: id,
-        cols: GLYPH_CONFIG.cols,
-        rows: GLYPH_CONFIG.rows,
-        cell: GLYPH_CONFIG.cell,
-        mask,
-      },
-      null,
-      2,
-    )}\n`,
+    `${JSON.stringify({
+      wordId: id,
+      cols: GLYPH_CONFIG.cols,
+      rows: GLYPH_CONFIG.rows,
+      cell: GLYPH_CONFIG.cell,
+      mask: mask.map((row) => row.map((c) => (c ? "1" : "0")).join("")),
+    })}\n`,
   );
 
   const glyph = renderWordCanvas(word.text, 2, GLYPH_CONFIG.glyphColor);
