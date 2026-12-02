@@ -25,6 +25,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.core.json",
     "fetch-words": "tsx scripts/fetch-wordlist.ts",
+    "import-catalog": "tsx scripts/import-catalog.ts",
     "build-masks": "tsx scripts/build-masks.ts",
     "build-levels": "tsx scripts/build-levels.ts",
     "deploy": "npm run build && wrangler deploy",

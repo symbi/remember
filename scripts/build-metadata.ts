@@ -25,7 +25,13 @@ interface Word {
   text: string;
 }
 
-const words = JSON.parse(readFileSync("data/words/n5.json", "utf8")) as Word[];
+// M5a: the overlay covers the full N1-N5 catalog. jlptLevel comes from
+// each word's own list; priority/scenes stay curated (candidates only).
+const words: (Word & { level: string })[] = (
+  ["n1", "n2", "n3", "n4", "n5"] as const
+).flatMap((lv) =>
+  JSON.parse(readFileSync(`data/words/${lv}.json`, "utf8")),
+) as (Word & { level: string })[];
 const candidates = JSON.parse(
   readFileSync("data/words/candidates.json", "utf8"),
 ) as string[];
@@ -53,7 +59,7 @@ const entries: Record<
 for (const word of words) {
   const candidateIndex = candidates.indexOf(word.id);
   entries[word.id] = {
-    jlptLevel: "N5",
+    jlptLevel: word.level,
     priority: candidateIndex >= 0 ? candidateIndex + 1 : null,
     scenes: CANDIDATE_SCENES[word.id] ?? [],
   };
@@ -64,5 +70,5 @@ writeFileSync(
   JSON.stringify({ version: 1, entries }, null, 2) + "\n",
 );
 console.log(
-  `metadata.json: ${words.length} entries, ${candidates.length} with priority/scenes`,
+  `metadata.json: ${words.length} entries (full catalog), ${candidates.length} with priority/scenes`,
 );
