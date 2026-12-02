@@ -46,5 +46,5 @@ npm run import-catalog            # 离线：读 data/raw 快照生成 / 校验
 npm run import-catalog -- --download   # 仅在需要时联网重抓固定 commit
 ```
 
-正常 test / build / Cloudflare 构建不联网。词表收录 ≠ 可玩：可玩词仍以
+词表部分在 test / build / Cloudflare 构建中不联网（只读本地快照）。注意：M3 既有的音频下载钩子（pretest / prebuild）在音频文件缺失时仍会联网下载音频，那是 M3 的既有行为，不是 M5a 引入的。词表收录 ≠ 可玩：可玩词仍以
 「有关卡 + 有已验证音频」为准（当前 10 个），扩大可玩数量是 M5b。

@@ -25,7 +25,7 @@
 
 原始 MVP（10 个 N5 词）已完成。面向朋友公开试玩的下一版门槛：N1、N2、N3、N4、N5 每一级至少 100 个真正可玩的词（至少 500 个），每个词都有可解关卡和可用授权读音；并完成个人游戏库、每日挑战和成就收藏的新体验。完整产品方向见 docs/PRODUCT-EXPERIENCE.md。
 
-**M5a 已交付（PR 待审查，2026-12-02）**：OpenJLPT 固定 commit 的 N1–N5 全量词表已导入数据层（N1 3,070 / N2 1,778 / N3 1,659 / N4 630 / N5 674 = 7,811）：原始快照存 `data/raw/`，归一化数据 `data/words/n1.json` ～ `n5.json`，`source-ids.json` 给出全部项目 ID → OpenJLPT source ID 映射；N5 历史 ID 原样保留并逐条核对（word/reading/meaning 全一致），N1–N4 用「级别 + source ID」确定性 ID（D-017）；metadata 改为稀疏 overlay（只存 12 条人工整理记录，jlptLevel 取词条自身 level；主 JS 包回到 236,541 B / gzip 49,744 B）；导入脚本 `npm run import-catalog` 离线可重复、结果逐字节一致。测试 91 项全过。**收录 ≠ 可玩**：可玩词仍是 10 个，UI 行为与 M4c 完全一致；扩大可玩数量是 M5b。详见 `docs/full-catalog.md`。
+**M5a 已交付（PR 待审查，2026-12-02）**：OpenJLPT 固定 commit 的 N1–N5 全量词表已导入数据层（N1 3,070 / N2 1,778 / N3 1,659 / N4 630 / N5 674 = 7,811）：原始快照存 `data/raw/`，归一化数据 `data/words/n1.json` ～ `n5.json`，`source-ids.json` 给出全部项目 ID → OpenJLPT source ID 映射；N5 历史 ID 原样保留并逐条核对（word/reading/meaning 全一致），N1–N4 用「级别 + source ID」确定性 ID（D-017）；metadata 改为稀疏 overlay（只存 12 条人工整理记录，jlptLevel 取词条自身 level；主 JS 包回到 236,541 B / gzip 49,744 B）；导入脚本 `npm run import-catalog` 离线可重复、结果逐字节一致（词表导入只读本地快照；注意 M3 既有的音频下载钩子在音频文件缺失时仍会联网，那是 M3 的既有行为、非 M5a 引入）。测试 92 项全过。**收录 ≠ 可玩**：可玩词仍是 10 个，UI 行为与 M4c 完全一致；扩大可玩数量是 M5b。详见 `docs/full-catalog.md`。
 
 ## 下一步（按顺序）
 
