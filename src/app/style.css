@@ -30,7 +30,7 @@ body {
 }
 
 #app {
-  max-width: 430px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: calc(10px + env(safe-area-inset-top)) 14px
     calc(16px + env(safe-area-inset-bottom));
@@ -60,6 +60,8 @@ button {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  max-width: 430px;
+  margin: 0 auto;
 }
 
 .word-card {
@@ -95,6 +97,8 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
+  max-width: 880px;
+  margin: 0 auto;
 }
 
 .icon-btn {
@@ -123,9 +127,10 @@ button {
 }
 
 .divider {
+  max-width: 880px;
   border: none;
   border-top: 2px solid #e4d5b8;
-  margin: 8px 0;
+  margin: 8px auto;
 }
 
 .status-row {
@@ -133,6 +138,8 @@ button {
   align-items: center;
   justify-content: space-between;
   min-height: 34px;
+  max-width: 880px;
+  margin: 0 auto;
 }
 
 .lives {
@@ -155,8 +162,14 @@ button {
 
 .board-wrap {
   position: relative;
-  width: min(92vw, 400px);
+  width: 100%;
   margin: 6px auto 0;
+  text-align: center;
+}
+
+.board-frame {
+  position: relative;
+  margin: 0 auto;
 }
 
 canvas#board {
@@ -244,4 +257,50 @@ canvas#board {
   margin: 12px 0;
   line-height: 1.6;
   color: var(--ink);
+}
+
+/* M4a: English meaning + board zoom controls */
+.topbar .level-meaning {
+  font-size: 12px;
+  color: var(--ink);
+  opacity: 0.75;
+}
+
+.overlay .meaning {
+  font-size: 14px;
+  opacity: 0.8;
+  margin-top: 2px;
+}
+
+.zoom-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 880px;
+  margin: 2px auto 0;
+  min-height: 32px;
+}
+
+.zoom-btn {
+  border: 1px solid var(--subtitle);
+  background: transparent;
+  color: var(--subtitle);
+  border-radius: 999px;
+  min-width: 34px;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.zoom-reset {
+  font-size: 12px;
+}
+
+.zoom-label {
+  font-size: 13px;
+  color: var(--ink);
+  min-width: 44px;
+  text-align: center;
 }
