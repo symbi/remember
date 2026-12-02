@@ -13,6 +13,7 @@ import { PLAYABLE, levelsFor } from "./data";
 import {
   getGameProgress,
   loadProgress,
+  newSessionToken,
   recordGameClear,
   recordGameStart,
   saveProgress,
@@ -49,9 +50,8 @@ let displaySettings: DisplaySettings = loadSettings();
 
 /** Learning progress (M4b): game counts only; review status untouched. */
 let progress: ProgressData = loadProgress();
-/** Unique per game start; makes clear-counting idempotent per session. */
+/** Active session token; clear counting is bound to it (progress.ts). */
 let sessionToken = "";
-let sessionCounter = 0;
 let boardWrapEl: HTMLDivElement | null = null;
 let boardFrameEl: HTMLDivElement | null = null;
 let boardCanvasEl: HTMLCanvasElement | null = null;
@@ -248,9 +248,8 @@ function startGame(wordIndex: number): void {
   if (variants.length === 0) throw new Error(`no levels for ${word.id}`);
   const level = variants[Math.floor(Math.random() * variants.length)] as Level;
   session = createSession(level);
-  sessionCounter += 1;
-  sessionToken = `${Date.now()}-${sessionCounter}`;
-  progress = recordGameStart(progress, word.id, Date.now());
+  sessionToken = newSessionToken();
+  progress = recordGameStart(progress, word.id, Date.now(), sessionToken);
   saveProgress(progress);
   audioPlayer.preload([word.id]);
 

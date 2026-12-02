@@ -16,10 +16,14 @@
  * or a failing write all degrade to "no progress recorded" — the game
  * must always stay playable.
  *
- * Clear counting is idempotent per game session: `recordGameClear`
- * takes the session token created when the game started and ignores a
- * second call with the same token, so re-renders or repeated overlay
- * events can never double-count a clear.
+ * Clear counting follows an explicit active-session mechanism:
+ * `recordGameStart` persists the session token as the word's active
+ * session; `recordGameClear` counts only when its token matches the
+ * active session AND that session has not counted a clear yet. Repeated
+ * events from the same session are no-ops, and once a new session
+ * starts, late events from any older session are ignored — a single
+ * "last token" field would not be enough, because an old session's
+ * late event could arrive after a newer session already counted.
  */
 
 import type { StorageLike } from "./settings";
@@ -57,8 +61,8 @@ export interface ProgressData {
 }
 
 interface StoredWordGameProgress extends WordGameProgress {
-  /** Token of the session whose clear was last counted (dedupe). */
-  lastClearToken?: string;
+  /** The word's active game session and whether its clear counted. */
+  session?: { token: string; clearCounted: boolean };
 }
 
 interface StoredProgressData {
@@ -83,8 +87,7 @@ function isTimestamp(value: unknown): value is number | null {
 
 function parseGameProgress(value: unknown): StoredWordGameProgress | null {
   if (!isRecord(value)) return null;
-  const { gamesPlayed, clears, lastPlayedAt, lastClearedAt, lastClearToken } =
-    value;
+  const { gamesPlayed, clears, lastPlayedAt, lastClearedAt, session } = value;
   if (
     typeof gamesPlayed !== "number" ||
     !Number.isInteger(gamesPlayed) ||
@@ -103,8 +106,16 @@ function parseGameProgress(value: unknown): StoredWordGameProgress | null {
     lastPlayedAt,
     lastClearedAt,
   };
-  if (typeof lastClearToken === "string")
-    parsed.lastClearToken = lastClearToken;
+  if (
+    isRecord(session) &&
+    typeof session.token === "string" &&
+    typeof session.clearCounted === "boolean"
+  ) {
+    parsed.session = {
+      token: session.token,
+      clearCounted: session.clearCounted,
+    };
+  }
   return parsed;
 }
 
@@ -204,31 +215,53 @@ export function getReviewStatus(
   return data.reviewStatus[wordId]?.status ?? "not_assessed";
 }
 
-/** Record that a game for `wordId` started. Returns updated data. */
+let tokenCounter = 0;
+
+/**
+ * A session token that is unique across tabs and reloads:
+ * `crypto.randomUUID()` where available, with a time + counter +
+ * random fallback for older engines.
+ */
+export function newSessionToken(): string {
+  const cryptoObj = (globalThis as { crypto?: Crypto }).crypto;
+  if (cryptoObj && typeof cryptoObj.randomUUID === "function") {
+    return cryptoObj.randomUUID();
+  }
+  tokenCounter += 1;
+  return `s-${Date.now().toString(36)}-${tokenCounter}-${Math.floor(
+    Math.random() * 0xffffffff,
+  ).toString(36)}`;
+}
+
+/**
+ * Record that a game for `wordId` started under `sessionToken`. The
+ * token becomes the word's active session (replacing any older one, so
+ * late events from older sessions can no longer count). Returns
+ * updated data.
+ */
 export function recordGameStart(
   data: ProgressData,
   wordId: string,
   now: number,
+  sessionToken: string,
 ): ProgressData {
   const stored = data as StoredProgressData;
   const prev = stored.gameProgress[wordId];
-  const next: StoredWordGameProgress = {
+  stored.gameProgress[wordId] = {
     gamesPlayed: (prev?.gamesPlayed ?? 0) + 1,
     clears: prev?.clears ?? 0,
     lastPlayedAt: now,
     lastClearedAt: prev?.lastClearedAt ?? null,
+    session: { token: sessionToken, clearCounted: false },
   };
-  if (prev?.lastClearToken !== undefined)
-    next.lastClearToken = prev.lastClearToken;
-  stored.gameProgress[wordId] = next;
   return data;
 }
 
 /**
- * Record a clear for `wordId`. `sessionToken` must uniquely identify
- * the game session (created at game start); a repeated call with the
- * same token is a no-op, so one clear can never be counted twice.
- * Never touches `reviewStatus`.
+ * Record a clear for `wordId`. Counts ONLY when `sessionToken` is the
+ * word's active session and that session has not counted a clear yet;
+ * every other call (repeat of the same session, late event from an old
+ * session, unknown session) is a no-op. Never touches `reviewStatus`.
  */
 export function recordGameClear(
   data: ProgressData,
@@ -238,13 +271,19 @@ export function recordGameClear(
 ): ProgressData {
   const stored = data as StoredProgressData;
   const prev = stored.gameProgress[wordId];
-  if (prev?.lastClearToken === sessionToken) return data;
+  if (
+    prev?.session === undefined ||
+    prev.session.token !== sessionToken ||
+    prev.session.clearCounted
+  ) {
+    return data;
+  }
   stored.gameProgress[wordId] = {
-    gamesPlayed: prev?.gamesPlayed ?? 0,
-    clears: (prev?.clears ?? 0) + 1,
-    lastPlayedAt: prev?.lastPlayedAt ?? null,
+    gamesPlayed: prev.gamesPlayed,
+    clears: prev.clears + 1,
+    lastPlayedAt: prev.lastPlayedAt,
     lastClearedAt: now,
-    lastClearToken: sessionToken,
+    session: { token: sessionToken, clearCounted: true },
   };
   return data;
 }

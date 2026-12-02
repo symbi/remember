@@ -11,12 +11,15 @@
 - localStorage 版本化 key `remember.progress.v1`，结构
   `{ v: 1, gameProgress, reviewStatus }`。
 - `gameProgress[wordId]`：`gamesPlayed`、`clears`、`lastPlayedAt`、
-  `lastClearedAt`（另存内部字段 `lastClearToken` 做通关去重，不对外暴露）。
+  `lastClearedAt`（另存内部字段 `session`：当前活动会话 token 与其通关
+  是否已计数，不对外暴露）。
 - 游戏开始时 `recordGameStart`，通关时 `recordGameClear`；选关卡片在
   `clears > 0` 时显示小字 `✓ 通关 ×N`（唯一的界面变化）。
-- 通关计数按“会话 token”幂等：每次开始游戏生成唯一 token，同一 token
-  重复记录通关直接忽略；token 随数据持久化，刷新后迟到的重复事件也不能
-  重复计数。重复渲染不调用记录函数，双重保险。
+- 通关计数用**显式活动会话机制**（审查修复，见下）：开始游戏时把会话
+  token 持久化为该词的活动会话；通关只在 token 与活动会话一致且该会话
+  尚未计过通关时才 +1，计后标记 counted；新会话开始后，旧会话的一切
+  迟到事件都被忽略。token 用 `crypto.randomUUID()`（带时间+计数+随机
+  回退），跨 tab 不易碰撞。
 - 容错：JSON 损坏 / 版本不符 / 条目字段非法 → 丢弃坏数据回退为空进度；
   localStorage 不可用或写入失败（抛错）→ `saveProgress` 返回 false、
   游戏照常运行。全部有单元测试（FakeStorage 注入）。
@@ -52,10 +55,19 @@
 - M3 保持“已合并、已部署”；**Android/iOS 真机音频验收仍待 symbi**，未写成已完成。
 
 ## 验收证据
-- 单元测试 65 项全过（新增：progress 8 项、word-metadata 5 项、
-  audio-manifest 改 v2 后 5 项；含通关不改 reviewStatus、同 token 不重复
-  计数、损坏 JSON/版本不符回退、写入失败不崩、assetId ≠ wordId 解耦断言、
-  metadata 引用完整性与受控词表）。
+- 单元测试 70 项全过（progress 13 项、word-metadata 5 项、audio-manifest
+  改 v2 后 5 项；含通关不改 reviewStatus、活动会话幂等全套回归、损坏
+  JSON/版本不符回退、写入失败不崩、assetId ≠ wordId 解耦断言、metadata
+  引用完整性与受控词表）。
+
+## 审查修复（2026-12-02）：通关幂等改为活动会话机制
+大脑指出初版只存“最近一次 lastClearToken”：A 通关 → B 通关 → A 的迟到
+重复事件会错误地把 clears 计成 3。已改为显式活动会话机制（见上）：
+- 回归测试：A clear → 重复 A → 仍 1 次；A clear → B clear → 迟到 A →
+  仍 2 次；刷新（从存储重载）后同 token 再 clear → 不增加；新会话开始后
+  旧 token 完全不能影响新会话；reviewStatus 仍不受通关影响。
+- 浏览器复验：通关后存储中 session.clearCounted=true、token 为 UUID；
+  徽标刷新保留、MP3 正常、零页面错误。
 - 浏览器实测（构建产物，无头 Chrome，390×844）：进入学校 → 进度写入
   gamesPlayed 1；按 solution 通关 → clears 1 且 reviewStatus 仍为空；
   MP3 经新 manifest 正常请求；选关页显示 `✓ 通关 ×1`，刷新后仍在；
