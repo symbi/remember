@@ -5,8 +5,12 @@ import wordsData from "../../data/words/n5.json";
  * Real AudioPlayer for the web (M3).
  *
  * Word readings are pre-recorded mp3 files listed in
- * `public/audio/manifest.json` (built by scripts/fetch-audio.ts); each
- * word id maps to one file. A new playWord() interrupts the word that is
+ * `public/audio/manifest.json` (built by scripts/fetch-audio.ts). Words
+ * and audio assets have separate identities (M4b): the manifest's
+ * `wordAudio` map points a word id at an `audioAssetId`, and `assets`
+ * holds the file for each asset id — a word never assumes its audio is
+ * named after it, and one asset could serve several words (or a future
+ * sentence). A new playWord() interrupts the word that is
  * currently playing — readings never overlap. Missing files or load
  * failures are silent (console.warn only); speechSynthesis is used only
  * as a last-resort fallback when a word has no recorded file at all.
@@ -24,6 +28,24 @@ export interface ManifestEntryLike {
   voice: string;
   source: string;
   license: string;
+}
+
+/** Manifest v2: assets keyed by their own audioAssetId, words referencing them. */
+export interface AudioManifestLike {
+  assets: Record<string, ManifestEntryLike>;
+  wordAudio: Record<string, string>;
+}
+
+/** Resolve a word to its audio asset, or null when it has no recording. */
+export function resolveAudioAsset(
+  manifest: AudioManifestLike,
+  wordId: string,
+): { audioAssetId: string; entry: ManifestEntryLike } | null {
+  const audioAssetId = manifest.wordAudio[wordId];
+  if (audioAssetId === undefined) return null;
+  const entry = manifest.assets[audioAssetId];
+  if (entry === undefined) return null;
+  return { audioAssetId, entry };
 }
 
 export interface AudioElementLike {
@@ -67,8 +89,8 @@ export interface WebAudioPlayerDeps {
   /** Base URL the app is served from ("" or "/" style), for audio paths. */
   baseUrl?: string;
   /** Pre-parsed manifest (tests); default: fetched at runtime. */
-  manifest?: Record<string, ManifestEntryLike>;
-  fetchManifest?: () => Promise<Record<string, ManifestEntryLike>>;
+  manifest?: AudioManifestLike;
+  fetchManifest?: () => Promise<AudioManifestLike>;
   createAudioElement?: () => AudioElementLike;
   createAudioContext?: () => AudioContextLike | null;
   speechFallback?: (text: string) => void;
@@ -101,15 +123,13 @@ function defaultSpeechFallback(text: string): void {
 
 export class WebAudioPlayer implements AudioPlayer {
   private readonly baseUrl: string;
-  private readonly fetchManifestFn: () => Promise<
-    Record<string, ManifestEntryLike>
-  >;
+  private readonly fetchManifestFn: () => Promise<AudioManifestLike>;
   private readonly createAudioElementFn: () => AudioElementLike;
   private readonly createAudioContextFn: () => AudioContextLike | null;
   private readonly speechFallbackFn: (text: string) => void;
   private readonly warnFn: (message: string) => void;
 
-  private manifest: Record<string, ManifestEntryLike> | null;
+  private manifest: AudioManifestLike | null;
   private manifestPromise: Promise<void> | null = null;
   private readonly elements = new Map<string, AudioElementLike>();
   private current: AudioElementLike | null = null;
@@ -125,7 +145,7 @@ export class WebAudioPlayer implements AudioPlayer {
       (async () => {
         const res = await fetch(`${this.baseUrl}audio/manifest.json`);
         if (!res.ok) throw new Error(`manifest fetch ${res.status}`);
-        return (await res.json()) as Record<string, ManifestEntryLike>;
+        return (await res.json()) as AudioManifestLike;
       });
     this.createAudioElementFn =
       deps.createAudioElement ??
@@ -253,7 +273,7 @@ export class WebAudioPlayer implements AudioPlayer {
           this.manifest = m;
         })
         .catch(() => {
-          this.manifest = {};
+          this.manifest = { assets: {}, wordAudio: {} };
           this.warnFn("[audio] manifest could not be loaded");
         });
     }
@@ -262,15 +282,17 @@ export class WebAudioPlayer implements AudioPlayer {
 
   private elementFor(wordId: string): AudioElementLike | null {
     if (!this.manifest) return null;
-    const entry = this.manifest[wordId];
-    if (!entry) return null;
-    let element = this.elements.get(wordId);
+    const resolved = resolveAudioAsset(this.manifest, wordId);
+    if (!resolved) return null;
+    // Elements are cached per asset, not per word: two words sharing
+    // one asset share one element.
+    let element = this.elements.get(resolved.audioAssetId);
     if (!element) {
       element = this.createAudioElementFn();
-      element.src = `${this.baseUrl}audio/${entry.src}`;
+      element.src = `${this.baseUrl}audio/${resolved.entry.src}`;
       element.preload = "auto";
       element.load();
-      this.elements.set(wordId, element);
+      this.elements.set(resolved.audioAssetId, element);
     }
     return element;
   }

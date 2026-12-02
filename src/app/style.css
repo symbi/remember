@@ -304,3 +304,9 @@ canvas#board {
   min-width: 44px;
   text-align: center;
 }
+
+.word-progress {
+  font-size: 12px;
+  color: #7b3fa6;
+  min-height: 15px;
+}

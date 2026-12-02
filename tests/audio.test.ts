@@ -82,18 +82,25 @@ class FakeContext implements AudioContextLike {
   }
 }
 
+// Manifest v2 (M4b): assets have their own ids; words reference them.
 const MANIFEST = {
-  "n5-0159": {
-    src: "words/n5-0159.mp3",
-    voice: "male",
-    source: "tofugu",
-    license: "CC-BY-SA-4.0",
+  assets: {
+    "asset-gakkou": {
+      src: "words/n5-0159.mp3",
+      voice: "male",
+      source: "tofugu",
+      license: "CC-BY-SA-4.0",
+    },
+    "asset-sensei": {
+      src: "words/n5-0335.mp3",
+      voice: "male",
+      source: "tofugu",
+      license: "CC-BY-SA-4.0",
+    },
   },
-  "n5-0335": {
-    src: "words/n5-0335.mp3",
-    voice: "male",
-    source: "tofugu",
-    license: "CC-BY-SA-4.0",
+  wordAudio: {
+    "n5-0159": "asset-gakkou",
+    "n5-0335": "asset-sensei",
   },
 };
 

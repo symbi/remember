@@ -14,6 +14,9 @@
 - **D-008** 2026-11-28 / Claude 提议：关卡**构建期离线生成**并存 JSON，运行时只播放；字形用**内置开源日文字体**预渲染 mask。
 - **D-009** 2026-11-29 / 大脑（M0 PR #1 审查）：**`.github/workflows/` 下的 workflow 文件必须由 symbi 在 GitHub 网页上粘贴提交**，Muse 不能直接推送。原因（见 `tasks/QUESTIONS.md` Q-001）：Muse 的 GitHub App 没有 workflows 权限，推送该路径会被 GitHub 拒绝（`403 Resource not accessible by integration`），且 App 的安装设置里没有这个权限开关，用户无法自行授予。今后凡是新建或修改 workflow 文件，Muse 负责写好全文并附在 PR 描述里，由 symbi 网页粘贴提交到对应分支。
 
+- **D-010** 2026-12-02 / symbi（M4b 任务书）：**游戏进度与真正掌握分开保存**：`gameProgress`（玩过/通关次数与时间）与 `reviewStatus`（not_assessed/learning/mastered）是两套数据，完成游戏**不能**自动把单词标记为 mastered；本阶段不实现间隔重复。理由：通关只证明当时能解开箭头，不等于记住单词，两者混同会让后续复习功能建立在假数据上。
+- **D-011** 2026-12-02 / symbi（M4b 任务书）：**音频素材与单词 ID 解耦 + metadata 与原始词表分离**：音频资产有独立 `audioAssetId`，单词经 manifest 的 `wordAudio` 引用；人工整理的 metadata 放独立 overlay 文件（`data/words/metadata.json`），不覆盖 OpenJLPT 原始词表；`priority` 是我们自己的学习顺序，不得冒称词频或官方顺序，`jlptLevel` 是社区词表归类、非官方分类。理由：为女声批次、句子音频和 N1–N5 扩展留出不冲突的身份体系，且来源数据与整理数据各自可追溯。
+
 ## 待定
 
 - **P-001** App 还是小程序先做（D-004）

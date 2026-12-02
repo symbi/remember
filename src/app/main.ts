@@ -11,6 +11,15 @@ import { BoardRenderer } from "../render/canvas-web";
 import { computeBoardCssWidth } from "./board-size";
 import { PLAYABLE, levelsFor } from "./data";
 import {
+  getGameProgress,
+  loadProgress,
+  newSessionToken,
+  recordGameClear,
+  recordGameStart,
+  saveProgress,
+  type ProgressData,
+} from "./progress";
+import {
   clampBoardScale,
   loadSettings,
   saveSettings,
@@ -38,6 +47,11 @@ const app: HTMLDivElement = appEl;
 
 /** Display settings (M4a): board zoom persisted in localStorage. */
 let displaySettings: DisplaySettings = loadSettings();
+
+/** Learning progress (M4b): game counts only; review status untouched. */
+let progress: ProgressData = loadProgress();
+/** Active session token; clear counting is bound to it (progress.ts). */
+let sessionToken = "";
 let boardWrapEl: HTMLDivElement | null = null;
 let boardFrameEl: HTMLDivElement | null = null;
 let boardCanvasEl: HTMLCanvasElement | null = null;
@@ -92,12 +106,19 @@ function showSelect(): void {
     "選んだ言葉の漢字の中で、矢印を全部飛ばそう。",
   );
   const list = el("div", "word-list");
+  progress = loadProgress();
   PLAYABLE.forEach((word, i) => {
     const card = el("button", "word-card");
+    const wordProgress = getGameProgress(progress, word.id);
     card.append(
       el("span", "word-text", word.text),
       el("span", "word-reading", word.reading),
       el("span", "word-meaning", word.meaning_en ?? ""),
+      el(
+        "span",
+        "word-progress",
+        wordProgress.clears > 0 ? `✓ 通关 ×${wordProgress.clears}` : "",
+      ),
     );
     card.addEventListener("click", () => {
       audioPlayer.unlock();
@@ -227,6 +248,9 @@ function startGame(wordIndex: number): void {
   if (variants.length === 0) throw new Error(`no levels for ${word.id}`);
   const level = variants[Math.floor(Math.random() * variants.length)] as Level;
   session = createSession(level);
+  sessionToken = newSessionToken();
+  progress = recordGameStart(progress, word.id, Date.now(), sessionToken);
+  saveProgress(progress);
   audioPlayer.preload([word.id]);
 
   app.replaceChildren();
@@ -466,6 +490,13 @@ function handleArrowClick(arrow: Arrow): void {
         animating = false;
         draw();
         if (ownSession.status === "won") {
+          progress = recordGameClear(
+            progress,
+            currentWord().id,
+            sessionToken,
+            Date.now(),
+          );
+          saveProgress(progress);
           audioPlayer.playSfx("win");
           showOverlay("won");
         }
