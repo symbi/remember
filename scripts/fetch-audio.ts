@@ -21,7 +21,8 @@
  * - data/words/mvp10.json (candidate ids with verified male audio)
  * - public/audio/words/<id>.mp3 (the copied files, < 200 KB, <= 3 s;
  * silence-trimmed only if a file ever exceeds the limits)
- * - public/audio/manifest.json (per-word src/voice/source/license/meta)
+ * - public/audio/manifest.json (v2: assets keyed by audioAssetId +
+ *   wordAudio word->asset references; src/voice/source/license/meta)
  *
  * Requires network access to GitHub and ffmpeg/ffprobe on PATH.
  */
@@ -165,7 +166,11 @@ async function main(): Promise<void> {
     voice: "male" | "female" | "uncertain";
   }
   const rows: CandRow[] = [];
-  const manifest: Record<string, ManifestEntry> = {};
+  // Manifest v2 (M4b): assets carry their own audioAssetId, derived from
+  // the upstream asset's identity (expression + reading + voice), never
+  // from the game's word id; words reference assets via wordAudio.
+  const manifestAssets: Record<string, ManifestEntry> = {};
+  const manifestWordAudio: Record<string, string> = {};
   const mvpIds: string[] = [];
   for (const id of candidateIds) {
     const word = byId.get(id) as Word;
@@ -191,7 +196,9 @@ async function main(): Promise<void> {
     }
     const dest = `public/audio/words/${id}.mp3`;
     writeFileSync(dest, readFileSync(local));
-    manifest[id] = {
+    const audioAssetId = `tofugu-${word.text}-${word.reading}-male`;
+    manifestWordAudio[id] = audioAssetId;
+    manifestAssets[audioAssetId] = {
       src: `words/${id}.mp3`,
       voice: "male",
       source: "tofugu",
@@ -208,7 +215,11 @@ async function main(): Promise<void> {
   }
   writeFileSync(
     "public/audio/manifest.json",
-    JSON.stringify(manifest, null, 2) + "\n",
+    JSON.stringify(
+      { version: 2, assets: manifestAssets, wordAudio: manifestWordAudio },
+      null,
+      2,
+    ) + "\n",
   );
   writeFileSync(
     "data/words/mvp10.json",

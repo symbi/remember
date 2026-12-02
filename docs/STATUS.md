@@ -2,11 +2,12 @@
 
 > 谁最后动手，谁更新这个文件。保持简短、保持最新。
 
-**最后更新**：2026-12-01（Muse，M2 合并 + Cloudflare 部署）
+**最后更新**：2026-12-02（Muse，M4b 交付）
 
 ## 当前阶段
 
-**M4a 已交付（PR 待审查，2026-12-01）**：棋盘响应式放大（自动 fit + −/+/恢复默认，设置存 localStorage 版本化 key 并校验回退）、游戏页与遮罩显示英文释义；桌面棋盘 500px（旧上限 400）、150% 缩放下完整通关验证命中无偏移；测试 50 项全过。详见 `tasks/M4a-board-display.md`。
+**M4b 已交付（PR 待审查，2026-12-02）**：学习进度数据层——`remember.progress.v1` 版本化 localStorage（每词 gamesPlayed/clears/最近游玩与通关时间，按会话 token 幂等计数，损坏/写入失败安全回退）；`gameProgress` 与 `reviewStatus`（not_assessed/learning/mastered）严格分开，通关不自动标记 mastered；音频 manifest 升 v2，`audioAssetId` 与 wordId 解耦（wordAudio 引用表）；词汇 metadata overlay（`data/words/metadata.json`，jlptLevel/priority/scenes，与 OpenJLPT 原始词表分开，规则见 `docs/word-metadata.md`）。测试 65 项全过，浏览器实测进度保存/刷新持久/损坏恢复/音频解析均通过。详见 `tasks/M4b-learning-foundation.md`。
+**M4a 已完成（PR #7 已合并，2026-12-02，main `3289b415`）**：棋盘响应式放大（自动 fit + −/+/恢复默认，设置存 localStorage 版本化 key 并校验回退）、游戏页与遮罩显示英文释义；审查修复了桌面遮罩对齐（board-frame，遮罩与 Canvas 矩形差值实测 0）与分隔线居中；测试 50 项全过。详见 `tasks/M4a-board-display.md`。
 **M3 已合并（PR #6，2026-12-01，main `3980bc8`）并已部署生产**（线上核验：`/audio/manifest.json` 与学校 MP3 均 200、字节数与清单一致，构建时自动下载在 Cloudflare 环境实证成立）：真实音频接入——Tofugu/WaniKani 旧发音库许可证核对结论为 **CC BY-SA 4.0**（原仓库 LICENSE 原文确认，第三方 CC BY 4.0 说法有误）；N5 覆盖率 459/674（68.1%，`docs/audio-coverage-n5.md`）；12 候选词基频判定后 10 个男声词入选 MVP（友達女声、今日不确定，排除），音频由构建/测试时按 manifest 从固定上游自动下载（不入库、不需手工上传），`public/audio/manifest.json` 已入库；`src/audio/audio-web.ts` 实现读音打断/预加载/缺失兜底与 Web Audio 合成音效（fly/wrong/win），选关页改列 MVP 10 词，新增 `#about` 署名页；测试 38 项全过。**未在真机验证**（Muse 无真机）：合并部署后请 symbi 在 Android/iPhone 上点箭头确认出声。
 **M2 已合并（PR #4，2026-12-01，main `b7738c99`），并已通过 Cloudflare Workers Builds 成功部署到生产环境**（Worker `remember`，Version ID `2b4af328-bef3-412c-93c8-59ae365ca896`；正式网址 https://remember.symbi21.workers.dev ）。线上验收（2026-12-01）：首页/JS/CSS/字形 PNG 均 200 且 JS 与本地验证构建同哈希；选关 12 词与候选表一致；进入学校、提示高亮、点击可飞箭头飞出留点、返回换关无状态污染均在公网实测通过；全流程通关/扣命/重开/移动端触摸与旋转 resize 在同一构建的本地无头 Chrome 实测通过。内容：选关页 + Canvas 游戏页（蛇形飞出动画、抖动扣水、提示高亮、胜负遮罩）、`src/core/session.ts` 纯状态机、音频接口 + 空实现（M3 接真实音频）；审查修复了动画生命周期（`src/app/lifecycle.ts` 世代守卫 + 5 项回归测试，全套 24 测试）；同 PR 含 Cloudflare Vite 插件 + `wrangler.jsonc` 部署配置（PR #5 的独立配置分支因此被取代，可关闭）。截图 4 张 PNG 仍待 symbi 网页上传到 `docs/screenshots/`。注意：非生产分支的 Workers Builds check 仍为 0 秒失败（后台 Preview 设置问题），生产分支构建正常。M1b 已合并（PR #3）。M1b 已交付：OpenJLPT N5 词表 674 词（`data/words/n5.json`，固定 commit、原始数据已入库）；Noto Sans JP 字形 mask + 背景图 + 预览图；12 个候选词 × 3 seed 关卡全部可解且 ≥ 30 箭头。M1a 已合并（PR #2）。M1a 已交付 `src/core/` 的 rules / rng（mulberry32）/ generator（增量检环）/ solver + replay。M0 已合并（PR #1）。
 
@@ -26,7 +27,7 @@
 ## 下一步（按顺序）
 
 1. **symbi**：在公网地址实际体验 M2，反馈问题。
-2. **大脑**：审查 M4a 的 PR；通过后合并部署。M3 真机听音验收仍待 symbi（Android/iOS）。
+2. **大脑**：审查 M4b 的 PR；通过后合并部署。M3 真机听音验收仍待 symbi（Android/iOS，真机音频未验证）。
 3. **Muse**：M1a → M1b → M2；M3 的找音频部分可与 M1 并行。
 4. 并行（不依赖代码）：核对音频与词表的许可证原文（M3 / M1b 里已包含）。
 

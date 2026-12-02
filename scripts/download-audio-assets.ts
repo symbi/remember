@@ -38,11 +38,14 @@ interface ManifestEntry {
 async function main(): Promise<void> {
   const manifest = JSON.parse(
     readFileSync("public/audio/manifest.json", "utf8"),
-  ) as Record<string, ManifestEntry>;
-  const entries = Object.entries(manifest);
+  ) as { version: number; assets: Record<string, ManifestEntry> };
+  if (manifest.version !== 2 || typeof manifest.assets !== "object") {
+    throw new Error("audio manifest is not the expected v2 shape");
+  }
+  const entries = Object.entries(manifest.assets);
   let downloaded = 0;
   let skipped = 0;
-  for (const [wordId, entry] of entries) {
+  for (const [audioAssetId, entry] of entries) {
     const dest = `public/audio/${entry.src}`;
     if (existsSync(dest) && statSync(dest).size === entry.bytes) {
       skipped += 1;
@@ -52,19 +55,19 @@ async function main(): Promise<void> {
     const res = await fetch(url);
     if (!res.ok) {
       throw new Error(
-        `download failed for ${wordId}: HTTP ${res.status} ${url}`,
+        `download failed for ${audioAssetId}: HTTP ${res.status} ${url}`,
       );
     }
     const data = Buffer.from(await res.arrayBuffer());
     if (data.length !== entry.bytes) {
       throw new Error(
-        `size mismatch for ${wordId}: got ${data.length} bytes, manifest expects ${entry.bytes}`,
+        `size mismatch for ${audioAssetId}: got ${data.length} bytes, manifest expects ${entry.bytes}`,
       );
     }
     mkdirSync(dirname(dest), { recursive: true });
     writeFileSync(dest, data);
     downloaded += 1;
-    console.log(`downloaded ${wordId} (${data.length} B)`);
+    console.log(`downloaded ${audioAssetId} (${data.length} B)`);
   }
   console.log(
     `audio assets ready: ${entries.length} total, ${downloaded} downloaded, ${skipped} already present`,
