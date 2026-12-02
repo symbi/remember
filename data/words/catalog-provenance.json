@@ -1,0 +1,37 @@
+{
+  "source": "OpenJLPT (evanclan/OpenJLPT) — community list, not an official JLPT list",
+  "commit": "0d1d3410bec90bd4098a7c72de820543cb4f707c",
+  "license": "CC BY-SA 4.0",
+  "rawFiles": {
+    "data/raw/openjlpt-n1.json": {
+      "sha256": "09325eb676ec26044e9019afb5ddd460a394a0d8cb51b0b34d30d03124c131ff",
+      "entries": 3070
+    },
+    "data/raw/openjlpt-n2.json": {
+      "sha256": "4c7053d1b61f71ca4004252cafdf89439c65531900e7bab6c53078802acf3c5b",
+      "entries": 1778
+    },
+    "data/raw/openjlpt-n3.json": {
+      "sha256": "17ca6bcbba9d212c3c9d38c38cecc2adef0fd8718cb7157bb48dd9d3a1724948",
+      "entries": 1659
+    },
+    "data/raw/openjlpt-n4.json": {
+      "sha256": "b38512a6dc1e06a3615f377b3e58184c4a85b6f769c2e3f58f2a4ef0e1810927",
+      "entries": 630
+    },
+    "data/raw/openjlpt-n5.json": {
+      "sha256": "cbb221c9a3a92108fcd02fb088d9afacc70bc8c96570d5730425de0a49dad5f3",
+      "entries": 674
+    }
+  },
+  "counts": {
+    "N1": 3070,
+    "N2": 1778,
+    "N3": 1659,
+    "N4": 630,
+    "N5": 674,
+    "total": 7811
+  },
+  "generatedBy": "scripts/import-catalog.ts",
+  "idRules": "N5: historical ids preserved (n5-0001.. by pinned-file order). N1-N4: <level>-<OpenJLPT source id>."
+}

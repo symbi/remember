@@ -43,7 +43,7 @@ export function buildRows(
   playableIds: ReadonlySet<string>,
 ): LibraryRow[] {
   return words.map((word) => {
-    const meta = metadataFor(word.id);
+    const meta = metadataFor(word);
     const game = getGameProgress(progress, word.id);
     return {
       wordId: word.id,

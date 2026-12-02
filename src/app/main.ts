@@ -480,7 +480,7 @@ function showAbout(): void {
   const title = el("h1", "select-title", "About / 致谢");
   const body = el("div", "about-body");
   const lines: Array<[string, string, string?]> = [
-    ["词表", "OpenJLPT JLPT N5 词表（CC BY-SA 4.0）"],
+    ["词表", "OpenJLPT JLPT N1–N5 词表（CC BY-SA 4.0；本应用当前收录展示 N5）"],
     [
       "单词读音",
       "Tofugu / WaniKani 旧词汇发音库（CC BY-SA 4.0），男声 Kenichi；署名：Tofugu、WaniKani",

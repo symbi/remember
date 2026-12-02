@@ -1,0 +1,5042 @@
+[
+  {
+    "id": "n4-4fff6d0441",
+    "sourceId": "4fff6d0441",
+    "level": "N4",
+    "text": "あ",
+    "reading": "あ",
+    "meaning_en": "Ah"
+  },
+  {
+    "id": "n4-6a4011f27f",
+    "sourceId": "6a4011f27f",
+    "level": "N4",
+    "text": "ああ",
+    "reading": "ああ",
+    "meaning_en": "like that"
+  },
+  {
+    "id": "n4-c3c3ac9f48",
+    "sourceId": "c3c3ac9f48",
+    "level": "N4",
+    "text": "あいさつする",
+    "reading": "あいさつする",
+    "meaning_en": "to greet"
+  },
+  {
+    "id": "n4-d1a343e501",
+    "sourceId": "d1a343e501",
+    "level": "N4",
+    "text": "間",
+    "reading": "あいだ",
+    "meaning_en": "a space"
+  },
+  {
+    "id": "n4-54e1f7a772",
+    "sourceId": "54e1f7a772",
+    "level": "N4",
+    "text": "合う",
+    "reading": "あう",
+    "meaning_en": "to match"
+  },
+  {
+    "id": "n4-2a6a55be8d",
+    "sourceId": "2a6a55be8d",
+    "level": "N4",
+    "text": "あかちゃん",
+    "reading": "あかちゃん",
+    "meaning_en": "infant"
+  },
+  {
+    "id": "n4-4a3152836b",
+    "sourceId": "4a3152836b",
+    "level": "N4",
+    "text": "上がる",
+    "reading": "あがる",
+    "meaning_en": "to rise"
+  },
+  {
+    "id": "n4-e877021bf4",
+    "sourceId": "e877021bf4",
+    "level": "N4",
+    "text": "赤ん坊",
+    "reading": "あかんぼう",
+    "meaning_en": "baby"
+  },
+  {
+    "id": "n4-91f0d5ac9e",
+    "sourceId": "91f0d5ac9e",
+    "level": "N4",
+    "text": "空く",
+    "reading": "あく",
+    "meaning_en": "to open; to become empty"
+  },
+  {
+    "id": "n4-628b6b8e9d",
+    "sourceId": "628b6b8e9d",
+    "level": "N4",
+    "text": "アクセサリー",
+    "reading": "アクセサリー",
+    "meaning_en": "accessory"
+  },
+  {
+    "id": "n4-f935952fed",
+    "sourceId": "f935952fed",
+    "level": "N4",
+    "text": "浅い",
+    "reading": "あさい",
+    "meaning_en": "shallow; superficial"
+  },
+  {
+    "id": "n4-590fa58ca9",
+    "sourceId": "590fa58ca9",
+    "level": "N4",
+    "text": "味",
+    "reading": "あじ",
+    "meaning_en": "flavour"
+  },
+  {
+    "id": "n4-97bdb63259",
+    "sourceId": "97bdb63259",
+    "level": "N4",
+    "text": "アジア",
+    "reading": "アジア",
+    "meaning_en": "Asia"
+  },
+  {
+    "id": "n4-4c3461199c",
+    "sourceId": "4c3461199c",
+    "level": "N4",
+    "text": "明日",
+    "reading": "あす",
+    "meaning_en": "tomorrow"
+  },
+  {
+    "id": "n4-7fe5e36942",
+    "sourceId": "7fe5e36942",
+    "level": "N4",
+    "text": "遊び",
+    "reading": "あそび",
+    "meaning_en": "play"
+  },
+  {
+    "id": "n4-8c98c01eff",
+    "sourceId": "8c98c01eff",
+    "level": "N4",
+    "text": "集まる",
+    "reading": "あつまる",
+    "meaning_en": "to gather"
+  },
+  {
+    "id": "n4-b00801af22",
+    "sourceId": "b00801af22",
+    "level": "N4",
+    "text": "集める",
+    "reading": "あつめる",
+    "meaning_en": "to collect something"
+  },
+  {
+    "id": "n4-c1fb180c70",
+    "sourceId": "c1fb180c70",
+    "level": "N4",
+    "text": "アナウンサー",
+    "reading": "アナウンサー",
+    "meaning_en": "announcer"
+  },
+  {
+    "id": "n4-0fa879c73d",
+    "sourceId": "0fa879c73d",
+    "level": "N4",
+    "text": "アフリカ",
+    "reading": "アフリカ",
+    "meaning_en": "Africa"
+  },
+  {
+    "id": "n4-b921645383",
+    "sourceId": "b921645383",
+    "level": "N4",
+    "text": "アメリカ",
+    "reading": "アメリカ",
+    "meaning_en": "America"
+  },
+  {
+    "id": "n4-1056f23586",
+    "sourceId": "1056f23586",
+    "level": "N4",
+    "text": "謝る",
+    "reading": "あやまる",
+    "meaning_en": "to apologize"
+  },
+  {
+    "id": "n4-ab0767b2f7",
+    "sourceId": "ab0767b2f7",
+    "level": "N4",
+    "text": "アルコール",
+    "reading": "アルコール",
+    "meaning_en": "alcohol"
+  },
+  {
+    "id": "n4-88d4196563",
+    "sourceId": "88d4196563",
+    "level": "N4",
+    "text": "アルバイト",
+    "reading": "アルバイト",
+    "meaning_en": "part-time job"
+  },
+  {
+    "id": "n4-d06643e4e1",
+    "sourceId": "d06643e4e1",
+    "level": "N4",
+    "text": "安心",
+    "reading": "あんしん",
+    "meaning_en": "relief"
+  },
+  {
+    "id": "n4-160a8399af",
+    "sourceId": "160a8399af",
+    "level": "N4",
+    "text": "安全",
+    "reading": "あんぜん",
+    "meaning_en": "safety"
+  },
+  {
+    "id": "n4-367da027cb",
+    "sourceId": "367da027cb",
+    "level": "N4",
+    "text": "あんな",
+    "reading": "あんな",
+    "meaning_en": "such"
+  },
+  {
+    "id": "n4-52a79a5d69",
+    "sourceId": "52a79a5d69",
+    "level": "N4",
+    "text": "案内",
+    "reading": "あんない",
+    "meaning_en": "to guide"
+  },
+  {
+    "id": "n4-629362dbfc",
+    "sourceId": "629362dbfc",
+    "level": "N4",
+    "text": "以下",
+    "reading": "いか",
+    "meaning_en": "less than"
+  },
+  {
+    "id": "n4-da4198f39c",
+    "sourceId": "da4198f39c",
+    "level": "N4",
+    "text": "以外",
+    "reading": "いがい",
+    "meaning_en": "with the exception of"
+  },
+  {
+    "id": "n4-20044dd689",
+    "sourceId": "20044dd689",
+    "level": "N4",
+    "text": "医学",
+    "reading": "いがく",
+    "meaning_en": "medical science"
+  },
+  {
+    "id": "n4-db01fd59d7",
+    "sourceId": "db01fd59d7",
+    "level": "N4",
+    "text": "生きる",
+    "reading": "いきる",
+    "meaning_en": "to live"
+  },
+  {
+    "id": "n4-ba5a03baf1",
+    "sourceId": "ba5a03baf1",
+    "level": "N4",
+    "text": "意見",
+    "reading": "いけん",
+    "meaning_en": "opinion"
+  },
+  {
+    "id": "n4-372ce69caf",
+    "sourceId": "372ce69caf",
+    "level": "N4",
+    "text": "石",
+    "reading": "いし",
+    "meaning_en": "stone"
+  },
+  {
+    "id": "n4-770aa71095",
+    "sourceId": "770aa71095",
+    "level": "N4",
+    "text": "いじめる",
+    "reading": "いじめる",
+    "meaning_en": "to tease"
+  },
+  {
+    "id": "n4-13ab63d79a",
+    "sourceId": "13ab63d79a",
+    "level": "N4",
+    "text": "以上",
+    "reading": "いじょう",
+    "meaning_en": "more than; this is all"
+  },
+  {
+    "id": "n4-05b5de61ab",
+    "sourceId": "05b5de61ab",
+    "level": "N4",
+    "text": "急ぐ",
+    "reading": "いそぐ",
+    "meaning_en": "to hurry"
+  },
+  {
+    "id": "n4-6dbf756da1",
+    "sourceId": "6dbf756da1",
+    "level": "N4",
+    "text": "致す",
+    "reading": "いたす",
+    "meaning_en": "(humble) to do"
+  },
+  {
+    "id": "n4-47cc7185d5",
+    "sourceId": "47cc7185d5",
+    "level": "N4",
+    "text": "いただく",
+    "reading": "いただく",
+    "meaning_en": "(humble) to receive"
+  },
+  {
+    "id": "n4-bf82bb12d2",
+    "sourceId": "bf82bb12d2",
+    "level": "N4",
+    "text": "一度",
+    "reading": "いちど",
+    "meaning_en": "once"
+  },
+  {
+    "id": "n4-cf69ef2274",
+    "sourceId": "cf69ef2274",
+    "level": "N4",
+    "text": "一生懸命",
+    "reading": "いっしょうけんめい",
+    "meaning_en": "with utmost effort"
+  },
+  {
+    "id": "n4-95f7288e1b",
+    "sourceId": "95f7288e1b",
+    "level": "N4",
+    "text": "いっぱい",
+    "reading": "いっぱい",
+    "meaning_en": "full"
+  },
+  {
+    "id": "n4-3de1fe452d",
+    "sourceId": "3de1fe452d",
+    "level": "N4",
+    "text": "糸",
+    "reading": "いと",
+    "meaning_en": "thread"
+  },
+  {
+    "id": "n4-556e3e0d99",
+    "sourceId": "556e3e0d99",
+    "level": "N4",
+    "text": "以内",
+    "reading": "いない",
+    "meaning_en": "within"
+  },
+  {
+    "id": "n4-11d4a3118b",
+    "sourceId": "11d4a3118b",
+    "level": "N4",
+    "text": "田舎",
+    "reading": "いなか",
+    "meaning_en": "countryside"
+  },
+  {
+    "id": "n4-877a39a99f",
+    "sourceId": "877a39a99f",
+    "level": "N4",
+    "text": "祈る",
+    "reading": "いのる",
+    "meaning_en": "to pray"
+  },
+  {
+    "id": "n4-bc25dff617",
+    "sourceId": "bc25dff617",
+    "level": "N4",
+    "text": "いらっしゃる",
+    "reading": "いらっしゃる",
+    "meaning_en": "(respectful) to be; to come or to go"
+  },
+  {
+    "id": "n4-833af5347e",
+    "sourceId": "833af5347e",
+    "level": "N4",
+    "text": "植える",
+    "reading": "うえる",
+    "meaning_en": "to plant; to grow"
+  },
+  {
+    "id": "n4-bf69a1d9f2",
+    "sourceId": "bf69a1d9f2",
+    "level": "N4",
+    "text": "うかがう",
+    "reading": "うかがう",
+    "meaning_en": "to visit"
+  },
+  {
+    "id": "n4-4bdd43130b",
+    "sourceId": "4bdd43130b",
+    "level": "N4",
+    "text": "受付",
+    "reading": "うけつけ",
+    "meaning_en": "receipt"
+  },
+  {
+    "id": "n4-20989c0cb5",
+    "sourceId": "20989c0cb5",
+    "level": "N4",
+    "text": "受ける",
+    "reading": "うける",
+    "meaning_en": "to take a lesson or test"
+  },
+  {
+    "id": "n4-e54d4fef93",
+    "sourceId": "e54d4fef93",
+    "level": "N4",
+    "text": "動く",
+    "reading": "うごく",
+    "meaning_en": "to move"
+  },
+  {
+    "id": "n4-da1a2f9721",
+    "sourceId": "da1a2f9721",
+    "level": "N4",
+    "text": "うそ",
+    "reading": "うそ",
+    "meaning_en": "a lie"
+  },
+  {
+    "id": "n4-76d4bcd098",
+    "sourceId": "76d4bcd098",
+    "level": "N4",
+    "text": "うち",
+    "reading": "うち",
+    "meaning_en": "within"
+  },
+  {
+    "id": "n4-e6f3a7d91a",
+    "sourceId": "e6f3a7d91a",
+    "level": "N4",
+    "text": "打つ",
+    "reading": "うつ",
+    "meaning_en": "to hit"
+  },
+  {
+    "id": "n4-0dd54894db",
+    "sourceId": "0dd54894db",
+    "level": "N4",
+    "text": "美しい",
+    "reading": "うつくしい",
+    "meaning_en": "beautiful"
+  },
+  {
+    "id": "n4-69589e0288",
+    "sourceId": "69589e0288",
+    "level": "N4",
+    "text": "写す",
+    "reading": "うつす",
+    "meaning_en": "to copy or photograph"
+  },
+  {
+    "id": "n4-c7362b5e02",
+    "sourceId": "c7362b5e02",
+    "level": "N4",
+    "text": "移る",
+    "reading": "うつる",
+    "meaning_en": "to move house or transfer"
+  },
+  {
+    "id": "n4-78d94c404b",
+    "sourceId": "78d94c404b",
+    "level": "N4",
+    "text": "腕",
+    "reading": "うで",
+    "meaning_en": "arm"
+  },
+  {
+    "id": "n4-6d3b3fe0a4",
+    "sourceId": "6d3b3fe0a4",
+    "level": "N4",
+    "text": "うまい",
+    "reading": "うまい",
+    "meaning_en": "delicious"
+  },
+  {
+    "id": "n4-1b5a6286d6",
+    "sourceId": "1b5a6286d6",
+    "level": "N4",
+    "text": "裏",
+    "reading": "うら",
+    "meaning_en": "reverse side"
+  },
+  {
+    "id": "n4-11222e25b5",
+    "sourceId": "11222e25b5",
+    "level": "N4",
+    "text": "売り場",
+    "reading": "うりば",
+    "meaning_en": "place where things are sold"
+  },
+  {
+    "id": "n4-c67a9658b1",
+    "sourceId": "c67a9658b1",
+    "level": "N4",
+    "text": "うれしい",
+    "reading": "うれしい",
+    "meaning_en": "glad"
+  },
+  {
+    "id": "n4-533b248802",
+    "sourceId": "533b248802",
+    "level": "N4",
+    "text": "うん",
+    "reading": "うん",
+    "meaning_en": "(informal) yes"
+  },
+  {
+    "id": "n4-44f33984fb",
+    "sourceId": "44f33984fb",
+    "level": "N4",
+    "text": "運転",
+    "reading": "うんてん",
+    "meaning_en": "to drive"
+  },
+  {
+    "id": "n4-9f6e25d5e2",
+    "sourceId": "9f6e25d5e2",
+    "level": "N4",
+    "text": "運転手",
+    "reading": "うんてんしゅ",
+    "meaning_en": "driver"
+  },
+  {
+    "id": "n4-47487b1e85",
+    "sourceId": "47487b1e85",
+    "level": "N4",
+    "text": "運動",
+    "reading": "うんどう",
+    "meaning_en": "to exercise"
+  },
+  {
+    "id": "n4-3139c14254",
+    "sourceId": "3139c14254",
+    "level": "N4",
+    "text": "エスカレーター",
+    "reading": "エスカレーター",
+    "meaning_en": "escalator"
+  },
+  {
+    "id": "n4-bb01cb559f",
+    "sourceId": "bb01cb559f",
+    "level": "N4",
+    "text": "枝",
+    "reading": "えだ",
+    "meaning_en": "branch; twig"
+  },
+  {
+    "id": "n4-60c9784974",
+    "sourceId": "60c9784974",
+    "level": "N4",
+    "text": "選ぶ",
+    "reading": "えらぶ",
+    "meaning_en": "to choose"
+  },
+  {
+    "id": "n4-5ceed9165d",
+    "sourceId": "5ceed9165d",
+    "level": "N4",
+    "text": "遠慮",
+    "reading": "えんりょ",
+    "meaning_en": "to be reserved; to be restrained"
+  },
+  {
+    "id": "n4-53c76e5c6e",
+    "sourceId": "53c76e5c6e",
+    "level": "N4",
+    "text": "おいでになる",
+    "reading": "おいでになる",
+    "meaning_en": "(respectful) to be"
+  },
+  {
+    "id": "n4-12e7bd036b",
+    "sourceId": "12e7bd036b",
+    "level": "N4",
+    "text": "お祝い",
+    "reading": "おいわい",
+    "meaning_en": "congratulation"
+  },
+  {
+    "id": "n4-5c63f36f44",
+    "sourceId": "5c63f36f44",
+    "level": "N4",
+    "text": "オートバイ",
+    "reading": "オートバイ",
+    "meaning_en": "motorcycle"
+  },
+  {
+    "id": "n4-e5e5899ce2",
+    "sourceId": "e5e5899ce2",
+    "level": "N4",
+    "text": "おかげ",
+    "reading": "おかげ",
+    "meaning_en": "owing to"
+  },
+  {
+    "id": "n4-4d2128cddd",
+    "sourceId": "4d2128cddd",
+    "level": "N4",
+    "text": "おかしい",
+    "reading": "おかしい",
+    "meaning_en": "strange or funny"
+  },
+  {
+    "id": "n4-a58874b751",
+    "sourceId": "a58874b751",
+    "level": "N4",
+    "text": "お金持ち",
+    "reading": "おかねもち",
+    "meaning_en": "rich man"
+  },
+  {
+    "id": "n4-4cfa8f43e2",
+    "sourceId": "4cfa8f43e2",
+    "level": "N4",
+    "text": "億",
+    "reading": "おく",
+    "meaning_en": "one hundred million"
+  },
+  {
+    "id": "n4-1065d7145c",
+    "sourceId": "1065d7145c",
+    "level": "N4",
+    "text": "屋上",
+    "reading": "おくじょう",
+    "meaning_en": "rooftop"
+  },
+  {
+    "id": "n4-ba001e2f36",
+    "sourceId": "ba001e2f36",
+    "level": "N4",
+    "text": "贈り物",
+    "reading": "おくりもの",
+    "meaning_en": "gift"
+  },
+  {
+    "id": "n4-af1dae5588",
+    "sourceId": "af1dae5588",
+    "level": "N4",
+    "text": "送る",
+    "reading": "おくる",
+    "meaning_en": "to send"
+  },
+  {
+    "id": "n4-ae8ce3986c",
+    "sourceId": "ae8ce3986c",
+    "level": "N4",
+    "text": "遅れる",
+    "reading": "おくれる",
+    "meaning_en": "to be late"
+  },
+  {
+    "id": "n4-99de4451f7",
+    "sourceId": "99de4451f7",
+    "level": "N4",
+    "text": "起す",
+    "reading": "おこす",
+    "meaning_en": "to wake"
+  },
+  {
+    "id": "n4-2139fab218",
+    "sourceId": "2139fab218",
+    "level": "N4",
+    "text": "行う",
+    "reading": "おこなう",
+    "meaning_en": "to do"
+  },
+  {
+    "id": "n4-2e0f32c097",
+    "sourceId": "2e0f32c097",
+    "level": "N4",
+    "text": "怒る",
+    "reading": "おこる",
+    "meaning_en": "to get angry; to be angry"
+  },
+  {
+    "id": "n4-3787755f33",
+    "sourceId": "3787755f33",
+    "level": "N4",
+    "text": "押し入れ",
+    "reading": "おしいれ",
+    "meaning_en": "closet"
+  },
+  {
+    "id": "n4-1f5a7d8e07",
+    "sourceId": "1f5a7d8e07",
+    "level": "N4",
+    "text": "お嬢さん",
+    "reading": "おじょうさん",
+    "meaning_en": "young lady"
+  },
+  {
+    "id": "n4-6693b4e9f7",
+    "sourceId": "6693b4e9f7",
+    "level": "N4",
+    "text": "お宅",
+    "reading": "おたく",
+    "meaning_en": "(polite) your house"
+  },
+  {
+    "id": "n4-981ee66f59",
+    "sourceId": "981ee66f59",
+    "level": "N4",
+    "text": "落ちる",
+    "reading": "おちる",
+    "meaning_en": "to fall or drop"
+  },
+  {
+    "id": "n4-050024e2d9",
+    "sourceId": "050024e2d9",
+    "level": "N4",
+    "text": "おっしゃる",
+    "reading": "おっしゃる",
+    "meaning_en": "(respectful) to say"
+  },
+  {
+    "id": "n4-b8630e0875",
+    "sourceId": "b8630e0875",
+    "level": "N4",
+    "text": "夫",
+    "reading": "おっと",
+    "meaning_en": "husband"
+  },
+  {
+    "id": "n4-f2c38f9517",
+    "sourceId": "f2c38f9517",
+    "level": "N4",
+    "text": "おつり",
+    "reading": "おつり",
+    "meaning_en": "change from purchase; balance"
+  },
+  {
+    "id": "n4-c6815e7618",
+    "sourceId": "c6815e7618",
+    "level": "N4",
+    "text": "音",
+    "reading": "おと",
+    "meaning_en": "sound; note"
+  },
+  {
+    "id": "n4-f786333cf9",
+    "sourceId": "f786333cf9",
+    "level": "N4",
+    "text": "落す",
+    "reading": "おとす",
+    "meaning_en": "to drop"
+  },
+  {
+    "id": "n4-8c636a46f4",
+    "sourceId": "8c636a46f4",
+    "level": "N4",
+    "text": "踊り",
+    "reading": "おどり",
+    "meaning_en": "a dance"
+  },
+  {
+    "id": "n4-3280103eb8",
+    "sourceId": "3280103eb8",
+    "level": "N4",
+    "text": "踊る",
+    "reading": "おどる",
+    "meaning_en": "to dance"
+  },
+  {
+    "id": "n4-6d69734463",
+    "sourceId": "6d69734463",
+    "level": "N4",
+    "text": "驚く",
+    "reading": "おどろく",
+    "meaning_en": "to be surprised"
+  },
+  {
+    "id": "n4-68ff489ea4",
+    "sourceId": "68ff489ea4",
+    "level": "N4",
+    "text": "お祭り",
+    "reading": "おまつり",
+    "meaning_en": "festival"
+  },
+  {
+    "id": "n4-eb615955c8",
+    "sourceId": "eb615955c8",
+    "level": "N4",
+    "text": "お見舞い",
+    "reading": "おみまい",
+    "meaning_en": "calling on someone who is ill; enquiry"
+  },
+  {
+    "id": "n4-f586632207",
+    "sourceId": "f586632207",
+    "level": "N4",
+    "text": "お土産",
+    "reading": "おみやげ",
+    "meaning_en": "souvenir"
+  },
+  {
+    "id": "n4-3e4c1468c7",
+    "sourceId": "3e4c1468c7",
+    "level": "N4",
+    "text": "思い出す",
+    "reading": "おもいだす",
+    "meaning_en": "to remember"
+  },
+  {
+    "id": "n4-bad913ed8f",
+    "sourceId": "bad913ed8f",
+    "level": "N4",
+    "text": "思う",
+    "reading": "おもう",
+    "meaning_en": "to think; to feel"
+  },
+  {
+    "id": "n4-1579d0db1b",
+    "sourceId": "1579d0db1b",
+    "level": "N4",
+    "text": "おもちゃ",
+    "reading": "おもちゃ",
+    "meaning_en": "toy"
+  },
+  {
+    "id": "n4-721424863e",
+    "sourceId": "721424863e",
+    "level": "N4",
+    "text": "表",
+    "reading": "おもて",
+    "meaning_en": "the front"
+  },
+  {
+    "id": "n4-9099d4615b",
+    "sourceId": "9099d4615b",
+    "level": "N4",
+    "text": "親",
+    "reading": "おや",
+    "meaning_en": "parents"
+  },
+  {
+    "id": "n4-d9cf4f541d",
+    "sourceId": "d9cf4f541d",
+    "level": "N4",
+    "text": "泳ぎ方",
+    "reading": "およぎかた",
+    "meaning_en": "way of swimming"
+  },
+  {
+    "id": "n4-4806278f5b",
+    "sourceId": "4806278f5b",
+    "level": "N4",
+    "text": "下りる",
+    "reading": "おりる",
+    "meaning_en": "to get off"
+  },
+  {
+    "id": "n4-ac3d1de39a",
+    "sourceId": "ac3d1de39a",
+    "level": "N4",
+    "text": "折る",
+    "reading": "おる",
+    "meaning_en": "to break or to fold"
+  },
+  {
+    "id": "n4-12db3e5f4e",
+    "sourceId": "12db3e5f4e",
+    "level": "N4",
+    "text": "お礼",
+    "reading": "おれい",
+    "meaning_en": "expression of gratitude"
+  },
+  {
+    "id": "n4-d517e5d931",
+    "sourceId": "d517e5d931",
+    "level": "N4",
+    "text": "折れる",
+    "reading": "おれる",
+    "meaning_en": "to break or be folded"
+  },
+  {
+    "id": "n4-19cb869e4d",
+    "sourceId": "19cb869e4d",
+    "level": "N4",
+    "text": "終わり",
+    "reading": "おわり",
+    "meaning_en": "the end"
+  },
+  {
+    "id": "n4-cbbc4c3524",
+    "sourceId": "cbbc4c3524",
+    "level": "N4",
+    "text": "カーテン",
+    "reading": "カーテン",
+    "meaning_en": "curtain"
+  },
+  {
+    "id": "n4-6f4ad2115e",
+    "sourceId": "6f4ad2115e",
+    "level": "N4",
+    "text": "海岸",
+    "reading": "かいがん",
+    "meaning_en": "coast"
+  },
+  {
+    "id": "n4-83af91b7eb",
+    "sourceId": "83af91b7eb",
+    "level": "N4",
+    "text": "会議",
+    "reading": "かいぎ",
+    "meaning_en": "meeting"
+  },
+  {
+    "id": "n4-93ff1a80c2",
+    "sourceId": "93ff1a80c2",
+    "level": "N4",
+    "text": "会議室",
+    "reading": "かいぎしつ",
+    "meaning_en": "meeting room"
+  },
+  {
+    "id": "n4-7508a7d366",
+    "sourceId": "7508a7d366",
+    "level": "N4",
+    "text": "会場",
+    "reading": "かいじょう",
+    "meaning_en": "assembly hall or meeting place"
+  },
+  {
+    "id": "n4-81b9c23c14",
+    "sourceId": "81b9c23c14",
+    "level": "N4",
+    "text": "会話",
+    "reading": "かいわ",
+    "meaning_en": "conversation"
+  },
+  {
+    "id": "n4-6365c5ac47",
+    "sourceId": "6365c5ac47",
+    "level": "N4",
+    "text": "帰り",
+    "reading": "かえり",
+    "meaning_en": "return"
+  },
+  {
+    "id": "n4-64e3e16740",
+    "sourceId": "64e3e16740",
+    "level": "N4",
+    "text": "変える",
+    "reading": "かえる",
+    "meaning_en": "to change"
+  },
+  {
+    "id": "n4-ea150f3d48",
+    "sourceId": "ea150f3d48",
+    "level": "N4",
+    "text": "科学",
+    "reading": "かがく",
+    "meaning_en": "science"
+  },
+  {
+    "id": "n4-2c7db27d62",
+    "sourceId": "2c7db27d62",
+    "level": "N4",
+    "text": "鏡",
+    "reading": "かがみ",
+    "meaning_en": "mirror"
+  },
+  {
+    "id": "n4-2d6f99582c",
+    "sourceId": "2d6f99582c",
+    "level": "N4",
+    "text": "飾る",
+    "reading": "かざる",
+    "meaning_en": "to decorate"
+  },
+  {
+    "id": "n4-b64af0c4f7",
+    "sourceId": "b64af0c4f7",
+    "level": "N4",
+    "text": "火事",
+    "reading": "かじ",
+    "meaning_en": "fire"
+  },
+  {
+    "id": "n4-376ccb94c4",
+    "sourceId": "376ccb94c4",
+    "level": "N4",
+    "text": "ガス",
+    "reading": "ガス",
+    "meaning_en": "petrol"
+  },
+  {
+    "id": "n4-b3c360789e",
+    "sourceId": "b3c360789e",
+    "level": "N4",
+    "text": "ガソリン",
+    "reading": "ガソリン",
+    "meaning_en": "petrol"
+  },
+  {
+    "id": "n4-57c68573b7",
+    "sourceId": "57c68573b7",
+    "level": "N4",
+    "text": "ガソリンスタンド",
+    "reading": "ガソリンスタンド",
+    "meaning_en": "petrol station"
+  },
+  {
+    "id": "n4-d0e700807a",
+    "sourceId": "d0e700807a",
+    "level": "N4",
+    "text": "堅い",
+    "reading": "かたい",
+    "meaning_en": "hard"
+  },
+  {
+    "id": "n4-26f2ddd0a2",
+    "sourceId": "26f2ddd0a2",
+    "level": "N4",
+    "text": "形",
+    "reading": "かたち",
+    "meaning_en": "shape"
+  },
+  {
+    "id": "n4-119fdf575e",
+    "sourceId": "119fdf575e",
+    "level": "N4",
+    "text": "片付ける",
+    "reading": "かたづける",
+    "meaning_en": "to tidy up"
+  },
+  {
+    "id": "n4-26a19196b7",
+    "sourceId": "26a19196b7",
+    "level": "N4",
+    "text": "課長",
+    "reading": "かちょう",
+    "meaning_en": "section manager"
+  },
+  {
+    "id": "n4-021c00423f",
+    "sourceId": "021c00423f",
+    "level": "N4",
+    "text": "勝つ",
+    "reading": "かつ",
+    "meaning_en": "to win"
+  },
+  {
+    "id": "n4-876713fb67",
+    "sourceId": "876713fb67",
+    "level": "N4",
+    "text": "かっこう",
+    "reading": "かっこう",
+    "meaning_en": "appearance"
+  },
+  {
+    "id": "n4-89927b8fa1",
+    "sourceId": "89927b8fa1",
+    "level": "N4",
+    "text": "家内",
+    "reading": "かない",
+    "meaning_en": "housewife"
+  },
+  {
+    "id": "n4-3153705f1f",
+    "sourceId": "3153705f1f",
+    "level": "N4",
+    "text": "悲しい",
+    "reading": "かなしい",
+    "meaning_en": "sad"
+  },
+  {
+    "id": "n4-5a76ee84b9",
+    "sourceId": "5a76ee84b9",
+    "level": "N4",
+    "text": "必ず",
+    "reading": "かならず",
+    "meaning_en": "certainly; necessarily"
+  },
+  {
+    "id": "n4-be3dacfc93",
+    "sourceId": "be3dacfc93",
+    "level": "N4",
+    "text": "彼女",
+    "reading": "かのじょ",
+    "meaning_en": "she; girlfriend"
+  },
+  {
+    "id": "n4-0752484ec5",
+    "sourceId": "0752484ec5",
+    "level": "N4",
+    "text": "壁",
+    "reading": "かべ",
+    "meaning_en": "wall"
+  },
+  {
+    "id": "n4-e7dca3ae5a",
+    "sourceId": "e7dca3ae5a",
+    "level": "N4",
+    "text": "かまう",
+    "reading": "かまう",
+    "meaning_en": "to mind"
+  },
+  {
+    "id": "n4-ec0fe6786a",
+    "sourceId": "ec0fe6786a",
+    "level": "N4",
+    "text": "髪",
+    "reading": "かみ",
+    "meaning_en": "hair"
+  },
+  {
+    "id": "n4-6b240c6105",
+    "sourceId": "6b240c6105",
+    "level": "N4",
+    "text": "噛む",
+    "reading": "かむ",
+    "meaning_en": "to bite; to chew"
+  },
+  {
+    "id": "n4-d1cd028481",
+    "sourceId": "d1cd028481",
+    "level": "N4",
+    "text": "通う",
+    "reading": "かよう",
+    "meaning_en": "to commute"
+  },
+  {
+    "id": "n4-4c9297421b",
+    "sourceId": "4c9297421b",
+    "level": "N4",
+    "text": "ガラス",
+    "reading": "ガラス",
+    "meaning_en": "a glass pane"
+  },
+  {
+    "id": "n4-0963c50b58",
+    "sourceId": "0963c50b58",
+    "level": "N4",
+    "text": "彼",
+    "reading": "かれ",
+    "meaning_en": "he; boyfriend"
+  },
+  {
+    "id": "n4-6345553664",
+    "sourceId": "6345553664",
+    "level": "N4",
+    "text": "彼ら",
+    "reading": "かれら",
+    "meaning_en": "they"
+  },
+  {
+    "id": "n4-84c24fbab6",
+    "sourceId": "84c24fbab6",
+    "level": "N4",
+    "text": "乾く",
+    "reading": "かわく",
+    "meaning_en": "to get dry"
+  },
+  {
+    "id": "n4-34071d7901",
+    "sourceId": "34071d7901",
+    "level": "N4",
+    "text": "代わり",
+    "reading": "かわり",
+    "meaning_en": "substitute; alternate"
+  },
+  {
+    "id": "n4-ec1bdccf03",
+    "sourceId": "ec1bdccf03",
+    "level": "N4",
+    "text": "変わる",
+    "reading": "かわる",
+    "meaning_en": "to change"
+  },
+  {
+    "id": "n4-cc34f28850",
+    "sourceId": "cc34f28850",
+    "level": "N4",
+    "text": "考える",
+    "reading": "かんがえる",
+    "meaning_en": "to consider"
+  },
+  {
+    "id": "n4-f960d43119",
+    "sourceId": "f960d43119",
+    "level": "N4",
+    "text": "関係",
+    "reading": "かんけい",
+    "meaning_en": "relationship"
+  },
+  {
+    "id": "n4-374a0aa749",
+    "sourceId": "374a0aa749",
+    "level": "N4",
+    "text": "看護婦",
+    "reading": "かんごふ",
+    "meaning_en": "female nurse"
+  },
+  {
+    "id": "n4-ac20bba998",
+    "sourceId": "ac20bba998",
+    "level": "N4",
+    "text": "簡単",
+    "reading": "かんたん",
+    "meaning_en": "simple"
+  },
+  {
+    "id": "n4-ab366b6c9d",
+    "sourceId": "ab366b6c9d",
+    "level": "N4",
+    "text": "気",
+    "reading": "き",
+    "meaning_en": "spirit; mood"
+  },
+  {
+    "id": "n4-3f4f3a3b9d",
+    "sourceId": "3f4f3a3b9d",
+    "level": "N4",
+    "text": "機会",
+    "reading": "きかい",
+    "meaning_en": "opportunity"
+  },
+  {
+    "id": "n4-8bbbe3a9e8",
+    "sourceId": "8bbbe3a9e8",
+    "level": "N4",
+    "text": "危険",
+    "reading": "きけん",
+    "meaning_en": "danger"
+  },
+  {
+    "id": "n4-7225b79db5",
+    "sourceId": "7225b79db5",
+    "level": "N4",
+    "text": "聞こえる",
+    "reading": "きこえる",
+    "meaning_en": "to be heard"
+  },
+  {
+    "id": "n4-a0c815188f",
+    "sourceId": "a0c815188f",
+    "level": "N4",
+    "text": "汽車",
+    "reading": "きしゃ",
+    "meaning_en": "steam train"
+  },
+  {
+    "id": "n4-bbf69b64f8",
+    "sourceId": "bbf69b64f8",
+    "level": "N4",
+    "text": "技術",
+    "reading": "ぎじゅつ",
+    "meaning_en": "art; technology; skill"
+  },
+  {
+    "id": "n4-a1afb31e7b",
+    "sourceId": "a1afb31e7b",
+    "level": "N4",
+    "text": "季節",
+    "reading": "きせつ",
+    "meaning_en": "season"
+  },
+  {
+    "id": "n4-fcca18b129",
+    "sourceId": "fcca18b129",
+    "level": "N4",
+    "text": "規則",
+    "reading": "きそく",
+    "meaning_en": "regulations"
+  },
+  {
+    "id": "n4-b284605582",
+    "sourceId": "b284605582",
+    "level": "N4",
+    "text": "きっと",
+    "reading": "きっと",
+    "meaning_en": "surely"
+  },
+  {
+    "id": "n4-4d5b12c74c",
+    "sourceId": "4d5b12c74c",
+    "level": "N4",
+    "text": "絹",
+    "reading": "きぬ",
+    "meaning_en": "silk"
+  },
+  {
+    "id": "n4-d90ee2957c",
+    "sourceId": "d90ee2957c",
+    "level": "N4",
+    "text": "厳しい",
+    "reading": "きびしい",
+    "meaning_en": "strict"
+  },
+  {
+    "id": "n4-42f05076b3",
+    "sourceId": "42f05076b3",
+    "level": "N4",
+    "text": "気分",
+    "reading": "きぶん",
+    "meaning_en": "mood"
+  },
+  {
+    "id": "n4-e4e7e09df0",
+    "sourceId": "e4e7e09df0",
+    "level": "N4",
+    "text": "決まる",
+    "reading": "きまる",
+    "meaning_en": "to be decided"
+  },
+  {
+    "id": "n4-ed36e1d3a7",
+    "sourceId": "ed36e1d3a7",
+    "level": "N4",
+    "text": "君",
+    "reading": "きみ",
+    "meaning_en": "(informal) You (used by men towards women)"
+  },
+  {
+    "id": "n4-6a98f898ab",
+    "sourceId": "6a98f898ab",
+    "level": "N4",
+    "text": "決める",
+    "reading": "きめる",
+    "meaning_en": "to decide"
+  },
+  {
+    "id": "n4-af80712b7b",
+    "sourceId": "af80712b7b",
+    "level": "N4",
+    "text": "気持ち",
+    "reading": "きもち",
+    "meaning_en": "feeling; mood"
+  },
+  {
+    "id": "n4-a2a012c05f",
+    "sourceId": "a2a012c05f",
+    "level": "N4",
+    "text": "着物",
+    "reading": "きもの",
+    "meaning_en": "kimono"
+  },
+  {
+    "id": "n4-cb029e617e",
+    "sourceId": "cb029e617e",
+    "level": "N4",
+    "text": "客",
+    "reading": "きゃく",
+    "meaning_en": "guest; customer"
+  },
+  {
+    "id": "n4-a02c2a6790",
+    "sourceId": "a02c2a6790",
+    "level": "N4",
+    "text": "急",
+    "reading": "きゅう",
+    "meaning_en": "urgent; steep"
+  },
+  {
+    "id": "n4-b6027b4099",
+    "sourceId": "b6027b4099",
+    "level": "N4",
+    "text": "急行",
+    "reading": "きゅうこう",
+    "meaning_en": "speedy; express"
+  },
+  {
+    "id": "n4-319186af72",
+    "sourceId": "319186af72",
+    "level": "N4",
+    "text": "教育",
+    "reading": "きょういく",
+    "meaning_en": "education"
+  },
+  {
+    "id": "n4-7a7b79370f",
+    "sourceId": "7a7b79370f",
+    "level": "N4",
+    "text": "教会",
+    "reading": "きょうかい",
+    "meaning_en": "church"
+  },
+  {
+    "id": "n4-a9dcbea815",
+    "sourceId": "a9dcbea815",
+    "level": "N4",
+    "text": "競争",
+    "reading": "きょうそう",
+    "meaning_en": "competition"
+  },
+  {
+    "id": "n4-23ea485338",
+    "sourceId": "23ea485338",
+    "level": "N4",
+    "text": "興味",
+    "reading": "きょうみ",
+    "meaning_en": "an interest"
+  },
+  {
+    "id": "n4-a6d55823a0",
+    "sourceId": "a6d55823a0",
+    "level": "N4",
+    "text": "近所",
+    "reading": "きんじょ",
+    "meaning_en": "neighbourhood"
+  },
+  {
+    "id": "n4-f36e445797",
+    "sourceId": "f36e445797",
+    "level": "N4",
+    "text": "具合",
+    "reading": "ぐあい",
+    "meaning_en": "condition; health"
+  },
+  {
+    "id": "n4-a70d257a61",
+    "sourceId": "a70d257a61",
+    "level": "N4",
+    "text": "空気",
+    "reading": "くうき",
+    "meaning_en": "air; atmosphere"
+  },
+  {
+    "id": "n4-0f74a8f3a4",
+    "sourceId": "0f74a8f3a4",
+    "level": "N4",
+    "text": "空港",
+    "reading": "くうこう",
+    "meaning_en": "airport"
+  },
+  {
+    "id": "n4-b5b90cb965",
+    "sourceId": "b5b90cb965",
+    "level": "N4",
+    "text": "草",
+    "reading": "くさ",
+    "meaning_en": "grass"
+  },
+  {
+    "id": "n4-b8da4537a2",
+    "sourceId": "b8da4537a2",
+    "level": "N4",
+    "text": "くださる",
+    "reading": "くださる",
+    "meaning_en": "(respectful) to give"
+  },
+  {
+    "id": "n4-78c6412e35",
+    "sourceId": "78c6412e35",
+    "level": "N4",
+    "text": "首",
+    "reading": "くび",
+    "meaning_en": "neck"
+  },
+  {
+    "id": "n4-7db3da6e1b",
+    "sourceId": "7db3da6e1b",
+    "level": "N4",
+    "text": "雲",
+    "reading": "くも",
+    "meaning_en": "cloud"
+  },
+  {
+    "id": "n4-5bfe1d2c25",
+    "sourceId": "5bfe1d2c25",
+    "level": "N4",
+    "text": "比べる",
+    "reading": "くらべる",
+    "meaning_en": "to compare"
+  },
+  {
+    "id": "n4-7d2f81c2a3",
+    "sourceId": "7d2f81c2a3",
+    "level": "N4",
+    "text": "くれる",
+    "reading": "くれる",
+    "meaning_en": "to give"
+  },
+  {
+    "id": "n4-17279b1beb",
+    "sourceId": "17279b1beb",
+    "level": "N4",
+    "text": "暮れる",
+    "reading": "くれる",
+    "meaning_en": "to get dark; to come to an end"
+  },
+  {
+    "id": "n4-e9bab5c151",
+    "sourceId": "e9bab5c151",
+    "level": "N4",
+    "text": "毛",
+    "reading": "け",
+    "meaning_en": "hair or fur"
+  },
+  {
+    "id": "n4-836311c7d4",
+    "sourceId": "836311c7d4",
+    "level": "N4",
+    "text": "計画",
+    "reading": "けいかく",
+    "meaning_en": "to plan"
+  },
+  {
+    "id": "n4-9746b57413",
+    "sourceId": "9746b57413",
+    "level": "N4",
+    "text": "経験",
+    "reading": "けいけん",
+    "meaning_en": "to experience"
+  },
+  {
+    "id": "n4-5079fc5daf",
+    "sourceId": "5079fc5daf",
+    "level": "N4",
+    "text": "経済",
+    "reading": "けいざい",
+    "meaning_en": "finance; economy"
+  },
+  {
+    "id": "n4-25550955b0",
+    "sourceId": "25550955b0",
+    "level": "N4",
+    "text": "警察",
+    "reading": "けいさつ",
+    "meaning_en": "police"
+  },
+  {
+    "id": "n4-8426193f36",
+    "sourceId": "8426193f36",
+    "level": "N4",
+    "text": "ケーキ",
+    "reading": "ケーキ",
+    "meaning_en": "cake"
+  },
+  {
+    "id": "n4-8fb005254a",
+    "sourceId": "8fb005254a",
+    "level": "N4",
+    "text": "けがする",
+    "reading": "けがする",
+    "meaning_en": "to injure"
+  },
+  {
+    "id": "n4-a200494cec",
+    "sourceId": "a200494cec",
+    "level": "N4",
+    "text": "景色",
+    "reading": "けしき",
+    "meaning_en": "scene; landscape"
+  },
+  {
+    "id": "n4-ba1b3c0d13",
+    "sourceId": "ba1b3c0d13",
+    "level": "N4",
+    "text": "消しゴム",
+    "reading": "けしゴム",
+    "meaning_en": "eraser"
+  },
+  {
+    "id": "n4-c3da539389",
+    "sourceId": "c3da539389",
+    "level": "N4",
+    "text": "下宿",
+    "reading": "げしゅく",
+    "meaning_en": "lodging"
+  },
+  {
+    "id": "n4-511cbf9eee",
+    "sourceId": "511cbf9eee",
+    "level": "N4",
+    "text": "決して",
+    "reading": "けっして",
+    "meaning_en": "never"
+  },
+  {
+    "id": "n4-0435dab637",
+    "sourceId": "0435dab637",
+    "level": "N4",
+    "text": "けれど",
+    "reading": "けれど",
+    "meaning_en": "however"
+  },
+  {
+    "id": "n4-43f91bcf9d",
+    "sourceId": "43f91bcf9d",
+    "level": "N4",
+    "text": "原因",
+    "reading": "げんいん",
+    "meaning_en": "cause; source"
+  },
+  {
+    "id": "n4-063c94089d",
+    "sourceId": "063c94089d",
+    "level": "N4",
+    "text": "けんかする",
+    "reading": "けんかする",
+    "meaning_en": "to quarrel"
+  },
+  {
+    "id": "n4-607f3c4430",
+    "sourceId": "607f3c4430",
+    "level": "N4",
+    "text": "研究",
+    "reading": "けんきゅう",
+    "meaning_en": "research"
+  },
+  {
+    "id": "n4-912c269668",
+    "sourceId": "912c269668",
+    "level": "N4",
+    "text": "研究室",
+    "reading": "けんきゅうしつ",
+    "meaning_en": "study room; laboratory"
+  },
+  {
+    "id": "n4-a9a71878f0",
+    "sourceId": "a9a71878f0",
+    "level": "N4",
+    "text": "見物",
+    "reading": "けんぶつ",
+    "meaning_en": "sightseeing"
+  },
+  {
+    "id": "n4-f17fa2d7e1",
+    "sourceId": "f17fa2d7e1",
+    "level": "N4",
+    "text": "子",
+    "reading": "こ",
+    "meaning_en": "child"
+  },
+  {
+    "id": "n4-3cd723d544",
+    "sourceId": "3cd723d544",
+    "level": "N4",
+    "text": "こう",
+    "reading": "こう",
+    "meaning_en": "this way"
+  },
+  {
+    "id": "n4-aa95e437a0",
+    "sourceId": "aa95e437a0",
+    "level": "N4",
+    "text": "郊外",
+    "reading": "こうがい",
+    "meaning_en": "outskirts"
+  },
+  {
+    "id": "n4-8063587e53",
+    "sourceId": "8063587e53",
+    "level": "N4",
+    "text": "講義",
+    "reading": "こうぎ",
+    "meaning_en": "lecture"
+  },
+  {
+    "id": "n4-baaaf1524a",
+    "sourceId": "baaaf1524a",
+    "level": "N4",
+    "text": "工業",
+    "reading": "こうぎょう",
+    "meaning_en": "the manufacturing industry"
+  },
+  {
+    "id": "n4-22ba4ea959",
+    "sourceId": "22ba4ea959",
+    "level": "N4",
+    "text": "高校",
+    "reading": "こうこう",
+    "meaning_en": "high school"
+  },
+  {
+    "id": "n4-795156bbfe",
+    "sourceId": "795156bbfe",
+    "level": "N4",
+    "text": "高校生",
+    "reading": "こうこうせい",
+    "meaning_en": "high school student"
+  },
+  {
+    "id": "n4-8b7434e649",
+    "sourceId": "8b7434e649",
+    "level": "N4",
+    "text": "工場",
+    "reading": "こうじょう",
+    "meaning_en": "factory"
+  },
+  {
+    "id": "n4-0c49fbf17c",
+    "sourceId": "0c49fbf17c",
+    "level": "N4",
+    "text": "校長",
+    "reading": "こうちょう",
+    "meaning_en": "headmaster"
+  },
+  {
+    "id": "n4-d64432f194",
+    "sourceId": "d64432f194",
+    "level": "N4",
+    "text": "交通",
+    "reading": "こうつう",
+    "meaning_en": "traffic; transportation"
+  },
+  {
+    "id": "n4-8786f4e971",
+    "sourceId": "8786f4e971",
+    "level": "N4",
+    "text": "講堂",
+    "reading": "こうどう",
+    "meaning_en": "auditorium"
+  },
+  {
+    "id": "n4-9593b3e04f",
+    "sourceId": "9593b3e04f",
+    "level": "N4",
+    "text": "高等学校",
+    "reading": "こうとうがっこう",
+    "meaning_en": "high school"
+  },
+  {
+    "id": "n4-a431dff83f",
+    "sourceId": "a431dff83f",
+    "level": "N4",
+    "text": "公務員",
+    "reading": "こうむいん",
+    "meaning_en": "government worker"
+  },
+  {
+    "id": "n4-8fd9bc63e8",
+    "sourceId": "8fd9bc63e8",
+    "level": "N4",
+    "text": "国際",
+    "reading": "こくさい",
+    "meaning_en": "international"
+  },
+  {
+    "id": "n4-be527b9f9d",
+    "sourceId": "be527b9f9d",
+    "level": "N4",
+    "text": "心",
+    "reading": "こころ",
+    "meaning_en": "core; heart"
+  },
+  {
+    "id": "n4-8bd7bc72e8",
+    "sourceId": "8bd7bc72e8",
+    "level": "N4",
+    "text": "御主人",
+    "reading": "ごしゅじん",
+    "meaning_en": "(honorable) your husband"
+  },
+  {
+    "id": "n4-ce133477e7",
+    "sourceId": "ce133477e7",
+    "level": "N4",
+    "text": "故障",
+    "reading": "こしょう",
+    "meaning_en": "to break-down"
+  },
+  {
+    "id": "n4-5bb88bc7a4",
+    "sourceId": "5bb88bc7a4",
+    "level": "N4",
+    "text": "ご存じ",
+    "reading": "ごぞんじ",
+    "meaning_en": "knowing; acquaintance"
+  },
+  {
+    "id": "n4-aac669551b",
+    "sourceId": "aac669551b",
+    "level": "N4",
+    "text": "答",
+    "reading": "こたえ",
+    "meaning_en": "response"
+  },
+  {
+    "id": "n4-5bd8adf14c",
+    "sourceId": "5bd8adf14c",
+    "level": "N4",
+    "text": "ごちそう",
+    "reading": "ごちそう",
+    "meaning_en": "a feast"
+  },
+  {
+    "id": "n4-038f67b635",
+    "sourceId": "038f67b635",
+    "level": "N4",
+    "text": "こと",
+    "reading": "こと",
+    "meaning_en": "thing; matter"
+  },
+  {
+    "id": "n4-0ae014e274",
+    "sourceId": "0ae014e274",
+    "level": "N4",
+    "text": "小鳥",
+    "reading": "ことり",
+    "meaning_en": "small bird"
+  },
+  {
+    "id": "n4-cd7dd383c9",
+    "sourceId": "cd7dd383c9",
+    "level": "N4",
+    "text": "このあいだ",
+    "reading": "このあいだ",
+    "meaning_en": "the other day; recently"
+  },
+  {
+    "id": "n4-22f8fe69bf",
+    "sourceId": "22f8fe69bf",
+    "level": "N4",
+    "text": "このごろ",
+    "reading": "このごろ",
+    "meaning_en": "these days; nowadays"
+  },
+  {
+    "id": "n4-286e978a7d",
+    "sourceId": "286e978a7d",
+    "level": "N4",
+    "text": "細かい",
+    "reading": "こまかい",
+    "meaning_en": "small; fine"
+  },
+  {
+    "id": "n4-bdab237e0d",
+    "sourceId": "bdab237e0d",
+    "level": "N4",
+    "text": "ごみ",
+    "reading": "ごみ",
+    "meaning_en": "rubbish"
+  },
+  {
+    "id": "n4-0470fc929f",
+    "sourceId": "0470fc929f",
+    "level": "N4",
+    "text": "込む",
+    "reading": "こむ",
+    "meaning_en": "to be crowded"
+  },
+  {
+    "id": "n4-19a8ef6b7a",
+    "sourceId": "19a8ef6b7a",
+    "level": "N4",
+    "text": "米",
+    "reading": "こめ",
+    "meaning_en": "uncooked rice"
+  },
+  {
+    "id": "n4-17fb3976d2",
+    "sourceId": "17fb3976d2",
+    "level": "N4",
+    "text": "ごらんになる",
+    "reading": "ごらんになる",
+    "meaning_en": "(respectful) to see"
+  },
+  {
+    "id": "n4-b71d50ee32",
+    "sourceId": "b71d50ee32",
+    "level": "N4",
+    "text": "これから",
+    "reading": "これから",
+    "meaning_en": "after this"
+  },
+  {
+    "id": "n4-a769e4c0da",
+    "sourceId": "a769e4c0da",
+    "level": "N4",
+    "text": "怖い",
+    "reading": "こわい",
+    "meaning_en": "frightening"
+  },
+  {
+    "id": "n4-0b089107f6",
+    "sourceId": "0b089107f6",
+    "level": "N4",
+    "text": "壊す",
+    "reading": "こわす",
+    "meaning_en": "to break"
+  },
+  {
+    "id": "n4-63290aef69",
+    "sourceId": "63290aef69",
+    "level": "N4",
+    "text": "壊れる",
+    "reading": "こわれる",
+    "meaning_en": "to be broken"
+  },
+  {
+    "id": "n4-d11b994212",
+    "sourceId": "d11b994212",
+    "level": "N4",
+    "text": "コンサート",
+    "reading": "コンサート",
+    "meaning_en": "concert"
+  },
+  {
+    "id": "n4-cbb63150b8",
+    "sourceId": "cbb63150b8",
+    "level": "N4",
+    "text": "今度",
+    "reading": "こんど",
+    "meaning_en": "now; next time"
+  },
+  {
+    "id": "n4-918e096f88",
+    "sourceId": "918e096f88",
+    "level": "N4",
+    "text": "コンピュータ",
+    "reading": "コンピュータ",
+    "meaning_en": "computer"
+  },
+  {
+    "id": "n4-bdad768057",
+    "sourceId": "bdad768057",
+    "level": "N4",
+    "text": "今夜",
+    "reading": "こんや",
+    "meaning_en": "tonight"
+  },
+  {
+    "id": "n4-df21df827a",
+    "sourceId": "df21df827a",
+    "level": "N4",
+    "text": "最近",
+    "reading": "さいきん",
+    "meaning_en": "latest; nowadays"
+  },
+  {
+    "id": "n4-c54201ce25",
+    "sourceId": "c54201ce25",
+    "level": "N4",
+    "text": "最後",
+    "reading": "さいご",
+    "meaning_en": "last; end"
+  },
+  {
+    "id": "n4-f5c169269f",
+    "sourceId": "f5c169269f",
+    "level": "N4",
+    "text": "最初",
+    "reading": "さいしょ",
+    "meaning_en": "beginning; first"
+  },
+  {
+    "id": "n4-856f1c8216",
+    "sourceId": "856f1c8216",
+    "level": "N4",
+    "text": "坂",
+    "reading": "さか",
+    "meaning_en": "slope; hill"
+  },
+  {
+    "id": "n4-0f4440571e",
+    "sourceId": "0f4440571e",
+    "level": "N4",
+    "text": "探す",
+    "reading": "さがす",
+    "meaning_en": "to look for"
+  },
+  {
+    "id": "n4-608037bdca",
+    "sourceId": "608037bdca",
+    "level": "N4",
+    "text": "下がる",
+    "reading": "さがる",
+    "meaning_en": "to get down; to descend"
+  },
+  {
+    "id": "n4-c70caf0317",
+    "sourceId": "c70caf0317",
+    "level": "N4",
+    "text": "盛ん",
+    "reading": "さかん",
+    "meaning_en": "popularity; prosperous"
+  },
+  {
+    "id": "n4-92226ca7db",
+    "sourceId": "92226ca7db",
+    "level": "N4",
+    "text": "下げる",
+    "reading": "さげる",
+    "meaning_en": "to hang; to lower; to move back"
+  },
+  {
+    "id": "n4-4d497f75cf",
+    "sourceId": "4d497f75cf",
+    "level": "N4",
+    "text": "差し上げる",
+    "reading": "さしあげる",
+    "meaning_en": "(polite) to give"
+  },
+  {
+    "id": "n4-97bf3a5f9e",
+    "sourceId": "97bf3a5f9e",
+    "level": "N4",
+    "text": "さっき",
+    "reading": "さっき",
+    "meaning_en": "some time ago"
+  },
+  {
+    "id": "n4-6dc70626da",
+    "sourceId": "6dc70626da",
+    "level": "N4",
+    "text": "寂しい",
+    "reading": "さびしい",
+    "meaning_en": "lonely"
+  },
+  {
+    "id": "n4-22a8ff8a88",
+    "sourceId": "22a8ff8a88",
+    "level": "N4",
+    "text": "再来月",
+    "reading": "さらいげつ",
+    "meaning_en": "the month after next"
+  },
+  {
+    "id": "n4-a6678a1d99",
+    "sourceId": "a6678a1d99",
+    "level": "N4",
+    "text": "再来週",
+    "reading": "さらいしゅう",
+    "meaning_en": "the week after next"
+  },
+  {
+    "id": "n4-43f6c947f9",
+    "sourceId": "43f6c947f9",
+    "level": "N4",
+    "text": "サラダ",
+    "reading": "サラダ",
+    "meaning_en": "salad"
+  },
+  {
+    "id": "n4-5afe333d1c",
+    "sourceId": "5afe333d1c",
+    "level": "N4",
+    "text": "騒ぐ",
+    "reading": "さわぐ",
+    "meaning_en": "to make noise; to be excited"
+  },
+  {
+    "id": "n4-6d0bb40a1f",
+    "sourceId": "6d0bb40a1f",
+    "level": "N4",
+    "text": "触る",
+    "reading": "さわる",
+    "meaning_en": "to touch"
+  },
+  {
+    "id": "n4-28faf8f7a3",
+    "sourceId": "28faf8f7a3",
+    "level": "N4",
+    "text": "産業",
+    "reading": "さんぎょう",
+    "meaning_en": "industry"
+  },
+  {
+    "id": "n4-4b94df57e2",
+    "sourceId": "4b94df57e2",
+    "level": "N4",
+    "text": "サンダル",
+    "reading": "サンダル",
+    "meaning_en": "sandal"
+  },
+  {
+    "id": "n4-f919deef04",
+    "sourceId": "f919deef04",
+    "level": "N4",
+    "text": "サンドイッチ",
+    "reading": "サンドイッチ",
+    "meaning_en": "sandwich"
+  },
+  {
+    "id": "n4-6243a1575b",
+    "sourceId": "6243a1575b",
+    "level": "N4",
+    "text": "残念",
+    "reading": "ざんねん",
+    "meaning_en": "disappointment"
+  },
+  {
+    "id": "n4-988f9bb24f",
+    "sourceId": "988f9bb24f",
+    "level": "N4",
+    "text": "市",
+    "reading": "し",
+    "meaning_en": "city"
+  },
+  {
+    "id": "n4-dd89673ae0",
+    "sourceId": "dd89673ae0",
+    "level": "N4",
+    "text": "字",
+    "reading": "じ",
+    "meaning_en": "character"
+  },
+  {
+    "id": "n4-fd00937783",
+    "sourceId": "fd00937783",
+    "level": "N4",
+    "text": "試合",
+    "reading": "しあい",
+    "meaning_en": "match; game"
+  },
+  {
+    "id": "n4-88125cd960",
+    "sourceId": "88125cd960",
+    "level": "N4",
+    "text": "仕方",
+    "reading": "しかた",
+    "meaning_en": "method"
+  },
+  {
+    "id": "n4-f9a20b5203",
+    "sourceId": "f9a20b5203",
+    "level": "N4",
+    "text": "しかる",
+    "reading": "しかる",
+    "meaning_en": "a particular"
+  },
+  {
+    "id": "n4-7855de335f",
+    "sourceId": "7855de335f",
+    "level": "N4",
+    "text": "試験",
+    "reading": "しけん",
+    "meaning_en": "examination"
+  },
+  {
+    "id": "n4-7f6ffe3432",
+    "sourceId": "7f6ffe3432",
+    "level": "N4",
+    "text": "事故",
+    "reading": "じこ",
+    "meaning_en": "accident"
+  },
+  {
+    "id": "n4-ba8831572d",
+    "sourceId": "ba8831572d",
+    "level": "N4",
+    "text": "地震",
+    "reading": "じしん",
+    "meaning_en": "earthquake"
+  },
+  {
+    "id": "n4-62ebad7ac3",
+    "sourceId": "62ebad7ac3",
+    "level": "N4",
+    "text": "時代",
+    "reading": "じだい",
+    "meaning_en": "era"
+  },
+  {
+    "id": "n4-0c0fb94d28",
+    "sourceId": "0c0fb94d28",
+    "level": "N4",
+    "text": "下着",
+    "reading": "したぎ",
+    "meaning_en": "underwear"
+  },
+  {
+    "id": "n4-ecb83e16fd",
+    "sourceId": "ecb83e16fd",
+    "level": "N4",
+    "text": "支度",
+    "reading": "したく",
+    "meaning_en": "to prepare"
+  },
+  {
+    "id": "n4-48fce6928c",
+    "sourceId": "48fce6928c",
+    "level": "N4",
+    "text": "しっかり",
+    "reading": "しっかり",
+    "meaning_en": "firmly; steadily"
+  },
+  {
+    "id": "n4-a89d2853ea",
+    "sourceId": "a89d2853ea",
+    "level": "N4",
+    "text": "失敗",
+    "reading": "しっぱい",
+    "meaning_en": "failure; mistake"
+  },
+  {
+    "id": "n4-695b6626d4",
+    "sourceId": "695b6626d4",
+    "level": "N4",
+    "text": "辞典",
+    "reading": "じてん",
+    "meaning_en": "dictionary"
+  },
+  {
+    "id": "n4-17af6092db",
+    "sourceId": "17af6092db",
+    "level": "N4",
+    "text": "品物",
+    "reading": "しなもの",
+    "meaning_en": "goods"
+  },
+  {
+    "id": "n4-03712fac9d",
+    "sourceId": "03712fac9d",
+    "level": "N4",
+    "text": "しばらく",
+    "reading": "しばらく",
+    "meaning_en": "little while"
+  },
+  {
+    "id": "n4-b1573ec234",
+    "sourceId": "b1573ec234",
+    "level": "N4",
+    "text": "島",
+    "reading": "しま",
+    "meaning_en": "island"
+  },
+  {
+    "id": "n4-8f69279374",
+    "sourceId": "8f69279374",
+    "level": "N4",
+    "text": "市民",
+    "reading": "しみん",
+    "meaning_en": "citizen"
+  },
+  {
+    "id": "n4-9690043102",
+    "sourceId": "9690043102",
+    "level": "N4",
+    "text": "事務所",
+    "reading": "じむしょ",
+    "meaning_en": "office"
+  },
+  {
+    "id": "n4-a7dc742b01",
+    "sourceId": "a7dc742b01",
+    "level": "N4",
+    "text": "社会",
+    "reading": "しゃかい",
+    "meaning_en": "society; public"
+  },
+  {
+    "id": "n4-a40ee6e509",
+    "sourceId": "a40ee6e509",
+    "level": "N4",
+    "text": "社長",
+    "reading": "しゃちょう",
+    "meaning_en": "company president"
+  },
+  {
+    "id": "n4-694ea10b56",
+    "sourceId": "694ea10b56",
+    "level": "N4",
+    "text": "じゃま",
+    "reading": "じゃま",
+    "meaning_en": "hindrance; intrusion"
+  },
+  {
+    "id": "n4-ddfb670acf",
+    "sourceId": "ddfb670acf",
+    "level": "N4",
+    "text": "ジャム",
+    "reading": "ジャム",
+    "meaning_en": "jam"
+  },
+  {
+    "id": "n4-d1805965ec",
+    "sourceId": "d1805965ec",
+    "level": "N4",
+    "text": "自由",
+    "reading": "じゆう",
+    "meaning_en": "freedom"
+  },
+  {
+    "id": "n4-eacd8a5221",
+    "sourceId": "eacd8a5221",
+    "level": "N4",
+    "text": "習慣",
+    "reading": "しゅうかん",
+    "meaning_en": "custom; manners"
+  },
+  {
+    "id": "n4-47593d1123",
+    "sourceId": "47593d1123",
+    "level": "N4",
+    "text": "住所",
+    "reading": "じゅうしょ",
+    "meaning_en": "an address; a residence"
+  },
+  {
+    "id": "n4-dcfb33317b",
+    "sourceId": "dcfb33317b",
+    "level": "N4",
+    "text": "柔道",
+    "reading": "じゅうどう",
+    "meaning_en": "judo"
+  },
+  {
+    "id": "n4-ab6fd5bdbb",
+    "sourceId": "ab6fd5bdbb",
+    "level": "N4",
+    "text": "十分",
+    "reading": "じゅうぶん",
+    "meaning_en": "enough"
+  },
+  {
+    "id": "n4-93f910e281",
+    "sourceId": "93f910e281",
+    "level": "N4",
+    "text": "出席",
+    "reading": "しゅっせき",
+    "meaning_en": "to attend"
+  },
+  {
+    "id": "n4-c614552d23",
+    "sourceId": "c614552d23",
+    "level": "N4",
+    "text": "出発",
+    "reading": "しゅっぱつ",
+    "meaning_en": "to depart"
+  },
+  {
+    "id": "n4-7c6d792073",
+    "sourceId": "7c6d792073",
+    "level": "N4",
+    "text": "趣味",
+    "reading": "しゅみ",
+    "meaning_en": "hobby"
+  },
+  {
+    "id": "n4-6ce523bcb6",
+    "sourceId": "6ce523bcb6",
+    "level": "N4",
+    "text": "準備",
+    "reading": "じゅんび",
+    "meaning_en": "to prepare"
+  },
+  {
+    "id": "n4-c151fe4163",
+    "sourceId": "c151fe4163",
+    "level": "N4",
+    "text": "紹介",
+    "reading": "しょうかい",
+    "meaning_en": "introduction"
+  },
+  {
+    "id": "n4-b04bf40187",
+    "sourceId": "b04bf40187",
+    "level": "N4",
+    "text": "小学校",
+    "reading": "しょうがっこう",
+    "meaning_en": "elementary school"
+  },
+  {
+    "id": "n4-689dc7a66e",
+    "sourceId": "689dc7a66e",
+    "level": "N4",
+    "text": "小説",
+    "reading": "しょうせつ",
+    "meaning_en": "novel"
+  },
+  {
+    "id": "n4-6111e87e72",
+    "sourceId": "6111e87e72",
+    "level": "N4",
+    "text": "招待",
+    "reading": "しょうたい",
+    "meaning_en": "to invite"
+  },
+  {
+    "id": "n4-b377c7b2ea",
+    "sourceId": "b377c7b2ea",
+    "level": "N4",
+    "text": "承知",
+    "reading": "しょうち",
+    "meaning_en": "to consent"
+  },
+  {
+    "id": "n4-0e3ecb7665",
+    "sourceId": "0e3ecb7665",
+    "level": "N4",
+    "text": "将来",
+    "reading": "しょうらい",
+    "meaning_en": "future; prospects"
+  },
+  {
+    "id": "n4-1ad2f6d941",
+    "sourceId": "1ad2f6d941",
+    "level": "N4",
+    "text": "食事",
+    "reading": "しょくじ",
+    "meaning_en": "to have a meal"
+  },
+  {
+    "id": "n4-2ae7b1cb3b",
+    "sourceId": "2ae7b1cb3b",
+    "level": "N4",
+    "text": "食料品",
+    "reading": "しょくりょうひん",
+    "meaning_en": "groceries"
+  },
+  {
+    "id": "n4-8410c15b44",
+    "sourceId": "8410c15b44",
+    "level": "N4",
+    "text": "女性",
+    "reading": "じょせい",
+    "meaning_en": "woman"
+  },
+  {
+    "id": "n4-1a680b4cf9",
+    "sourceId": "1a680b4cf9",
+    "level": "N4",
+    "text": "知らせる",
+    "reading": "しらせる",
+    "meaning_en": "to notify"
+  },
+  {
+    "id": "n4-beb32f751c",
+    "sourceId": "beb32f751c",
+    "level": "N4",
+    "text": "調べる",
+    "reading": "しらべる",
+    "meaning_en": "to investigate"
+  },
+  {
+    "id": "n4-7962f0cea1",
+    "sourceId": "7962f0cea1",
+    "level": "N4",
+    "text": "人口",
+    "reading": "じんこう",
+    "meaning_en": "population"
+  },
+  {
+    "id": "n4-40c673da45",
+    "sourceId": "40c673da45",
+    "level": "N4",
+    "text": "神社",
+    "reading": "じんじゃ",
+    "meaning_en": "Shinto shrine"
+  },
+  {
+    "id": "n4-c904982ded",
+    "sourceId": "c904982ded",
+    "level": "N4",
+    "text": "親切",
+    "reading": "しんせつ",
+    "meaning_en": "kindness"
+  },
+  {
+    "id": "n4-ff60f2830f",
+    "sourceId": "ff60f2830f",
+    "level": "N4",
+    "text": "心配",
+    "reading": "しんぱい",
+    "meaning_en": "to worry"
+  },
+  {
+    "id": "n4-f7e69f5427",
+    "sourceId": "f7e69f5427",
+    "level": "N4",
+    "text": "新聞社",
+    "reading": "しんぶんしゃ",
+    "meaning_en": "newspaper company"
+  },
+  {
+    "id": "n4-78de196fe8",
+    "sourceId": "78de196fe8",
+    "level": "N4",
+    "text": "水泳",
+    "reading": "すいえい",
+    "meaning_en": "swimming"
+  },
+  {
+    "id": "n4-2070f21eae",
+    "sourceId": "2070f21eae",
+    "level": "N4",
+    "text": "水道",
+    "reading": "すいどう",
+    "meaning_en": "water supply"
+  },
+  {
+    "id": "n4-cdddb30c94",
+    "sourceId": "cdddb30c94",
+    "level": "N4",
+    "text": "ずいぶん",
+    "reading": "ずいぶん",
+    "meaning_en": "extremely"
+  },
+  {
+    "id": "n4-48341cc3a0",
+    "sourceId": "48341cc3a0",
+    "level": "N4",
+    "text": "数学",
+    "reading": "すうがく",
+    "meaning_en": "mathematics; arithmetic"
+  },
+  {
+    "id": "n4-eb0f717433",
+    "sourceId": "eb0f717433",
+    "level": "N4",
+    "text": "スーツ",
+    "reading": "スーツ",
+    "meaning_en": "suit"
+  },
+  {
+    "id": "n4-8a13543a80",
+    "sourceId": "8a13543a80",
+    "level": "N4",
+    "text": "スーツケース",
+    "reading": "スーツケース",
+    "meaning_en": "suitcase"
+  },
+  {
+    "id": "n4-6701f8cbba",
+    "sourceId": "6701f8cbba",
+    "level": "N4",
+    "text": "過ぎる",
+    "reading": "すぎる",
+    "meaning_en": "to exceed"
+  },
+  {
+    "id": "n4-8065461ace",
+    "sourceId": "8065461ace",
+    "level": "N4",
+    "text": "すく",
+    "reading": "すく",
+    "meaning_en": "to become empty"
+  },
+  {
+    "id": "n4-270801de39",
+    "sourceId": "270801de39",
+    "level": "N4",
+    "text": "スクリーン",
+    "reading": "スクリーン",
+    "meaning_en": "screen"
+  },
+  {
+    "id": "n4-ded62a84d0",
+    "sourceId": "ded62a84d0",
+    "level": "N4",
+    "text": "凄い",
+    "reading": "すごい",
+    "meaning_en": "terrific"
+  },
+  {
+    "id": "n4-5c8702fe01",
+    "sourceId": "5c8702fe01",
+    "level": "N4",
+    "text": "進む",
+    "reading": "すすむ",
+    "meaning_en": "to make progress"
+  },
+  {
+    "id": "n4-44f773f94f",
+    "sourceId": "44f773f94f",
+    "level": "N4",
+    "text": "すっかり",
+    "reading": "すっかり",
+    "meaning_en": "completely"
+  },
+  {
+    "id": "n4-424826c446",
+    "sourceId": "424826c446",
+    "level": "N4",
+    "text": "すっと",
+    "reading": "すっと",
+    "meaning_en": "straight; all of a sudden"
+  },
+  {
+    "id": "n4-d2937b2999",
+    "sourceId": "d2937b2999",
+    "level": "N4",
+    "text": "ステーキ",
+    "reading": "ステーキ",
+    "meaning_en": "steak"
+  },
+  {
+    "id": "n4-49ac3c55c7",
+    "sourceId": "49ac3c55c7",
+    "level": "N4",
+    "text": "捨てる",
+    "reading": "すてる",
+    "meaning_en": "to throw away"
+  },
+  {
+    "id": "n4-9071f08832",
+    "sourceId": "9071f08832",
+    "level": "N4",
+    "text": "ステレオ",
+    "reading": "ステレオ",
+    "meaning_en": "stereo"
+  },
+  {
+    "id": "n4-97a079585a",
+    "sourceId": "97a079585a",
+    "level": "N4",
+    "text": "砂",
+    "reading": "すな",
+    "meaning_en": "sand"
+  },
+  {
+    "id": "n4-0627e3997c",
+    "sourceId": "0627e3997c",
+    "level": "N4",
+    "text": "すばらしい",
+    "reading": "すばらしい",
+    "meaning_en": "wonderful"
+  },
+  {
+    "id": "n4-081d0fb4bb",
+    "sourceId": "081d0fb4bb",
+    "level": "N4",
+    "text": "滑る",
+    "reading": "すべる",
+    "meaning_en": "to slide; to slip"
+  },
+  {
+    "id": "n4-9776ccd07d",
+    "sourceId": "9776ccd07d",
+    "level": "N4",
+    "text": "隅",
+    "reading": "すみ",
+    "meaning_en": "corner; nook"
+  },
+  {
+    "id": "n4-1e1b53a2d3",
+    "sourceId": "1e1b53a2d3",
+    "level": "N4",
+    "text": "済む",
+    "reading": "すむ",
+    "meaning_en": "to finish"
+  },
+  {
+    "id": "n4-745024b527",
+    "sourceId": "745024b527",
+    "level": "N4",
+    "text": "すり",
+    "reading": "すり",
+    "meaning_en": "pickpocket"
+  },
+  {
+    "id": "n4-416c1b3679",
+    "sourceId": "416c1b3679",
+    "level": "N4",
+    "text": "すると",
+    "reading": "すると",
+    "meaning_en": "then"
+  },
+  {
+    "id": "n4-7817c4eed6",
+    "sourceId": "7817c4eed6",
+    "level": "N4",
+    "text": "生活",
+    "reading": "せいかつ",
+    "meaning_en": "to live"
+  },
+  {
+    "id": "n4-75acde1d68",
+    "sourceId": "75acde1d68",
+    "level": "N4",
+    "text": "生産",
+    "reading": "せいさん",
+    "meaning_en": "to produce"
+  },
+  {
+    "id": "n4-75b0305c60",
+    "sourceId": "75b0305c60",
+    "level": "N4",
+    "text": "政治",
+    "reading": "せいじ",
+    "meaning_en": "politics; government"
+  },
+  {
+    "id": "n4-1e4db2ac9d",
+    "sourceId": "1e4db2ac9d",
+    "level": "N4",
+    "text": "西洋",
+    "reading": "せいよう",
+    "meaning_en": "western countries"
+  },
+  {
+    "id": "n4-bfe54303cd",
+    "sourceId": "bfe54303cd",
+    "level": "N4",
+    "text": "世界",
+    "reading": "せかい",
+    "meaning_en": "the world"
+  },
+  {
+    "id": "n4-d11d9a6207",
+    "sourceId": "d11d9a6207",
+    "level": "N4",
+    "text": "席",
+    "reading": "せき",
+    "meaning_en": "seat"
+  },
+  {
+    "id": "n4-123ee74d43",
+    "sourceId": "123ee74d43",
+    "level": "N4",
+    "text": "説明",
+    "reading": "せつめい",
+    "meaning_en": "explanation"
+  },
+  {
+    "id": "n4-d8623369cb",
+    "sourceId": "d8623369cb",
+    "level": "N4",
+    "text": "背中",
+    "reading": "せなか",
+    "meaning_en": "back of the body"
+  },
+  {
+    "id": "n4-bdf6b26213",
+    "sourceId": "bdf6b26213",
+    "level": "N4",
+    "text": "ぜひ",
+    "reading": "ぜひ",
+    "meaning_en": "without fail"
+  },
+  {
+    "id": "n4-dac7bb4374",
+    "sourceId": "dac7bb4374",
+    "level": "N4",
+    "text": "世話",
+    "reading": "せわ",
+    "meaning_en": "to look after"
+  },
+  {
+    "id": "n4-da94019cdd",
+    "sourceId": "da94019cdd",
+    "level": "N4",
+    "text": "線",
+    "reading": "せん",
+    "meaning_en": "line"
+  },
+  {
+    "id": "n4-ba20bc66d0",
+    "sourceId": "ba20bc66d0",
+    "level": "N4",
+    "text": "ぜんぜん",
+    "reading": "ぜんぜん",
+    "meaning_en": "not entirely (used in a negative sentence)"
+  },
+  {
+    "id": "n4-8c83cac81c",
+    "sourceId": "8c83cac81c",
+    "level": "N4",
+    "text": "戦争",
+    "reading": "せんそう",
+    "meaning_en": "war"
+  },
+  {
+    "id": "n4-9b3ce398bd",
+    "sourceId": "9b3ce398bd",
+    "level": "N4",
+    "text": "先輩",
+    "reading": "せんぱい",
+    "meaning_en": "senior"
+  },
+  {
+    "id": "n4-554ab81272",
+    "sourceId": "554ab81272",
+    "level": "N4",
+    "text": "そう",
+    "reading": "そう",
+    "meaning_en": "really"
+  },
+  {
+    "id": "n4-aa663833e4",
+    "sourceId": "aa663833e4",
+    "level": "N4",
+    "text": "相談",
+    "reading": "そうだん",
+    "meaning_en": "to discuss"
+  },
+  {
+    "id": "n4-ec43853e0f",
+    "sourceId": "ec43853e0f",
+    "level": "N4",
+    "text": "育てる",
+    "reading": "そだてる",
+    "meaning_en": "to rear; to bring up"
+  },
+  {
+    "id": "n4-6a89d1feee",
+    "sourceId": "6a89d1feee",
+    "level": "N4",
+    "text": "卒業",
+    "reading": "そつぎょう",
+    "meaning_en": "graduation"
+  },
+  {
+    "id": "n4-14363682cb",
+    "sourceId": "14363682cb",
+    "level": "N4",
+    "text": "祖父",
+    "reading": "そふ",
+    "meaning_en": "grandfather"
+  },
+  {
+    "id": "n4-d2ab60015b",
+    "sourceId": "d2ab60015b",
+    "level": "N4",
+    "text": "ソフト",
+    "reading": "ソフト",
+    "meaning_en": "soft"
+  },
+  {
+    "id": "n4-0f0ed38b4c",
+    "sourceId": "0f0ed38b4c",
+    "level": "N4",
+    "text": "祖母",
+    "reading": "そぼ",
+    "meaning_en": "grandmother"
+  },
+  {
+    "id": "n4-67c8e8ac31",
+    "sourceId": "67c8e8ac31",
+    "level": "N4",
+    "text": "それで",
+    "reading": "それで",
+    "meaning_en": "because of that"
+  },
+  {
+    "id": "n4-074e70b529",
+    "sourceId": "074e70b529",
+    "level": "N4",
+    "text": "それに",
+    "reading": "それに",
+    "meaning_en": "moreover"
+  },
+  {
+    "id": "n4-e35f288b22",
+    "sourceId": "e35f288b22",
+    "level": "N4",
+    "text": "それほど",
+    "reading": "それほど",
+    "meaning_en": "to that extent"
+  },
+  {
+    "id": "n4-0039e17a55",
+    "sourceId": "0039e17a55",
+    "level": "N4",
+    "text": "そろそろ",
+    "reading": "そろそろ",
+    "meaning_en": "gradually; soon"
+  },
+  {
+    "id": "n4-73688428ee",
+    "sourceId": "73688428ee",
+    "level": "N4",
+    "text": "そんな",
+    "reading": "そんな",
+    "meaning_en": "that sort of"
+  },
+  {
+    "id": "n4-d1cca83038",
+    "sourceId": "d1cca83038",
+    "level": "N4",
+    "text": "そんなに",
+    "reading": "そんなに",
+    "meaning_en": "so much; like that"
+  },
+  {
+    "id": "n4-ced7c01cf1",
+    "sourceId": "ced7c01cf1",
+    "level": "N4",
+    "text": "退院",
+    "reading": "たいいん",
+    "meaning_en": "to leave hospital"
+  },
+  {
+    "id": "n4-138dee4a26",
+    "sourceId": "138dee4a26",
+    "level": "N4",
+    "text": "大学生",
+    "reading": "だいがくせい",
+    "meaning_en": "university student"
+  },
+  {
+    "id": "n4-de9d61dd71",
+    "sourceId": "de9d61dd71",
+    "level": "N4",
+    "text": "大事",
+    "reading": "だいじ",
+    "meaning_en": "important; valuable; serious matter"
+  },
+  {
+    "id": "n4-c0afe72b73",
+    "sourceId": "c0afe72b73",
+    "level": "N4",
+    "text": "大体",
+    "reading": "だいたい",
+    "meaning_en": "generally"
+  },
+  {
+    "id": "n4-4e5dab579c",
+    "sourceId": "4e5dab579c",
+    "level": "N4",
+    "text": "たいてい",
+    "reading": "たいてい",
+    "meaning_en": "usually"
+  },
+  {
+    "id": "n4-a174ca4443",
+    "sourceId": "a174ca4443",
+    "level": "N4",
+    "text": "タイプ",
+    "reading": "タイプ",
+    "meaning_en": "type; style"
+  },
+  {
+    "id": "n4-b442490fff",
+    "sourceId": "b442490fff",
+    "level": "N4",
+    "text": "大分",
+    "reading": "だいぶ",
+    "meaning_en": "greatly"
+  },
+  {
+    "id": "n4-14d52a91d3",
+    "sourceId": "14d52a91d3",
+    "level": "N4",
+    "text": "台風",
+    "reading": "たいふう",
+    "meaning_en": "typhoon"
+  },
+  {
+    "id": "n4-23afff6d4b",
+    "sourceId": "23afff6d4b",
+    "level": "N4",
+    "text": "倒れる",
+    "reading": "たおれる",
+    "meaning_en": "to break down"
+  },
+  {
+    "id": "n4-ced135c81e",
+    "sourceId": "ced135c81e",
+    "level": "N4",
+    "text": "だから",
+    "reading": "だから",
+    "meaning_en": "so; therefore"
+  },
+  {
+    "id": "n4-2b610cb1a7",
+    "sourceId": "2b610cb1a7",
+    "level": "N4",
+    "text": "確か",
+    "reading": "たしか",
+    "meaning_en": "definite"
+  },
+  {
+    "id": "n4-12d94456b3",
+    "sourceId": "12d94456b3",
+    "level": "N4",
+    "text": "足す",
+    "reading": "たす",
+    "meaning_en": "to add a number"
+  },
+  {
+    "id": "n4-d73148e8d0",
+    "sourceId": "d73148e8d0",
+    "level": "N4",
+    "text": "尋ねる",
+    "reading": "たずねる",
+    "meaning_en": "to ask"
+  },
+  {
+    "id": "n4-2710211107",
+    "sourceId": "2710211107",
+    "level": "N4",
+    "text": "訪ねる",
+    "reading": "たずねる",
+    "meaning_en": "to visit"
+  },
+  {
+    "id": "n4-abb49cd233",
+    "sourceId": "abb49cd233",
+    "level": "N4",
+    "text": "正しい",
+    "reading": "ただしい",
+    "meaning_en": "correct"
+  },
+  {
+    "id": "n4-b5579bc4a6",
+    "sourceId": "b5579bc4a6",
+    "level": "N4",
+    "text": "畳",
+    "reading": "たたみ",
+    "meaning_en": "Japanese straw mat"
+  },
+  {
+    "id": "n4-c5741f54d6",
+    "sourceId": "c5741f54d6",
+    "level": "N4",
+    "text": "建てる",
+    "reading": "たてる",
+    "meaning_en": "to build"
+  },
+  {
+    "id": "n4-cad7f1010a",
+    "sourceId": "cad7f1010a",
+    "level": "N4",
+    "text": "立てる",
+    "reading": "たてる",
+    "meaning_en": "to stand something up"
+  },
+  {
+    "id": "n4-1cda12dd3f",
+    "sourceId": "1cda12dd3f",
+    "level": "N4",
+    "text": "例えば",
+    "reading": "たとえば",
+    "meaning_en": "for example"
+  },
+  {
+    "id": "n4-9c96fd3cb4",
+    "sourceId": "9c96fd3cb4",
+    "level": "N4",
+    "text": "棚",
+    "reading": "たな",
+    "meaning_en": "shelves"
+  },
+  {
+    "id": "n4-fb53d716c6",
+    "sourceId": "fb53d716c6",
+    "level": "N4",
+    "text": "楽しみ",
+    "reading": "たのしみ",
+    "meaning_en": "joy"
+  },
+  {
+    "id": "n4-9f86b83cad",
+    "sourceId": "9f86b83cad",
+    "level": "N4",
+    "text": "楽しむ",
+    "reading": "たのしむ",
+    "meaning_en": "to enjoy oneself"
+  },
+  {
+    "id": "n4-ebaf7ce5e4",
+    "sourceId": "ebaf7ce5e4",
+    "level": "N4",
+    "text": "たまに",
+    "reading": "たまに",
+    "meaning_en": "occasionally"
+  },
+  {
+    "id": "n4-06aec1d647",
+    "sourceId": "06aec1d647",
+    "level": "N4",
+    "text": "為",
+    "reading": "ため",
+    "meaning_en": "in order to"
+  },
+  {
+    "id": "n4-6cf505ee55",
+    "sourceId": "6cf505ee55",
+    "level": "N4",
+    "text": "だめ",
+    "reading": "だめ",
+    "meaning_en": "no good"
+  },
+  {
+    "id": "n4-19f08c094e",
+    "sourceId": "19f08c094e",
+    "level": "N4",
+    "text": "足りる",
+    "reading": "たりる",
+    "meaning_en": "to be enough"
+  },
+  {
+    "id": "n4-73a3e59782",
+    "sourceId": "73a3e59782",
+    "level": "N4",
+    "text": "男性",
+    "reading": "だんせい",
+    "meaning_en": "male"
+  },
+  {
+    "id": "n4-aaac8221c9",
+    "sourceId": "aaac8221c9",
+    "level": "N4",
+    "text": "暖房",
+    "reading": "だんぼう",
+    "meaning_en": "heating"
+  },
+  {
+    "id": "n4-56a36774ce",
+    "sourceId": "56a36774ce",
+    "level": "N4",
+    "text": "血",
+    "reading": "ち",
+    "meaning_en": "blood"
+  },
+  {
+    "id": "n4-83a456da88",
+    "sourceId": "83a456da88",
+    "level": "N4",
+    "text": "チェックする",
+    "reading": "チェックする",
+    "meaning_en": "to check"
+  },
+  {
+    "id": "n4-43965bbba0",
+    "sourceId": "43965bbba0",
+    "level": "N4",
+    "text": "力",
+    "reading": "ちから",
+    "meaning_en": "strength; power"
+  },
+  {
+    "id": "n4-f527f52c5c",
+    "sourceId": "f527f52c5c",
+    "level": "N4",
+    "text": "ちっとも",
+    "reading": "ちっとも",
+    "meaning_en": "not at all (used with a negative verb)"
+  },
+  {
+    "id": "n4-18035049f8",
+    "sourceId": "18035049f8",
+    "level": "N4",
+    "text": "ちゃん",
+    "reading": "ちゃん",
+    "meaning_en": "suffix for familiar female person"
+  },
+  {
+    "id": "n4-4e6d200127",
+    "sourceId": "4e6d200127",
+    "level": "N4",
+    "text": "注意",
+    "reading": "ちゅうい",
+    "meaning_en": "caution"
+  },
+  {
+    "id": "n4-4b99b4673b",
+    "sourceId": "4b99b4673b",
+    "level": "N4",
+    "text": "中学校",
+    "reading": "ちゅうがっこう",
+    "meaning_en": "junior high school; middle school"
+  },
+  {
+    "id": "n4-3f26d1cef7",
+    "sourceId": "3f26d1cef7",
+    "level": "N4",
+    "text": "注射",
+    "reading": "ちゅうしゃ",
+    "meaning_en": "injection"
+  },
+  {
+    "id": "n4-36f583c207",
+    "sourceId": "36f583c207",
+    "level": "N4",
+    "text": "駐車場",
+    "reading": "ちゅうしゃじょう",
+    "meaning_en": "parking lot"
+  },
+  {
+    "id": "n4-16db6a0f53",
+    "sourceId": "16db6a0f53",
+    "level": "N4",
+    "text": "地理",
+    "reading": "ちり",
+    "meaning_en": "geography"
+  },
+  {
+    "id": "n4-ef537ea4a9",
+    "sourceId": "ef537ea4a9",
+    "level": "N4",
+    "text": "捕まえる",
+    "reading": "つかまえる",
+    "meaning_en": "to seize"
+  },
+  {
+    "id": "n4-ba74488833",
+    "sourceId": "ba74488833",
+    "level": "N4",
+    "text": "つき",
+    "reading": "つき",
+    "meaning_en": "moon"
+  },
+  {
+    "id": "n4-356e03170b",
+    "sourceId": "356e03170b",
+    "level": "N4",
+    "text": "付く",
+    "reading": "つく",
+    "meaning_en": "to be attached"
+  },
+  {
+    "id": "n4-c206b05b9d",
+    "sourceId": "c206b05b9d",
+    "level": "N4",
+    "text": "漬ける",
+    "reading": "つける",
+    "meaning_en": "to soak; to pickle"
+  },
+  {
+    "id": "n4-7d940762d2",
+    "sourceId": "7d940762d2",
+    "level": "N4",
+    "text": "都合",
+    "reading": "つごう",
+    "meaning_en": "circumstances; convenience"
+  },
+  {
+    "id": "n4-bbe4edb30f",
+    "sourceId": "bbe4edb30f",
+    "level": "N4",
+    "text": "伝える",
+    "reading": "つたえる",
+    "meaning_en": "to report"
+  },
+  {
+    "id": "n4-a1db204b87",
+    "sourceId": "a1db204b87",
+    "level": "N4",
+    "text": "続く",
+    "reading": "つづく",
+    "meaning_en": "to be continued"
+  },
+  {
+    "id": "n4-d177796b00",
+    "sourceId": "d177796b00",
+    "level": "N4",
+    "text": "続ける",
+    "reading": "つづける",
+    "meaning_en": "to continue"
+  },
+  {
+    "id": "n4-ce21381e4f",
+    "sourceId": "ce21381e4f",
+    "level": "N4",
+    "text": "包む",
+    "reading": "つつむ",
+    "meaning_en": "to wrap"
+  },
+  {
+    "id": "n4-776c4df05f",
+    "sourceId": "776c4df05f",
+    "level": "N4",
+    "text": "妻",
+    "reading": "つま",
+    "meaning_en": "(humble) wife"
+  },
+  {
+    "id": "n4-342df55815",
+    "sourceId": "342df55815",
+    "level": "N4",
+    "text": "つもり",
+    "reading": "つもり",
+    "meaning_en": "intention"
+  },
+  {
+    "id": "n4-15f9f72b7c",
+    "sourceId": "15f9f72b7c",
+    "level": "N4",
+    "text": "釣る",
+    "reading": "つる",
+    "meaning_en": "to fish"
+  },
+  {
+    "id": "n4-0319cd1801",
+    "sourceId": "0319cd1801",
+    "level": "N4",
+    "text": "連れる",
+    "reading": "つれる",
+    "meaning_en": "to lead"
+  },
+  {
+    "id": "n4-aa30940947",
+    "sourceId": "aa30940947",
+    "level": "N4",
+    "text": "丁寧",
+    "reading": "ていねい",
+    "meaning_en": "polite"
+  },
+  {
+    "id": "n4-ccdf4613d1",
+    "sourceId": "ccdf4613d1",
+    "level": "N4",
+    "text": "テキスト",
+    "reading": "テキスト",
+    "meaning_en": "text; text book"
+  },
+  {
+    "id": "n4-fa043680e3",
+    "sourceId": "fa043680e3",
+    "level": "N4",
+    "text": "適当",
+    "reading": "てきとう",
+    "meaning_en": "suitability"
+  },
+  {
+    "id": "n4-bbf07b44f0",
+    "sourceId": "bbf07b44f0",
+    "level": "N4",
+    "text": "できるだけ",
+    "reading": "できるだけ",
+    "meaning_en": "as much as possible"
+  },
+  {
+    "id": "n4-b4206ea6cb",
+    "sourceId": "b4206ea6cb",
+    "level": "N4",
+    "text": "手伝う",
+    "reading": "てつだう",
+    "meaning_en": "to assist"
+  },
+  {
+    "id": "n4-02dea2f4f6",
+    "sourceId": "02dea2f4f6",
+    "level": "N4",
+    "text": "テニス",
+    "reading": "テニス",
+    "meaning_en": "tennis"
+  },
+  {
+    "id": "n4-be7c090b8e",
+    "sourceId": "be7c090b8e",
+    "level": "N4",
+    "text": "手袋",
+    "reading": "てぶくろ",
+    "meaning_en": "glove"
+  },
+  {
+    "id": "n4-a9687d55e3",
+    "sourceId": "a9687d55e3",
+    "level": "N4",
+    "text": "寺",
+    "reading": "てら",
+    "meaning_en": "temple"
+  },
+  {
+    "id": "n4-67fb8c065d",
+    "sourceId": "67fb8c065d",
+    "level": "N4",
+    "text": "点",
+    "reading": "てん",
+    "meaning_en": "point; dot"
+  },
+  {
+    "id": "n4-29b43fab16",
+    "sourceId": "29b43fab16",
+    "level": "N4",
+    "text": "店員",
+    "reading": "てんいん",
+    "meaning_en": "shop assistant"
+  },
+  {
+    "id": "n4-5fd0c77ef5",
+    "sourceId": "5fd0c77ef5",
+    "level": "N4",
+    "text": "天気予報",
+    "reading": "てんきよほう",
+    "meaning_en": "weather forecast"
+  },
+  {
+    "id": "n4-db2fc03fcf",
+    "sourceId": "db2fc03fcf",
+    "level": "N4",
+    "text": "電灯",
+    "reading": "でんとう",
+    "meaning_en": "electric light"
+  },
+  {
+    "id": "n4-84e17fcbc2",
+    "sourceId": "84e17fcbc2",
+    "level": "N4",
+    "text": "電報",
+    "reading": "でんぽう",
+    "meaning_en": "telegram"
+  },
+  {
+    "id": "n4-80eba2fabb",
+    "sourceId": "80eba2fabb",
+    "level": "N4",
+    "text": "展覧会",
+    "reading": "てんらんかい",
+    "meaning_en": "exhibition"
+  },
+  {
+    "id": "n4-53162e310d",
+    "sourceId": "53162e310d",
+    "level": "N4",
+    "text": "都",
+    "reading": "と",
+    "meaning_en": "metropolitan"
+  },
+  {
+    "id": "n4-c64697ccaa",
+    "sourceId": "c64697ccaa",
+    "level": "N4",
+    "text": "道具",
+    "reading": "どうぐ",
+    "meaning_en": "tool; means"
+  },
+  {
+    "id": "n4-9ef4ab5d2a",
+    "sourceId": "9ef4ab5d2a",
+    "level": "N4",
+    "text": "とうとう",
+    "reading": "とうとう",
+    "meaning_en": "finally; after all"
+  },
+  {
+    "id": "n4-69678bc04e",
+    "sourceId": "69678bc04e",
+    "level": "N4",
+    "text": "動物園",
+    "reading": "どうぶつえん",
+    "meaning_en": "zoo"
+  },
+  {
+    "id": "n4-fc60a66d5c",
+    "sourceId": "fc60a66d5c",
+    "level": "N4",
+    "text": "遠く",
+    "reading": "とおく",
+    "meaning_en": "distant"
+  },
+  {
+    "id": "n4-e9c1a3ae2c",
+    "sourceId": "e9c1a3ae2c",
+    "level": "N4",
+    "text": "通る",
+    "reading": "とおる",
+    "meaning_en": "to go through"
+  },
+  {
+    "id": "n4-0b2acf3460",
+    "sourceId": "0b2acf3460",
+    "level": "N4",
+    "text": "特に",
+    "reading": "とくに",
+    "meaning_en": "particularly; especially"
+  },
+  {
+    "id": "n4-cc2bd01f0a",
+    "sourceId": "cc2bd01f0a",
+    "level": "N4",
+    "text": "特別",
+    "reading": "とくべつ",
+    "meaning_en": "special"
+  },
+  {
+    "id": "n4-8743cb4286",
+    "sourceId": "8743cb4286",
+    "level": "N4",
+    "text": "とこや",
+    "reading": "とこや",
+    "meaning_en": "barber"
+  },
+  {
+    "id": "n4-9b799806d8",
+    "sourceId": "9b799806d8",
+    "level": "N4",
+    "text": "途中",
+    "reading": "とちゅう",
+    "meaning_en": "on the way"
+  },
+  {
+    "id": "n4-3753f20423",
+    "sourceId": "3753f20423",
+    "level": "N4",
+    "text": "特急",
+    "reading": "とっきゅう",
+    "meaning_en": "limited express train (faster than an express train)"
+  },
+  {
+    "id": "n4-bc1e0c2895",
+    "sourceId": "bc1e0c2895",
+    "level": "N4",
+    "text": "届ける",
+    "reading": "とどける",
+    "meaning_en": "to reach"
+  },
+  {
+    "id": "n4-1200266b8d",
+    "sourceId": "1200266b8d",
+    "level": "N4",
+    "text": "泊まる",
+    "reading": "とまる",
+    "meaning_en": "to lodge at"
+  },
+  {
+    "id": "n4-3aadcbc234",
+    "sourceId": "3aadcbc234",
+    "level": "N4",
+    "text": "止める",
+    "reading": "とめる",
+    "meaning_en": "to stop something"
+  },
+  {
+    "id": "n4-7becfb8f21",
+    "sourceId": "7becfb8f21",
+    "level": "N4",
+    "text": "取り替える",
+    "reading": "とりかえる",
+    "meaning_en": "to exchange"
+  },
+  {
+    "id": "n4-76d7890e5d",
+    "sourceId": "76d7890e5d",
+    "level": "N4",
+    "text": "泥棒",
+    "reading": "どろぼう",
+    "meaning_en": "thief"
+  },
+  {
+    "id": "n4-ccfefc657c",
+    "sourceId": "ccfefc657c",
+    "level": "N4",
+    "text": "どんどん",
+    "reading": "どんどん",
+    "meaning_en": "more and more"
+  },
+  {
+    "id": "n4-8b7b602246",
+    "sourceId": "8b7b602246",
+    "level": "N4",
+    "text": "直す",
+    "reading": "なおす",
+    "meaning_en": "to fix; to repair"
+  },
+  {
+    "id": "n4-9f64a96651",
+    "sourceId": "9f64a96651",
+    "level": "N4",
+    "text": "治る",
+    "reading": "なおる",
+    "meaning_en": "to be cured; to heal"
+  },
+  {
+    "id": "n4-b43872b197",
+    "sourceId": "b43872b197",
+    "level": "N4",
+    "text": "直る",
+    "reading": "なおる",
+    "meaning_en": "to be fixed; to be repaired"
+  },
+  {
+    "id": "n4-d3b3911a79",
+    "sourceId": "d3b3911a79",
+    "level": "N4",
+    "text": "中々",
+    "reading": "なかなか",
+    "meaning_en": "considerably"
+  },
+  {
+    "id": "n4-a777a7ce62",
+    "sourceId": "a777a7ce62",
+    "level": "N4",
+    "text": "泣く",
+    "reading": "なく",
+    "meaning_en": "to weep"
+  },
+  {
+    "id": "n4-2adec6b9b4",
+    "sourceId": "2adec6b9b4",
+    "level": "N4",
+    "text": "亡くなる",
+    "reading": "なくなる",
+    "meaning_en": "to die"
+  },
+  {
+    "id": "n4-1d28dbb450",
+    "sourceId": "1d28dbb450",
+    "level": "N4",
+    "text": "無くなる",
+    "reading": "なくなる",
+    "meaning_en": "to disappear; to get lost"
+  },
+  {
+    "id": "n4-1b35adeae4",
+    "sourceId": "1b35adeae4",
+    "level": "N4",
+    "text": "投げる",
+    "reading": "なげる",
+    "meaning_en": "to throw or cast away"
+  },
+  {
+    "id": "n4-74c23dc218",
+    "sourceId": "74c23dc218",
+    "level": "N4",
+    "text": "なさる",
+    "reading": "なさる",
+    "meaning_en": "(respectful) to do"
+  },
+  {
+    "id": "n4-3a915c9be5",
+    "sourceId": "3a915c9be5",
+    "level": "N4",
+    "text": "鳴る",
+    "reading": "なる",
+    "meaning_en": "to sound"
+  },
+  {
+    "id": "n4-626ae1ff39",
+    "sourceId": "626ae1ff39",
+    "level": "N4",
+    "text": "なるべく",
+    "reading": "なるべく",
+    "meaning_en": "as much as possible"
+  },
+  {
+    "id": "n4-76a4fc9d6d",
+    "sourceId": "76a4fc9d6d",
+    "level": "N4",
+    "text": "なるほど",
+    "reading": "なるほど",
+    "meaning_en": "now I understand"
+  },
+  {
+    "id": "n4-ce2f134cda",
+    "sourceId": "ce2f134cda",
+    "level": "N4",
+    "text": "慣れる",
+    "reading": "なれる",
+    "meaning_en": "to grow accustomed to"
+  },
+  {
+    "id": "n4-40f67571a6",
+    "sourceId": "40f67571a6",
+    "level": "N4",
+    "text": "におい",
+    "reading": "におい",
+    "meaning_en": "a smell"
+  },
+  {
+    "id": "n4-e1cfd51839",
+    "sourceId": "e1cfd51839",
+    "level": "N4",
+    "text": "苦い",
+    "reading": "にがい",
+    "meaning_en": "bitter"
+  },
+  {
+    "id": "n4-eef262a7dd",
+    "sourceId": "eef262a7dd",
+    "level": "N4",
+    "text": "二階建て",
+    "reading": "にかいだて",
+    "meaning_en": "two storied"
+  },
+  {
+    "id": "n4-f7a51f2c1c",
+    "sourceId": "f7a51f2c1c",
+    "level": "N4",
+    "text": "逃げる",
+    "reading": "にげる",
+    "meaning_en": "to escape"
+  },
+  {
+    "id": "n4-0ddf8d04c2",
+    "sourceId": "0ddf8d04c2",
+    "level": "N4",
+    "text": "日記",
+    "reading": "にっき",
+    "meaning_en": "journal"
+  },
+  {
+    "id": "n4-178daf8296",
+    "sourceId": "178daf8296",
+    "level": "N4",
+    "text": "入院",
+    "reading": "にゅういん",
+    "meaning_en": "to hospitalise"
+  },
+  {
+    "id": "n4-433da13afb",
+    "sourceId": "433da13afb",
+    "level": "N4",
+    "text": "入学",
+    "reading": "にゅうがく",
+    "meaning_en": "to enter school or university"
+  },
+  {
+    "id": "n4-ea2fe2f5de",
+    "sourceId": "ea2fe2f5de",
+    "level": "N4",
+    "text": "似る",
+    "reading": "にる",
+    "meaning_en": "to be similar"
+  },
+  {
+    "id": "n4-5cda324083",
+    "sourceId": "5cda324083",
+    "level": "N4",
+    "text": "人形",
+    "reading": "にんぎょう",
+    "meaning_en": "doll; figure"
+  },
+  {
+    "id": "n4-88710a5d10",
+    "sourceId": "88710a5d10",
+    "level": "N4",
+    "text": "盗む",
+    "reading": "ぬすむ",
+    "meaning_en": "to steal"
+  },
+  {
+    "id": "n4-6631558c00",
+    "sourceId": "6631558c00",
+    "level": "N4",
+    "text": "塗る",
+    "reading": "ぬる",
+    "meaning_en": "to paint; to plaster"
+  },
+  {
+    "id": "n4-cdabcdd725",
+    "sourceId": "cdabcdd725",
+    "level": "N4",
+    "text": "ぬれる",
+    "reading": "ぬれる",
+    "meaning_en": "to get wet"
+  },
+  {
+    "id": "n4-b89d0618be",
+    "sourceId": "b89d0618be",
+    "level": "N4",
+    "text": "ねだん",
+    "reading": "ねだん",
+    "meaning_en": "price"
+  },
+  {
+    "id": "n4-4fbc32438d",
+    "sourceId": "4fbc32438d",
+    "level": "N4",
+    "text": "熱",
+    "reading": "ねつ",
+    "meaning_en": "fever"
+  },
+  {
+    "id": "n4-9de5a5daff",
+    "sourceId": "9de5a5daff",
+    "level": "N4",
+    "text": "ねっしん",
+    "reading": "ねっしん",
+    "meaning_en": "enthusiasm"
+  },
+  {
+    "id": "n4-1af14ddd32",
+    "sourceId": "1af14ddd32",
+    "level": "N4",
+    "text": "寝坊",
+    "reading": "ねぼう",
+    "meaning_en": "sleeping in late"
+  },
+  {
+    "id": "n4-ac5fa7fe3b",
+    "sourceId": "ac5fa7fe3b",
+    "level": "N4",
+    "text": "眠い",
+    "reading": "ねむい",
+    "meaning_en": "sleepy"
+  },
+  {
+    "id": "n4-3575e37548",
+    "sourceId": "3575e37548",
+    "level": "N4",
+    "text": "眠る",
+    "reading": "ねむる",
+    "meaning_en": "to sleep"
+  },
+  {
+    "id": "n4-d7f56d8d34",
+    "sourceId": "d7f56d8d34",
+    "level": "N4",
+    "text": "残る",
+    "reading": "のこる",
+    "meaning_en": "to remain"
+  },
+  {
+    "id": "n4-6a3d0e7070",
+    "sourceId": "6a3d0e7070",
+    "level": "N4",
+    "text": "のど",
+    "reading": "のど",
+    "meaning_en": "throat"
+  },
+  {
+    "id": "n4-0114521256",
+    "sourceId": "0114521256",
+    "level": "N4",
+    "text": "乗り換える",
+    "reading": "のりかえる",
+    "meaning_en": "to change between buses or trains"
+  },
+  {
+    "id": "n4-0787fd5472",
+    "sourceId": "0787fd5472",
+    "level": "N4",
+    "text": "乗り物",
+    "reading": "のりもの",
+    "meaning_en": "vehicle"
+  },
+  {
+    "id": "n4-254439ebbe",
+    "sourceId": "254439ebbe",
+    "level": "N4",
+    "text": "葉",
+    "reading": "は",
+    "meaning_en": "leaf"
+  },
+  {
+    "id": "n4-2d86d7e0fc",
+    "sourceId": "2d86d7e0fc",
+    "level": "N4",
+    "text": "場合",
+    "reading": "ばあい",
+    "meaning_en": "situation"
+  },
+  {
+    "id": "n4-d051720806",
+    "sourceId": "d051720806",
+    "level": "N4",
+    "text": "パート",
+    "reading": "パート",
+    "meaning_en": "part time"
+  },
+  {
+    "id": "n4-b7dd1f219b",
+    "sourceId": "b7dd1f219b",
+    "level": "N4",
+    "text": "倍",
+    "reading": "ばい",
+    "meaning_en": "double"
+  },
+  {
+    "id": "n4-88a295c433",
+    "sourceId": "88a295c433",
+    "level": "N4",
+    "text": "拝見",
+    "reading": "はいけん",
+    "meaning_en": "(humble) to look at"
+  },
+  {
+    "id": "n4-9bb337edc6",
+    "sourceId": "9bb337edc6",
+    "level": "N4",
+    "text": "歯医者",
+    "reading": "はいしゃ",
+    "meaning_en": "dentist"
+  },
+  {
+    "id": "n4-2404bdfdb3",
+    "sourceId": "2404bdfdb3",
+    "level": "N4",
+    "text": "運ぶ",
+    "reading": "はこぶ",
+    "meaning_en": "to transport"
+  },
+  {
+    "id": "n4-4610276c99",
+    "sourceId": "4610276c99",
+    "level": "N4",
+    "text": "始める",
+    "reading": "はじめる",
+    "meaning_en": "to begin"
+  },
+  {
+    "id": "n4-32ca6422d6",
+    "sourceId": "32ca6422d6",
+    "level": "N4",
+    "text": "場所",
+    "reading": "ばしょ",
+    "meaning_en": "location"
+  },
+  {
+    "id": "n4-d02b870af1",
+    "sourceId": "d02b870af1",
+    "level": "N4",
+    "text": "はず",
+    "reading": "はず",
+    "meaning_en": "it should be so"
+  },
+  {
+    "id": "n4-847b1b7535",
+    "sourceId": "847b1b7535",
+    "level": "N4",
+    "text": "恥ずかしい",
+    "reading": "はずかしい",
+    "meaning_en": "embarrassed"
+  },
+  {
+    "id": "n4-54a6f375d8",
+    "sourceId": "54a6f375d8",
+    "level": "N4",
+    "text": "パソコン",
+    "reading": "パソコン",
+    "meaning_en": "personal computer"
+  },
+  {
+    "id": "n4-3ce079af0b",
+    "sourceId": "3ce079af0b",
+    "level": "N4",
+    "text": "発音",
+    "reading": "はつおん",
+    "meaning_en": "pronunciation"
+  },
+  {
+    "id": "n4-2078b08350",
+    "sourceId": "2078b08350",
+    "level": "N4",
+    "text": "はっきり",
+    "reading": "はっきり",
+    "meaning_en": "clearly"
+  },
+  {
+    "id": "n4-8825d6d645",
+    "sourceId": "8825d6d645",
+    "level": "N4",
+    "text": "花見",
+    "reading": "はなみ",
+    "meaning_en": "cherry-blossom viewing"
+  },
+  {
+    "id": "n4-a2962b07bc",
+    "sourceId": "a2962b07bc",
+    "level": "N4",
+    "text": "林",
+    "reading": "はやし",
+    "meaning_en": "woods; forester"
+  },
+  {
+    "id": "n4-a6b7fa4afc",
+    "sourceId": "a6b7fa4afc",
+    "level": "N4",
+    "text": "払う",
+    "reading": "はらう",
+    "meaning_en": "to pay"
+  },
+  {
+    "id": "n4-76e19fba1a",
+    "sourceId": "76e19fba1a",
+    "level": "N4",
+    "text": "番組",
+    "reading": "ばんぐみ",
+    "meaning_en": "television or radio program"
+  },
+  {
+    "id": "n4-d48ed47f5e",
+    "sourceId": "d48ed47f5e",
+    "level": "N4",
+    "text": "反対",
+    "reading": "はんたい",
+    "meaning_en": "opposition"
+  },
+  {
+    "id": "n4-70eb9aa3ff",
+    "sourceId": "70eb9aa3ff",
+    "level": "N4",
+    "text": "ハンドバッグ",
+    "reading": "ハンドバッグ",
+    "meaning_en": "handbag"
+  },
+  {
+    "id": "n4-f9f80b1a36",
+    "sourceId": "f9f80b1a36",
+    "level": "N4",
+    "text": "火",
+    "reading": "ひ",
+    "meaning_en": "fire"
+  },
+  {
+    "id": "n4-55a030e65f",
+    "sourceId": "55a030e65f",
+    "level": "N4",
+    "text": "日",
+    "reading": "ひ",
+    "meaning_en": "day; sun"
+  },
+  {
+    "id": "n4-897bcab845",
+    "sourceId": "897bcab845",
+    "level": "N4",
+    "text": "ピアノ",
+    "reading": "ピアノ",
+    "meaning_en": "piano"
+  },
+  {
+    "id": "n4-28c2a94407",
+    "sourceId": "28c2a94407",
+    "level": "N4",
+    "text": "冷える",
+    "reading": "ひえる",
+    "meaning_en": "to grow cold"
+  },
+  {
+    "id": "n4-c8a0e96a6a",
+    "sourceId": "c8a0e96a6a",
+    "level": "N4",
+    "text": "光",
+    "reading": "ひかり",
+    "meaning_en": "light"
+  },
+  {
+    "id": "n4-8b7dab271d",
+    "sourceId": "8b7dab271d",
+    "level": "N4",
+    "text": "光る",
+    "reading": "ひかる",
+    "meaning_en": "to shine; to glitter"
+  },
+  {
+    "id": "n4-916e92f3da",
+    "sourceId": "916e92f3da",
+    "level": "N4",
+    "text": "引き出し",
+    "reading": "ひきだし",
+    "meaning_en": "drawer; drawing out"
+  },
+  {
+    "id": "n4-5d8e0ae01f",
+    "sourceId": "5d8e0ae01f",
+    "level": "N4",
+    "text": "引き出す",
+    "reading": "ひきだす",
+    "meaning_en": "to withdraw"
+  },
+  {
+    "id": "n4-36d0fd2044",
+    "sourceId": "36d0fd2044",
+    "level": "N4",
+    "text": "ひげ",
+    "reading": "ひげ",
+    "meaning_en": "beard"
+  },
+  {
+    "id": "n4-546e786cde",
+    "sourceId": "546e786cde",
+    "level": "N4",
+    "text": "飛行場",
+    "reading": "ひこうじょう",
+    "meaning_en": "airport"
+  },
+  {
+    "id": "n4-8c813519f4",
+    "sourceId": "8c813519f4",
+    "level": "N4",
+    "text": "久しぶり",
+    "reading": "ひさしぶり",
+    "meaning_en": "after a long time"
+  },
+  {
+    "id": "n4-eced3a159f",
+    "sourceId": "eced3a159f",
+    "level": "N4",
+    "text": "美術館",
+    "reading": "びじゅつかん",
+    "meaning_en": "art gallery"
+  },
+  {
+    "id": "n4-be23bfe1f6",
+    "sourceId": "be23bfe1f6",
+    "level": "N4",
+    "text": "非常に",
+    "reading": "ひじょうに",
+    "meaning_en": "extremely"
+  },
+  {
+    "id": "n4-ab4a88a2c0",
+    "sourceId": "ab4a88a2c0",
+    "level": "N4",
+    "text": "びっくりする",
+    "reading": "びっくりする",
+    "meaning_en": "to be surprised"
+  },
+  {
+    "id": "n4-d801b8b37a",
+    "sourceId": "d801b8b37a",
+    "level": "N4",
+    "text": "引っ越す",
+    "reading": "ひっこす",
+    "meaning_en": "to move house"
+  },
+  {
+    "id": "n4-6907fc706d",
+    "sourceId": "6907fc706d",
+    "level": "N4",
+    "text": "必要",
+    "reading": "ひつよう",
+    "meaning_en": "necessary"
+  },
+  {
+    "id": "n4-33a024fce6",
+    "sourceId": "33a024fce6",
+    "level": "N4",
+    "text": "ひどい",
+    "reading": "ひどい",
+    "meaning_en": "awful"
+  },
+  {
+    "id": "n4-dddceb65a5",
+    "sourceId": "dddceb65a5",
+    "level": "N4",
+    "text": "開く",
+    "reading": "ひらく",
+    "meaning_en": "to open an event"
+  },
+  {
+    "id": "n4-1fb9d39cd6",
+    "sourceId": "1fb9d39cd6",
+    "level": "N4",
+    "text": "ビル",
+    "reading": "ビル",
+    "meaning_en": "building or bill"
+  },
+  {
+    "id": "n4-ee0c991348",
+    "sourceId": "ee0c991348",
+    "level": "N4",
+    "text": "昼間",
+    "reading": "ひるま",
+    "meaning_en": "daytime; during the day"
+  },
+  {
+    "id": "n4-26253e5000",
+    "sourceId": "26253e5000",
+    "level": "N4",
+    "text": "昼休み",
+    "reading": "ひるやすみ",
+    "meaning_en": "noon break"
+  },
+  {
+    "id": "n4-a441432c8a",
+    "sourceId": "a441432c8a",
+    "level": "N4",
+    "text": "拾う",
+    "reading": "ひろう",
+    "meaning_en": "to pick up; to gather"
+  },
+  {
+    "id": "n4-ced6d3f112",
+    "sourceId": "ced6d3f112",
+    "level": "N4",
+    "text": "ファックス",
+    "reading": "ファックス",
+    "meaning_en": "fax"
+  },
+  {
+    "id": "n4-59bc2e87aa",
+    "sourceId": "59bc2e87aa",
+    "level": "N4",
+    "text": "増える",
+    "reading": "ふえる",
+    "meaning_en": "to increase"
+  },
+  {
+    "id": "n4-de718a81e9",
+    "sourceId": "de718a81e9",
+    "level": "N4",
+    "text": "深い",
+    "reading": "ふかい",
+    "meaning_en": "deep"
+  },
+  {
+    "id": "n4-1d83ae6a5a",
+    "sourceId": "1d83ae6a5a",
+    "level": "N4",
+    "text": "複雑",
+    "reading": "ふくざつ",
+    "meaning_en": "complexity; complication"
+  },
+  {
+    "id": "n4-c00788993b",
+    "sourceId": "c00788993b",
+    "level": "N4",
+    "text": "復習",
+    "reading": "ふくしゅう",
+    "meaning_en": "revision"
+  },
+  {
+    "id": "n4-346a5da3c2",
+    "sourceId": "346a5da3c2",
+    "level": "N4",
+    "text": "部長",
+    "reading": "ぶちょう",
+    "meaning_en": "head of a section"
+  },
+  {
+    "id": "n4-fbb6245e8b",
+    "sourceId": "fbb6245e8b",
+    "level": "N4",
+    "text": "普通",
+    "reading": "ふつう",
+    "meaning_en": "usually; normally; ordinary; local train (stopping at every station)"
+  },
+  {
+    "id": "n4-fceb1b247e",
+    "sourceId": "fceb1b247e",
+    "level": "N4",
+    "text": "ぶどう",
+    "reading": "ぶどう",
+    "meaning_en": "grapes"
+  },
+  {
+    "id": "n4-f6b676e45f",
+    "sourceId": "f6b676e45f",
+    "level": "N4",
+    "text": "太る",
+    "reading": "ふとる",
+    "meaning_en": "to become fat"
+  },
+  {
+    "id": "n4-f1ef6228cb",
+    "sourceId": "f1ef6228cb",
+    "level": "N4",
+    "text": "布団",
+    "reading": "ふとん",
+    "meaning_en": "Japanese bedding; futon"
+  },
+  {
+    "id": "n4-45d920815a",
+    "sourceId": "45d920815a",
+    "level": "N4",
+    "text": "舟",
+    "reading": "ふね",
+    "meaning_en": "ship"
+  },
+  {
+    "id": "n4-25d649bd20",
+    "sourceId": "25d649bd20",
+    "level": "N4",
+    "text": "不便",
+    "reading": "ふべん",
+    "meaning_en": "inconvenience"
+  },
+  {
+    "id": "n4-375c7ef77f",
+    "sourceId": "375c7ef77f",
+    "level": "N4",
+    "text": "踏む",
+    "reading": "ふむ",
+    "meaning_en": "to step on"
+  },
+  {
+    "id": "n4-927b45c2eb",
+    "sourceId": "927b45c2eb",
+    "level": "N4",
+    "text": "降り出す",
+    "reading": "ふりだす",
+    "meaning_en": "to start to rain"
+  },
+  {
+    "id": "n4-cb716261e6",
+    "sourceId": "cb716261e6",
+    "level": "N4",
+    "text": "プレゼント",
+    "reading": "プレゼント",
+    "meaning_en": "present"
+  },
+  {
+    "id": "n4-2f79469321",
+    "sourceId": "2f79469321",
+    "level": "N4",
+    "text": "文化",
+    "reading": "ぶんか",
+    "meaning_en": "culture"
+  },
+  {
+    "id": "n4-452083ca3c",
+    "sourceId": "452083ca3c",
+    "level": "N4",
+    "text": "文学",
+    "reading": "ぶんがく",
+    "meaning_en": "literature"
+  },
+  {
+    "id": "n4-9eaa627a73",
+    "sourceId": "9eaa627a73",
+    "level": "N4",
+    "text": "文法",
+    "reading": "ぶんぽう",
+    "meaning_en": "grammar"
+  },
+  {
+    "id": "n4-f271b97de9",
+    "sourceId": "f271b97de9",
+    "level": "N4",
+    "text": "別",
+    "reading": "べつ",
+    "meaning_en": "different"
+  },
+  {
+    "id": "n4-e5cfcfab45",
+    "sourceId": "e5cfcfab45",
+    "level": "N4",
+    "text": "ベル",
+    "reading": "ベル",
+    "meaning_en": "bell"
+  },
+  {
+    "id": "n4-0f80788417",
+    "sourceId": "0f80788417",
+    "level": "N4",
+    "text": "変",
+    "reading": "へん",
+    "meaning_en": "strange"
+  },
+  {
+    "id": "n4-ff9e385277",
+    "sourceId": "ff9e385277",
+    "level": "N4",
+    "text": "返事",
+    "reading": "へんじ",
+    "meaning_en": "reply"
+  },
+  {
+    "id": "n4-3597362058",
+    "sourceId": "3597362058",
+    "level": "N4",
+    "text": "貿易",
+    "reading": "ぼうえき",
+    "meaning_en": "trade"
+  },
+  {
+    "id": "n4-96799b1b11",
+    "sourceId": "96799b1b11",
+    "level": "N4",
+    "text": "放送",
+    "reading": "ほうそう",
+    "meaning_en": "to broadcast"
+  },
+  {
+    "id": "n4-845a23790b",
+    "sourceId": "845a23790b",
+    "level": "N4",
+    "text": "法律",
+    "reading": "ほうりつ",
+    "meaning_en": "law"
+  },
+  {
+    "id": "n4-1587d6fbcf",
+    "sourceId": "1587d6fbcf",
+    "level": "N4",
+    "text": "僕",
+    "reading": "ぼく",
+    "meaning_en": "I (used by males)"
+  },
+  {
+    "id": "n4-72df46ea9c",
+    "sourceId": "72df46ea9c",
+    "level": "N4",
+    "text": "星",
+    "reading": "ほし",
+    "meaning_en": "star"
+  },
+  {
+    "id": "n4-b3f18d07d4",
+    "sourceId": "b3f18d07d4",
+    "level": "N4",
+    "text": "ほど",
+    "reading": "ほど",
+    "meaning_en": "extent"
+  },
+  {
+    "id": "n4-7e5b1397b9",
+    "sourceId": "7e5b1397b9",
+    "level": "N4",
+    "text": "ほとんど",
+    "reading": "ほとんど",
+    "meaning_en": "mostly"
+  },
+  {
+    "id": "n4-9097d5cc39",
+    "sourceId": "9097d5cc39",
+    "level": "N4",
+    "text": "ほめる",
+    "reading": "ほめる",
+    "meaning_en": "to praise"
+  },
+  {
+    "id": "n4-36dc0ccd26",
+    "sourceId": "36dc0ccd26",
+    "level": "N4",
+    "text": "翻訳",
+    "reading": "ほんやく",
+    "meaning_en": "translation"
+  },
+  {
+    "id": "n4-7c74c440e5",
+    "sourceId": "7c74c440e5",
+    "level": "N4",
+    "text": "参る",
+    "reading": "まいる",
+    "meaning_en": "(humble) to go; to come"
+  },
+  {
+    "id": "n4-cb6d7546fb",
+    "sourceId": "cb6d7546fb",
+    "level": "N4",
+    "text": "負ける",
+    "reading": "まける",
+    "meaning_en": "to lose"
+  },
+  {
+    "id": "n4-d3422596a8",
+    "sourceId": "d3422596a8",
+    "level": "N4",
+    "text": "まじめ",
+    "reading": "まじめ",
+    "meaning_en": "serious"
+  },
+  {
+    "id": "n4-9c0ee7cfcc",
+    "sourceId": "9c0ee7cfcc",
+    "level": "N4",
+    "text": "まず",
+    "reading": "まず",
+    "meaning_en": "first of all"
+  },
+  {
+    "id": "n4-0fa3edce9b",
+    "sourceId": "0fa3edce9b",
+    "level": "N4",
+    "text": "または",
+    "reading": "または",
+    "meaning_en": "or; otherwise"
+  },
+  {
+    "id": "n4-91094911c0",
+    "sourceId": "91094911c0",
+    "level": "N4",
+    "text": "間違える",
+    "reading": "まちがえる",
+    "meaning_en": "to make a mistake"
+  },
+  {
+    "id": "n4-675232ef05",
+    "sourceId": "675232ef05",
+    "level": "N4",
+    "text": "間に合う",
+    "reading": "まにあう",
+    "meaning_en": "to be in time for"
+  },
+  {
+    "id": "n4-f71b64fa1e",
+    "sourceId": "f71b64fa1e",
+    "level": "N4",
+    "text": "周り",
+    "reading": "まわり",
+    "meaning_en": "surroundings"
+  },
+  {
+    "id": "n4-b7644eb3fc",
+    "sourceId": "b7644eb3fc",
+    "level": "N4",
+    "text": "回る",
+    "reading": "まわる",
+    "meaning_en": "to go around"
+  },
+  {
+    "id": "n4-8077c744a0",
+    "sourceId": "8077c744a0",
+    "level": "N4",
+    "text": "漫画",
+    "reading": "まんが",
+    "meaning_en": "comic"
+  },
+  {
+    "id": "n4-59944588a8",
+    "sourceId": "59944588a8",
+    "level": "N4",
+    "text": "真ん中",
+    "reading": "まんなか",
+    "meaning_en": "middle"
+  },
+  {
+    "id": "n4-0c27b9183f",
+    "sourceId": "0c27b9183f",
+    "level": "N4",
+    "text": "見える",
+    "reading": "みえる",
+    "meaning_en": "to be in sight"
+  },
+  {
+    "id": "n4-07a76f9be7",
+    "sourceId": "07a76f9be7",
+    "level": "N4",
+    "text": "湖",
+    "reading": "みずうみ",
+    "meaning_en": "lake"
+  },
+  {
+    "id": "n4-fcf790e186",
+    "sourceId": "fcf790e186",
+    "level": "N4",
+    "text": "味噌",
+    "reading": "みそ",
+    "meaning_en": "bean paste"
+  },
+  {
+    "id": "n4-a4e2dc046c",
+    "sourceId": "a4e2dc046c",
+    "level": "N4",
+    "text": "見つかる",
+    "reading": "みつかる",
+    "meaning_en": "to be discovered"
+  },
+  {
+    "id": "n4-64f85b7fdf",
+    "sourceId": "64f85b7fdf",
+    "level": "N4",
+    "text": "見つける",
+    "reading": "みつける",
+    "meaning_en": "to discover"
+  },
+  {
+    "id": "n4-eb7247f404",
+    "sourceId": "eb7247f404",
+    "level": "N4",
+    "text": "皆",
+    "reading": "みな",
+    "meaning_en": "everybody"
+  },
+  {
+    "id": "n4-221e63cb1e",
+    "sourceId": "221e63cb1e",
+    "level": "N4",
+    "text": "港",
+    "reading": "みなと",
+    "meaning_en": "harbour"
+  },
+  {
+    "id": "n4-6978e278b2",
+    "sourceId": "6978e278b2",
+    "level": "N4",
+    "text": "向かう",
+    "reading": "むかう",
+    "meaning_en": "to face"
+  },
+  {
+    "id": "n4-1687840ea3",
+    "sourceId": "1687840ea3",
+    "level": "N4",
+    "text": "迎える",
+    "reading": "むかえる",
+    "meaning_en": "to go out to meet"
+  },
+  {
+    "id": "n4-58cd37c48b",
+    "sourceId": "58cd37c48b",
+    "level": "N4",
+    "text": "昔",
+    "reading": "むかし",
+    "meaning_en": "olden days; former"
+  },
+  {
+    "id": "n4-505c1fd62e",
+    "sourceId": "505c1fd62e",
+    "level": "N4",
+    "text": "虫",
+    "reading": "むし",
+    "meaning_en": "insect"
+  },
+  {
+    "id": "n4-88be7d523a",
+    "sourceId": "88be7d523a",
+    "level": "N4",
+    "text": "息子",
+    "reading": "むすこ",
+    "meaning_en": "(humble) son"
+  },
+  {
+    "id": "n4-5c27cba3be",
+    "sourceId": "5c27cba3be",
+    "level": "N4",
+    "text": "娘",
+    "reading": "むすめ",
+    "meaning_en": "(humble) daughter"
+  },
+  {
+    "id": "n4-3d1727a56f",
+    "sourceId": "3d1727a56f",
+    "level": "N4",
+    "text": "無理",
+    "reading": "むり",
+    "meaning_en": "impossible"
+  },
+  {
+    "id": "n4-d9c64cdfa1",
+    "sourceId": "d9c64cdfa1",
+    "level": "N4",
+    "text": "召し上がる",
+    "reading": "めしあがる",
+    "meaning_en": "(polite) to eat"
+  },
+  {
+    "id": "n4-6307098126",
+    "sourceId": "6307098126",
+    "level": "N4",
+    "text": "珍しい",
+    "reading": "めずらしい",
+    "meaning_en": "rare"
+  },
+  {
+    "id": "n4-5434f0c376",
+    "sourceId": "5434f0c376",
+    "level": "N4",
+    "text": "申し上げる",
+    "reading": "もうしあげる",
+    "meaning_en": "(humble) to say; to tell"
+  },
+  {
+    "id": "n4-8e7b945555",
+    "sourceId": "8e7b945555",
+    "level": "N4",
+    "text": "申す",
+    "reading": "もうす",
+    "meaning_en": "(humble) to be called; to say"
+  },
+  {
+    "id": "n4-0f494574f0",
+    "sourceId": "0f494574f0",
+    "level": "N4",
+    "text": "もうすぐ",
+    "reading": "もうすぐ",
+    "meaning_en": "soon"
+  },
+  {
+    "id": "n4-bbaeab9c94",
+    "sourceId": "bbaeab9c94",
+    "level": "N4",
+    "text": "もし",
+    "reading": "もし",
+    "meaning_en": "if"
+  },
+  {
+    "id": "n4-a695a20c52",
+    "sourceId": "a695a20c52",
+    "level": "N4",
+    "text": "もちろん",
+    "reading": "もちろん",
+    "meaning_en": "of course"
+  },
+  {
+    "id": "n4-6e13cee4dc",
+    "sourceId": "6e13cee4dc",
+    "level": "N4",
+    "text": "もっとも",
+    "reading": "もっとも",
+    "meaning_en": "extremely"
+  },
+  {
+    "id": "n4-c858640672",
+    "sourceId": "c858640672",
+    "level": "N4",
+    "text": "戻る",
+    "reading": "もどる",
+    "meaning_en": "to turn back"
+  },
+  {
+    "id": "n4-96e10e7209",
+    "sourceId": "96e10e7209",
+    "level": "N4",
+    "text": "木綿",
+    "reading": "もめん",
+    "meaning_en": "cotton"
+  },
+  {
+    "id": "n4-ad62110b55",
+    "sourceId": "ad62110b55",
+    "level": "N4",
+    "text": "もらう",
+    "reading": "もらう",
+    "meaning_en": "to receive"
+  },
+  {
+    "id": "n4-f0e069d89e",
+    "sourceId": "f0e069d89e",
+    "level": "N4",
+    "text": "森",
+    "reading": "もり",
+    "meaning_en": "forest"
+  },
+  {
+    "id": "n4-506aca7161",
+    "sourceId": "506aca7161",
+    "level": "N4",
+    "text": "焼く",
+    "reading": "やく",
+    "meaning_en": "to bake; to grill"
+  },
+  {
+    "id": "n4-2ef2e06612",
+    "sourceId": "2ef2e06612",
+    "level": "N4",
+    "text": "約束",
+    "reading": "やくそく",
+    "meaning_en": "promise"
+  },
+  {
+    "id": "n4-8011fa51a8",
+    "sourceId": "8011fa51a8",
+    "level": "N4",
+    "text": "役に立つ",
+    "reading": "やくにたつ",
+    "meaning_en": "to be helpful"
+  },
+  {
+    "id": "n4-7d2bcb5a30",
+    "sourceId": "7d2bcb5a30",
+    "level": "N4",
+    "text": "焼ける",
+    "reading": "やける",
+    "meaning_en": "to burn; to be roasted"
+  },
+  {
+    "id": "n4-427a618271",
+    "sourceId": "427a618271",
+    "level": "N4",
+    "text": "優しい",
+    "reading": "やさしい",
+    "meaning_en": "kind"
+  },
+  {
+    "id": "n4-3771ac0921",
+    "sourceId": "3771ac0921",
+    "level": "N4",
+    "text": "痩せる",
+    "reading": "やせる",
+    "meaning_en": "to become thin"
+  },
+  {
+    "id": "n4-f2a77c1c6d",
+    "sourceId": "f2a77c1c6d",
+    "level": "N4",
+    "text": "やっと",
+    "reading": "やっと",
+    "meaning_en": "at last"
+  },
+  {
+    "id": "n4-7a0b48d3e5",
+    "sourceId": "7a0b48d3e5",
+    "level": "N4",
+    "text": "やはり",
+    "reading": "やはり",
+    "meaning_en": "as I thought; absolutely"
+  },
+  {
+    "id": "n4-10ee6bdb9e",
+    "sourceId": "10ee6bdb9e",
+    "level": "N4",
+    "text": "止む",
+    "reading": "やむ",
+    "meaning_en": "to stop"
+  },
+  {
+    "id": "n4-3ccc927e4b",
+    "sourceId": "3ccc927e4b",
+    "level": "N4",
+    "text": "柔らかい",
+    "reading": "やわらかい",
+    "meaning_en": "soft"
+  },
+  {
+    "id": "n4-d81bb54f03",
+    "sourceId": "d81bb54f03",
+    "level": "N4",
+    "text": "湯",
+    "reading": "ゆ",
+    "meaning_en": "hot water"
+  },
+  {
+    "id": "n4-ad11ce072b",
+    "sourceId": "ad11ce072b",
+    "level": "N4",
+    "text": "輸出",
+    "reading": "ゆしゅつ",
+    "meaning_en": "to export"
+  },
+  {
+    "id": "n4-5d0d49b3fe",
+    "sourceId": "5d0d49b3fe",
+    "level": "N4",
+    "text": "輸入",
+    "reading": "ゆにゅう",
+    "meaning_en": "to import"
+  },
+  {
+    "id": "n4-63846aa88f",
+    "sourceId": "63846aa88f",
+    "level": "N4",
+    "text": "指",
+    "reading": "ゆび",
+    "meaning_en": "finger"
+  },
+  {
+    "id": "n4-688ed7ca0f",
+    "sourceId": "688ed7ca0f",
+    "level": "N4",
+    "text": "指輪",
+    "reading": "ゆびわ",
+    "meaning_en": "finger ring"
+  },
+  {
+    "id": "n4-79e62e3c87",
+    "sourceId": "79e62e3c87",
+    "level": "N4",
+    "text": "夢",
+    "reading": "ゆめ",
+    "meaning_en": "dream"
+  },
+  {
+    "id": "n4-fa8716c349",
+    "sourceId": "fa8716c349",
+    "level": "N4",
+    "text": "揺れる",
+    "reading": "ゆれる",
+    "meaning_en": "to shake; to sway"
+  },
+  {
+    "id": "n4-7c9d2c46eb",
+    "sourceId": "7c9d2c46eb",
+    "level": "N4",
+    "text": "用",
+    "reading": "よう",
+    "meaning_en": "use"
+  },
+  {
+    "id": "n4-cbb67e1b4d",
+    "sourceId": "cbb67e1b4d",
+    "level": "N4",
+    "text": "用意",
+    "reading": "ようい",
+    "meaning_en": "preparation"
+  },
+  {
+    "id": "n4-c64fff23ae",
+    "sourceId": "c64fff23ae",
+    "level": "N4",
+    "text": "用事",
+    "reading": "ようじ",
+    "meaning_en": "things to do"
+  },
+  {
+    "id": "n4-cd96cff1ab",
+    "sourceId": "cd96cff1ab",
+    "level": "N4",
+    "text": "汚れる",
+    "reading": "よごれる",
+    "meaning_en": "to get dirty"
+  },
+  {
+    "id": "n4-de815ae4e6",
+    "sourceId": "de815ae4e6",
+    "level": "N4",
+    "text": "予習",
+    "reading": "よしゅう",
+    "meaning_en": "preparation for a lesson"
+  },
+  {
+    "id": "n4-a9fe0e98c1",
+    "sourceId": "a9fe0e98c1",
+    "level": "N4",
+    "text": "予定",
+    "reading": "よてい",
+    "meaning_en": "arrangement"
+  },
+  {
+    "id": "n4-ed37fe04b5",
+    "sourceId": "ed37fe04b5",
+    "level": "N4",
+    "text": "予約",
+    "reading": "よやく",
+    "meaning_en": "reservation"
+  },
+  {
+    "id": "n4-7ffceb4055",
+    "sourceId": "7ffceb4055",
+    "level": "N4",
+    "text": "寄る",
+    "reading": "よる",
+    "meaning_en": "to visit"
+  },
+  {
+    "id": "n4-82b0bf966f",
+    "sourceId": "82b0bf966f",
+    "level": "N4",
+    "text": "喜ぶ",
+    "reading": "よろこぶ",
+    "meaning_en": "to be delighted"
+  },
+  {
+    "id": "n4-5f81e206e3",
+    "sourceId": "5f81e206e3",
+    "level": "N4",
+    "text": "よろしい",
+    "reading": "よろしい",
+    "meaning_en": "(respectful) OK; all right"
+  },
+  {
+    "id": "n4-df83eb2b9c",
+    "sourceId": "df83eb2b9c",
+    "level": "N4",
+    "text": "理由",
+    "reading": "りゆう",
+    "meaning_en": "reason"
+  },
+  {
+    "id": "n4-977d6bf88c",
+    "sourceId": "977d6bf88c",
+    "level": "N4",
+    "text": "利用",
+    "reading": "りよう",
+    "meaning_en": "utilization"
+  },
+  {
+    "id": "n4-520cc83d87",
+    "sourceId": "520cc83d87",
+    "level": "N4",
+    "text": "両方",
+    "reading": "りょうほう",
+    "meaning_en": "both sides"
+  },
+  {
+    "id": "n4-cd95253850",
+    "sourceId": "cd95253850",
+    "level": "N4",
+    "text": "旅館",
+    "reading": "りょかん",
+    "meaning_en": "Japanese hotel"
+  },
+  {
+    "id": "n4-0989d94de1",
+    "sourceId": "0989d94de1",
+    "level": "N4",
+    "text": "留守",
+    "reading": "るす",
+    "meaning_en": "absence"
+  },
+  {
+    "id": "n4-8ff4f12975",
+    "sourceId": "8ff4f12975",
+    "level": "N4",
+    "text": "冷房",
+    "reading": "れいぼう",
+    "meaning_en": "air conditioning"
+  },
+  {
+    "id": "n4-bcb7922671",
+    "sourceId": "bcb7922671",
+    "level": "N4",
+    "text": "歴史",
+    "reading": "れきし",
+    "meaning_en": "history"
+  },
+  {
+    "id": "n4-b80da200ff",
+    "sourceId": "b80da200ff",
+    "level": "N4",
+    "text": "レジ",
+    "reading": "レジ",
+    "meaning_en": "register"
+  },
+  {
+    "id": "n4-d9f9f17224",
+    "sourceId": "d9f9f17224",
+    "level": "N4",
+    "text": "レポート",
+    "reading": "レポート",
+    "meaning_en": "report"
+  },
+  {
+    "id": "n4-6926bbe9d4",
+    "sourceId": "6926bbe9d4",
+    "level": "N4",
+    "text": "連絡",
+    "reading": "れんらく",
+    "meaning_en": "contact"
+  },
+  {
+    "id": "n4-f079ca12a7",
+    "sourceId": "f079ca12a7",
+    "level": "N4",
+    "text": "ワープロ",
+    "reading": "ワープロ",
+    "meaning_en": "word processor"
+  },
+  {
+    "id": "n4-58c9a21aa1",
+    "sourceId": "58c9a21aa1",
+    "level": "N4",
+    "text": "沸かす",
+    "reading": "わかす",
+    "meaning_en": "to boil; to heat"
+  },
+  {
+    "id": "n4-e1641974f4",
+    "sourceId": "e1641974f4",
+    "level": "N4",
+    "text": "別れる",
+    "reading": "わかれる",
+    "meaning_en": "to separate"
+  },
+  {
+    "id": "n4-f7e0744822",
+    "sourceId": "f7e0744822",
+    "level": "N4",
+    "text": "沸く",
+    "reading": "わく",
+    "meaning_en": "to boil; to grow hot; to get excited"
+  },
+  {
+    "id": "n4-ceec15828f",
+    "sourceId": "ceec15828f",
+    "level": "N4",
+    "text": "訳",
+    "reading": "わけ",
+    "meaning_en": "meaning; reason"
+  },
+  {
+    "id": "n4-12abb2a2c6",
+    "sourceId": "12abb2a2c6",
+    "level": "N4",
+    "text": "忘れ物",
+    "reading": "わすれもの",
+    "meaning_en": "lost article"
+  },
+  {
+    "id": "n4-327c67b830",
+    "sourceId": "327c67b830",
+    "level": "N4",
+    "text": "笑う",
+    "reading": "わらう",
+    "meaning_en": "to laugh; to smile"
+  },
+  {
+    "id": "n4-44a2bc7c32",
+    "sourceId": "44a2bc7c32",
+    "level": "N4",
+    "text": "割合",
+    "reading": "わりあい",
+    "meaning_en": "rate; ratio; percentage"
+  },
+  {
+    "id": "n4-27046b71e1",
+    "sourceId": "27046b71e1",
+    "level": "N4",
+    "text": "割れる",
+    "reading": "われる",
+    "meaning_en": "to break"
+  }
+]
