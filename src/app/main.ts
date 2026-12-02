@@ -9,15 +9,33 @@ import {
 import type { Arrow, Level, Word } from "../core/types";
 import { BoardRenderer } from "../render/canvas-web";
 import { computeBoardCssWidth } from "./board-size";
-import { PLAYABLE, levelsFor } from "./data";
 import {
-  getGameProgress,
+  PLAYABLE,
+  PLAYABLE_IDS,
+  WORDS,
+  levelsFor,
+  playableIndex,
+} from "./data";
+import {
+  buildRows,
+  computeHomeStats,
+  filterRows,
+  levelCards,
+  pickRandomPlayableId,
+  sortRows,
+  DEFAULT_FILTERS,
+  type LibraryFilters,
+  type LibraryRow,
+} from "./library";
+import {
   loadProgress,
   newSessionToken,
   recordGameClear,
   recordGameStart,
   saveProgress,
+  setReviewStatus,
   type ProgressData,
+  type ReviewStatus,
 } from "./progress";
 import {
   clampBoardScale,
@@ -25,6 +43,7 @@ import {
   saveSettings,
   type DisplaySettings,
 } from "./settings";
+import { SCENES } from "./word-metadata";
 import { AnimationLifecycle } from "./lifecycle";
 import "./style.css";
 
@@ -89,9 +108,21 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-/* ---------------- select view ---------------- */
+/* ---------------- navigation ---------------- */
 
-function showSelect(): void {
+/** Where the current game was entered from; the back button returns there. */
+type GameOrigin = "home" | "library";
+let gameOrigin: GameOrigin = "home";
+
+function returnToOrigin(): void {
+  if (gameOrigin === "library") {
+    showLibrary();
+  } else {
+    showHome();
+  }
+}
+
+function clearView(): void {
   resetTransientState();
   session = null;
   renderer = null;
@@ -99,39 +130,331 @@ function showSelect(): void {
   boardFrameEl = null;
   boardCanvasEl = null;
   app.replaceChildren();
+}
+
+/* ---------------- home view ---------------- */
+
+function showHome(): void {
+  clearView();
+  progress = loadProgress();
+  const rows = buildRows(WORDS, progress, PLAYABLE_IDS);
+  const stats = computeHomeStats(rows);
+
   const title = el("h1", "select-title", "remember");
   const subtitle = el(
     "p",
     "select-subtitle",
     "選んだ言葉の漢字の中で、矢印を全部飛ばそう。",
   );
-  const list = el("div", "word-list");
-  progress = loadProgress();
-  PLAYABLE.forEach((word, i) => {
-    const card = el("button", "word-card");
-    const wordProgress = getGameProgress(progress, word.id);
-    card.append(
-      el("span", "word-text", word.text),
-      el("span", "word-reading", word.reading),
-      el("span", "word-meaning", word.meaning_en ?? ""),
-      el(
-        "span",
-        "word-progress",
-        wordProgress.clears > 0 ? `✓ 通关 ×${wordProgress.clears}` : "",
-      ),
-    );
-    card.addEventListener("click", () => {
-      audioPlayer.unlock();
-      startGame(i);
-    });
-    list.append(card);
-  });
+  app.append(title, subtitle);
+
+  // Learning progress for the one level that has content (N5). All
+  // numbers are computed from the data — nothing hard-coded.
+  const panel = el("section", "home-progress");
+  panel.append(el("div", "home-progress-title", "学习进度 · N5"));
+  const bar = el("div", "progress-bar");
+  const fill = el("div", "progress-fill");
+  fill.style.width =
+    stats.playableCount > 0
+      ? `${Math.round((stats.clearedPlayable / stats.playableCount) * 100)}%`
+      : "0%";
+  bar.append(fill);
+  panel.append(bar);
+  panel.append(
+    el(
+      "div",
+      "home-progress-line",
+      `词库收录 ${stats.totalWords} 词 · 目前可玩 ${stats.playableCount} 词`,
+    ),
+    el(
+      "div",
+      "home-progress-line",
+      `已体验 ${stats.playedPlayable} / ${stats.playableCount} 个可玩词 · 已通关 ${stats.clearedPlayable} / ${stats.playableCount} 个可玩词`,
+    ),
+    el(
+      "div",
+      "home-progress-line",
+      `已掌握（人工标记）${stats.masteredTotal} / ${stats.totalWords} 词`,
+    ),
+  );
+  app.append(panel);
+
+  const cards = el("div", "level-list");
+  for (const card of levelCards({ N5: stats.totalWords })) {
+    const btn = el("button", "level-card");
+    btn.append(el("span", "level-name", `JLPT ${card.level}`));
+    if (!card.enabled) {
+      btn.disabled = true;
+      btn.append(el("span", "level-state", "准备中"));
+    } else {
+      btn.append(
+        el(
+          "span",
+          "level-detail",
+          `收录 ${card.totalWords} 词 · 可玩 ${stats.playableCount} 词`,
+        ),
+        el(
+          "span",
+          "level-detail",
+          `已体验 ${stats.playedPlayable} 词 · 已通关 ${stats.clearedPlayable} 词 · 已掌握 ${stats.masteredTotal} 词`,
+        ),
+        el("span", "level-cta", "开始随机游戏 →"),
+      );
+      btn.addEventListener("click", () => startRandomGame());
+    }
+    cards.append(btn);
+  }
+  app.append(cards);
+
+  const libraryBtn = el(
+    "button",
+    "library-entry",
+    "📚 词库 · 浏览与搜索全部单词",
+  );
+  libraryBtn.addEventListener("click", () => showLibrary());
+  app.append(libraryBtn);
+
+  app.append(
+    el(
+      "p",
+      "source-note",
+      "词表来源：OpenJLPT（社区整理，非 JLPT 官方词表）。「可玩」指已生成关卡、现在就能玩的单词。",
+    ),
+  );
+
   const aboutLink = el("button", "about-link", "About / 致谢");
   aboutLink.addEventListener("click", () => {
     window.location.hash = "about";
     showAbout();
   });
-  app.append(title, subtitle, list, aboutLink);
+  app.append(aboutLink);
+}
+
+/** Start a game with a random word from the PLAYABLE set only. */
+function startRandomGame(): void {
+  progress = loadProgress();
+  const rows = buildRows(WORDS, progress, PLAYABLE_IDS);
+  const wordId = pickRandomPlayableId(rows, Math.random);
+  if (wordId === null) return;
+  audioPlayer.unlock();
+  startGame(playableIndex(wordId), "home");
+}
+
+/* ---------------- library view ---------------- */
+
+const LIB_PAGE_SIZE = 50;
+let libraryFilters: LibraryFilters = { ...DEFAULT_FILTERS };
+let libraryShown = LIB_PAGE_SIZE;
+
+function makeSelect(
+  className: string,
+  ariaLabel: string,
+  options: Array<[string, string]>,
+  value: string,
+  onChange: (value: string) => void,
+): HTMLSelectElement {
+  const select = document.createElement("select");
+  select.className = className;
+  select.setAttribute("aria-label", ariaLabel);
+  for (const [optionValue, label] of options) {
+    const option = document.createElement("option");
+    option.value = optionValue;
+    option.textContent = label;
+    select.append(option);
+  }
+  select.value = value;
+  select.addEventListener("change", () => onChange(select.value));
+  return select;
+}
+
+function showLibrary(): void {
+  clearView();
+  progress = loadProgress();
+
+  const header = el("div", "library-header");
+  const back = el("button", "icon-btn", "‹");
+  back.setAttribute("aria-label", "back to home");
+  back.addEventListener("click", () => showHome());
+  header.append(back, el("h1", "library-title", "词库 · JLPT N5"));
+  app.append(header);
+  app.append(
+    el(
+      "p",
+      "source-note",
+      "全部收录单词（OpenJLPT 社区词表，非官方词表）。只有标记「可玩」的单词有关卡；掌握状态只能由你手动设置，玩游戏不会自动改变。",
+    ),
+  );
+
+  const controls = el("div", "library-controls");
+  const search = document.createElement("input");
+  search.className = "library-search";
+  search.type = "search";
+  search.placeholder = "搜索：汉字 / 假名 / 英文释义";
+  search.setAttribute("aria-label", "搜索单词");
+  search.value = libraryFilters.query;
+  controls.append(search);
+
+  const rerun = (patch: Partial<LibraryFilters>) => {
+    libraryFilters = { ...libraryFilters, ...patch };
+    libraryShown = LIB_PAGE_SIZE;
+    renderList();
+  };
+  controls.append(
+    makeSelect(
+      "library-filter",
+      "按可玩性筛选",
+      [
+        ["all", "全部单词"],
+        ["playable", "当前可玩"],
+        ["unplayable", "暂不可玩"],
+      ],
+      libraryFilters.playable,
+      (v) => rerun({ playable: v as LibraryFilters["playable"] }),
+    ),
+    makeSelect(
+      "library-filter",
+      "按游戏状态筛选",
+      [
+        ["all", "游戏状态：全部"],
+        ["unplayed", "尚未游玩"],
+        ["played", "已经游玩"],
+        ["cleared", "已经通关"],
+      ],
+      libraryFilters.playState,
+      (v) => rerun({ playState: v as LibraryFilters["playState"] }),
+    ),
+    makeSelect(
+      "library-filter",
+      "按学习场景筛选",
+      [
+        ["all", "场景：全部"],
+        ...SCENES.map((scene): [string, string] => [scene, `场景：${scene}`]),
+      ],
+      libraryFilters.scene,
+      (v) => rerun({ scene: v as LibraryFilters["scene"] }),
+    ),
+    makeSelect(
+      "library-filter",
+      "按学习优先级筛选",
+      [
+        ["all", "学习优先级：全部"],
+        ["with", "有学习优先级"],
+        ["without", "无学习优先级"],
+      ],
+      libraryFilters.priority,
+      (v) => rerun({ priority: v as LibraryFilters["priority"] }),
+    ),
+    makeSelect(
+      "library-filter",
+      "按掌握状态筛选",
+      [
+        ["all", "掌握状态：全部"],
+        ["not_assessed", "未评估"],
+        ["learning", "学习中"],
+        ["mastered", "已掌握"],
+      ],
+      libraryFilters.review,
+      (v) => rerun({ review: v as LibraryFilters["review"] }),
+    ),
+  );
+  app.append(controls);
+
+  const count = el("div", "library-count");
+  const list = el("div", "library-list");
+  const more = el("button", "ghost-btn library-more", "显示更多");
+  app.append(count, list, more);
+
+  search.addEventListener("input", () => {
+    libraryFilters = { ...libraryFilters, query: search.value };
+    libraryShown = LIB_PAGE_SIZE;
+    renderList();
+  });
+  more.addEventListener("click", () => {
+    libraryShown += LIB_PAGE_SIZE;
+    renderList();
+  });
+
+  function renderList(): void {
+    progress = loadProgress();
+    const all = sortRows(
+      filterRows(buildRows(WORDS, progress, PLAYABLE_IDS), libraryFilters),
+    );
+    const visible = all.slice(0, libraryShown);
+    count.textContent = `共 ${all.length} 条 · 已显示 ${visible.length} 条（默认按学习优先级排序）`;
+    list.replaceChildren(...visible.map((row) => libraryRowEl(row)));
+    more.hidden = visible.length >= all.length;
+  }
+
+  function libraryRowEl(row: LibraryRow): HTMLElement {
+    const item = el("div", "library-row");
+    const main = el("div", "library-main");
+    main.append(
+      el("span", "library-text", row.text),
+      el("span", "library-reading", row.reading),
+      el("span", "library-meaning", row.meaningEn),
+    );
+    const badges = el("div", "library-badges");
+    if (row.priority !== null) {
+      badges.append(
+        el("span", "badge badge-priority", `学习优先级 ${row.priority}`),
+      );
+    }
+    for (const scene of row.scenes) {
+      badges.append(el("span", "badge badge-scene", scene));
+    }
+    badges.append(
+      el(
+        "span",
+        row.playable ? "badge badge-playable" : "badge badge-unplayable",
+        row.playable ? "可玩" : "暂不可玩",
+      ),
+    );
+    main.append(badges);
+    main.append(
+      el(
+        "div",
+        "library-counts",
+        `游戏 ${row.gamesPlayed} 次 · 通关 ${row.clears} 次`,
+      ),
+    );
+    item.append(main);
+
+    const side = el("div", "library-side");
+    const review = makeSelect(
+      "review-select",
+      `设置「${row.text}」的掌握状态`,
+      [
+        ["not_assessed", "未评估"],
+        ["learning", "学习中"],
+        ["mastered", "已掌握"],
+      ],
+      row.reviewStatus,
+      (value) => {
+        progress = setReviewStatus(
+          progress,
+          row.wordId,
+          value as ReviewStatus,
+          Date.now(),
+        );
+        saveProgress(progress);
+        // Keep an active review filter honest: the row may no longer match.
+        if (libraryFilters.review !== "all") renderList();
+      },
+    );
+    side.append(review);
+    if (row.playable) {
+      const play = el("button", "play-btn", "▶ 游戏");
+      play.addEventListener("click", () => {
+        audioPlayer.unlock();
+        startGame(playableIndex(row.wordId), "library");
+      });
+      side.append(play);
+    }
+    item.append(side);
+    return item;
+  }
+
+  renderList();
 }
 
 /* ---------------- about view ---------------- */
@@ -151,7 +474,7 @@ function showAbout(): void {
     if (window.location.hash === "#about") {
       showAbout();
     } else {
-      showSelect();
+      showHome();
     }
   });
   const title = el("h1", "select-title", "About / 致谢");
@@ -238,7 +561,8 @@ function updateZoomLabel(): void {
       : `${Math.round(displaySettings.boardScale * 100)}%`;
 }
 
-function startGame(wordIndex: number): void {
+function startGame(wordIndex: number, origin?: GameOrigin): void {
+  if (origin !== undefined) gameOrigin = origin;
   // Kill any animation/timer still pending from the previous level first,
   // so its callbacks cannot fire against the new session.
   resetTransientState();
@@ -258,7 +582,7 @@ function startGame(wordIndex: number): void {
   const topbar = el("div", "topbar");
   const back = el("button", "icon-btn", "‹");
   back.setAttribute("aria-label", "back to word list");
-  back.addEventListener("click", () => showSelect());
+  back.addEventListener("click", () => returnToOrigin());
   const titles = el("div", "titles");
   titles.append(
     el("div", "level-name", `Level ${wordIndex + 1}`),
@@ -374,8 +698,12 @@ function showOverlay(kind: "won" | "lost"): void {
     retry.addEventListener("click", () => startGame(currentWordIndex));
     actions.append(retry);
   }
-  const toList = el("button", "ghost-btn", "选关");
-  toList.addEventListener("click", () => showSelect());
+  const toList = el(
+    "button",
+    "ghost-btn",
+    gameOrigin === "library" ? "返回词库" : "返回首页",
+  );
+  toList.addEventListener("click", () => returnToOrigin());
   actions.append(toList);
   overlay.append(actions);
   overlay.hidden = false;
@@ -559,5 +887,5 @@ window.visualViewport?.addEventListener("resize", onViewportChange);
 if (window.location.hash === "#about") {
   showAbout();
 } else {
-  showSelect();
+  showHome();
 }
