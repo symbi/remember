@@ -19,8 +19,15 @@
  *   internal active-session state) — entries whose word id is not in
  *   the known catalog go to `orphans` instead of being dropped;
  * - v1 reviewStatus "mastered" becomes an achievement (achievedAt =
- *   the review's updatedAt, the moment the user marked it);
- * - v1 reviewStatus "learning" joins the game pool;
+ *   the review's updatedAt, the moment the user marked it) and
+ *   "learning" joins the game pool — but ONLY for playable words:
+ *   the v1 library let users mark any of the 674 N5 words while only
+ *   105 are playable, so marks on unplayable words are preserved
+ *   verbatim in `orphans.reviewStatus` instead (they must never make
+ *   the daily challenge draw an unplayable word);
+ * - an unparseable v2 payload is never silently overwritten: its raw
+ *   bytes are first preserved under `remember.progress.v2.corrupt`,
+ *   and only then may a v1-based recovery store replace it;
  * - the 10 historical MVP playable words that were neither mastered
  *   nor learning seed the first game pool, so returning players (and
  *   fresh installs) always have something to play;
@@ -47,6 +54,12 @@ import type { StorageLike } from "./settings";
 export { type StorageLike };
 
 export const STORE_KEY = "remember.progress.v2";
+
+/**
+ * Where the raw payload of an unparseable v2 store is preserved
+ * before anything is allowed to replace it (brain review, PR #14).
+ */
+export const CORRUPT_BACKUP_KEY = "remember.progress.v2.corrupt";
 
 export interface PoolEntry {
   addedAt: number;
@@ -238,6 +251,10 @@ export function parseStore(raw: string | null): StoreData | null {
 export interface MigrationContext {
   /** Word ids that exist in the current catalog (any level). */
   knownWordIds: ReadonlySet<string>;
+  /** Word ids that are actually playable (M5b-verified). Only these
+   * may enter the game pool or achievements — the v1 library allowed
+   * marking ANY catalog word, most of which have no levels. */
+  playableWordIds: ReadonlySet<string>;
   /** The 10 historical MVP playable word ids. */
   mvpWordIds: readonly string[];
   now: number;
@@ -262,7 +279,12 @@ export function migrateFromV1(
     }
   }
   for (const [wordId, review] of Object.entries(v1.reviewStatus)) {
-    if (!ctx.knownWordIds.has(wordId)) {
+    if (!ctx.knownWordIds.has(wordId) || !ctx.playableWordIds.has(wordId)) {
+      // Unknown ids, and known-but-unplayable words (the v1 library
+      // let users mark all 674 N5 words; only 105 are playable): the
+      // historical record is preserved verbatim as an orphan, but the
+      // word must NOT enter the pool or achievements — the daily
+      // challenge could otherwise draw a word that cannot be played.
       store.orphans.reviewStatus[wordId] = review;
       continue;
     }
@@ -315,6 +337,30 @@ export function loadStore(
   }
   const existing = parseStore(rawV2);
   if (existing !== null) return existing;
+  if (rawV2 !== null) {
+    // A v2 payload EXISTS but cannot be parsed. It may hold newer
+    // game-library / achievement / daily data than v1, so it must
+    // never be silently overwritten: preserve the raw payload under
+    // the corrupt-backup key first. Only when that backup is safely
+    // stored may migration replace v2; if the backup write fails,
+    // work in memory and leave the corrupt payload untouched.
+    let backedUp = false;
+    try {
+      storage.setItem(CORRUPT_BACKUP_KEY, rawV2);
+      backedUp = true;
+    } catch {
+      backedUp = false;
+    }
+    let rawV1: string | null = null;
+    try {
+      rawV1 = storage.getItem(PROGRESS_KEY);
+    } catch {
+      rawV1 = null;
+    }
+    const recovered = migrateFromV1(rawV1, ctx);
+    if (backedUp) saveStore(recovered, storage);
+    return recovered;
+  }
   let rawV1: string | null = null;
   try {
     rawV1 = storage.getItem(PROGRESS_KEY);

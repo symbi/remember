@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  CORRUPT_BACKUP_KEY,
   STORE_KEY,
   addToPool,
   emptyStore,
@@ -23,11 +24,12 @@ import type { StorageLike } from "../src/app/settings";
 class MemoryStorage implements StorageLike {
   map = new Map<string, string>();
   failWrites = false;
+  failKeys = new Set<string>();
   getItem(key: string): string | null {
     return this.map.get(key) ?? null;
   }
   setItem(key: string, value: string): void {
-    if (this.failWrites) throw new Error("quota");
+    if (this.failWrites || this.failKeys.has(key)) throw new Error("quota");
     this.map.set(key, value);
   }
   removeItem(key: string): void {
@@ -36,9 +38,21 @@ class MemoryStorage implements StorageLike {
 }
 
 const MVP = ["n5-0159", "n5-0335", "n5-0559"];
-const KNOWN = new Set([...MVP, "n5-0001", "n5-0002", "n5-0003", "n1-x"]);
+const KNOWN = new Set([
+  ...MVP,
+  "n5-0001",
+  "n5-0002",
+  "n5-0003",
+  "n5-0004",
+  "n5-0005",
+  "n1-x",
+]);
+/** Playable subset: n5-0004 / n5-0005 are known catalog words that
+ * are NOT playable (the review-fix scenario). */
+const PLAYABLE = new Set([...MVP, "n5-0001", "n5-0002", "n1-x"]);
 const ctx = (now = 1000): MigrationContext => ({
   knownWordIds: KNOWN,
+  playableWordIds: PLAYABLE,
   mvpWordIds: MVP,
   now,
 });
@@ -71,6 +85,8 @@ function v1Payload(): string {
       "n5-0001": { status: "mastered", updatedAt: 800 },
       "n5-0002": { status: "learning", updatedAt: 900 },
       "n5-0003": { status: "not_assessed", updatedAt: 950 },
+      "n5-0004": { status: "learning", updatedAt: 960 },
+      "n5-0005": { status: "mastered", updatedAt: 970 },
       "ghost-998": { status: "mastered", updatedAt: 100 },
     },
   });
@@ -105,6 +121,23 @@ describe("v1 -> v2 migration", () => {
     expect(isInPool(store, "n5-0159")).toBe(true);
     expect(isInPool(store, "n5-0335")).toBe(true);
     expect(isInPool(store, "n5-0559")).toBe(true);
+  });
+
+  it("unplayable words never enter pool/achievements; their marks are preserved as orphans", () => {
+    const store = migrateFromV1(v1Payload(), ctx());
+    // n5-0004 was "learning" and n5-0005 "mastered" in v1, but neither
+    // is playable: no pool/achievement membership may be created.
+    expect(isInPool(store, "n5-0004")).toBe(false);
+    expect(isAchieved(store, "n5-0005")).toBe(false);
+    // The historical marks survive verbatim for the record.
+    expect(store.orphans.reviewStatus["n5-0004"]).toEqual({
+      status: "learning",
+      updatedAt: 960,
+    });
+    expect(store.orphans.reviewStatus["n5-0005"]).toEqual({
+      status: "mastered",
+      updatedAt: 970,
+    });
   });
 
   it("keeps unknown-id records as orphans instead of dropping them", () => {
@@ -157,6 +190,56 @@ describe("v1 -> v2 migration", () => {
     const store = migrateFromV1(null, ctx());
     expect(Object.keys(store.gamePool).sort()).toEqual([...MVP].sort());
     expect(Object.keys(store.achievements)).toEqual([]);
+  });
+});
+
+describe("corrupt v2 protection", () => {
+  it("preserves the raw corrupt payload before recovering from v1", () => {
+    const storage = new MemoryStorage();
+    storage.setItem(PROGRESS_KEY, v1Payload());
+    const corrupt = '{"v":2,"gamePool":{"n5-0001":';
+    storage.setItem(STORE_KEY, corrupt);
+    const store = loadStore(ctx(), storage);
+    // The corrupt bytes are preserved verbatim for recovery.
+    expect(storage.getItem(CORRUPT_BACKUP_KEY)).toBe(corrupt);
+    // Recovery fell back to the v1 state, and only then replaced v2.
+    expect(isAchieved(store, "n5-0001")).toBe(true);
+    const rewritten = storage.getItem(STORE_KEY);
+    expect(rewritten).not.toBe(corrupt);
+    expect(JSON.parse(rewritten as string).v).toBe(2);
+  });
+
+  it("never overwrites a corrupt v2 when the backup write fails", () => {
+    const storage = new MemoryStorage();
+    storage.setItem(PROGRESS_KEY, v1Payload());
+    const corrupt = "not json at all";
+    storage.setItem(STORE_KEY, corrupt);
+    storage.failKeys.add(CORRUPT_BACKUP_KEY);
+    storage.failKeys.add(STORE_KEY);
+    const store = loadStore(ctx(), storage);
+    // In-memory recovery still works...
+    expect(isAchieved(store, "n5-0001")).toBe(true);
+    // ...but the corrupt payload on disk is untouched.
+    expect(storage.getItem(STORE_KEY)).toBe(corrupt);
+    expect(storage.getItem(CORRUPT_BACKUP_KEY)).toBeNull();
+  });
+
+  it("a healthy v2 is loaded as-is and triggers no backup or migration", () => {
+    const storage = new MemoryStorage();
+    storage.setItem(PROGRESS_KEY, v1Payload());
+    const healthy = JSON.stringify({
+      v: 2,
+      gameProgress: {},
+      gamePool: { "n1-x": { addedAt: 42 } },
+      achievements: {},
+      dailyChallenge: null,
+      orphans: { gameProgress: {}, reviewStatus: {} },
+    });
+    storage.setItem(STORE_KEY, healthy);
+    const store = loadStore(ctx(), storage);
+    expect(store.gamePool["n1-x"]).toEqual({ addedAt: 42 });
+    expect(storage.getItem(CORRUPT_BACKUP_KEY)).toBeNull();
+    expect(storage.getItem(STORE_KEY)).toBe(healthy);
   });
 });
 

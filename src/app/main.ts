@@ -12,6 +12,7 @@ import { computeBoardCssWidth } from "./board-size";
 import {
   CATALOG_COUNTS,
   KNOWN_WORD_IDS,
+  PLAYABLE_IDS,
   MVP_WORD_IDS,
   PLAYABLE_COUNTS,
   allPlayableWords,
@@ -91,6 +92,7 @@ const ALL_PLAYABLE: PlayableWord[] = allPlayableWords();
 function migrationContext() {
   return {
     knownWordIds: KNOWN_WORD_IDS,
+    playableWordIds: PLAYABLE_IDS,
     mvpWordIds: MVP_WORD_IDS.filter((id) => playableWordById(id) !== undefined),
     now: Date.now(),
   };
