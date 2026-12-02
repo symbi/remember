@@ -1,5 +1,6 @@
 import type { Level, Word } from "../core/types";
 import candidatesJson from "../../data/words/candidates.json";
+import mvp10Json from "../../data/words/mvp10.json";
 import wordsJson from "../../data/words/n5.json";
 import playableIndexJson from "../../data/words/playable-index.json";
 
@@ -82,6 +83,40 @@ for (const [
 export function playableWordsForLevel(level: string): PlayableWord[] {
   return PLAYABLE_BY_LEVEL.get(level) ?? [];
 }
+
+/** The 10 historical MVP playable word ids (M3/M4b era). */
+export const MVP_WORD_IDS: readonly string[] = mvp10Json as unknown as string[];
+
+/** Every playable word across all levels, in manifest order. */
+export function allPlayableWords(): PlayableWord[] {
+  return playableFile.words.map(
+    ([id, level, text, reading, meaningEn, audioAssetId]) => ({
+      id,
+      level,
+      text,
+      reading,
+      meaningEn,
+      audioAssetId,
+    }),
+  );
+}
+
+const PLAYABLE_BY_ID = new Map(allPlayableWords().map((w) => [w.id, w]));
+
+/** Look up one playable word by id. */
+export function playableWordById(id: string): PlayableWord | undefined {
+  return PLAYABLE_BY_ID.get(id);
+}
+
+/**
+ * Word ids the current build knows: the bundled N5 catalog plus every
+ * playable word. Used by the v1 -> v2 migration to decide which
+ * historical records are orphans.
+ */
+export const KNOWN_WORD_IDS: ReadonlySet<string> = new Set([
+  ...WORDS.map((w) => w.id),
+  ...playableFile.words.map((w) => w[0]),
+]);
 
 /** Every playable word id across all levels (M4c library/home lookups). */
 export const PLAYABLE_IDS: ReadonlySet<string> = new Set(

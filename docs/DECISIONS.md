@@ -32,6 +32,8 @@
 
 - **D-020** 2026-12-02 / 大脑审查（M5b PR #13）：**声线标注不得以基频推断说话人身份**：单条录音的基频中位数不能可靠区分 Kenichi 与 Kyoko，故 M5b 新增录音一律标 `unknown`（基频只作为测量数据保存在 manifest，不作标注依据）；只有 M3 已确认的 10 个 MVP 男声资产保留 male 标注。此决定收紧 D-016 的执行口径（D-016 的「无法确认时标 unknown」以本决定为准：基频分类不构成「确认」），并**取代 D-019 中以基频中位数分类声线的规则**（D-019 的其余部分——可玩清单生成、关卡按需加载、紧凑索引、glyph 构建期生成——继续有效）。声线标注不影响 playable 资格。
 
+- **D-021** 2026-12-02 / Muse 实现、待大脑审查（M5c 任务书）：**存档升级为 `remember.progress.v2`**（`src/app/game-store.ts`）：gameProgress（M4b 语义与活动会话机制不变）/ gamePool / achievements / dailyChallenge / orphans 分开保存。v1 迁移只在 v2 不存在时运行一次：gameProgress 原样保留（未知 ID 入 orphans 不丢弃）；reviewStatus.mastered → achievements（achievedAt 取原 updatedAt，绝不进 gamePool）；learning → gamePool——但仅限 playable 词：v1 词库页可给全部 674 个 N5 词标状态，不可玩词的标记原样保留在 orphans.reviewStatus，不进游戏库/成就（否则每日挑战会抽到无法启动的词）；v2 若不可解析，先把原始字节备份到 `remember.progress.v2.corrupt` 才允许用 v1 恢复覆盖，备份写失败则只在内存恢复、绝不动盘上原文（PR #14 审查修正）；未分类的 10 个 MVP playable 词默认加入首次 gamePool（新装同样播种，保证打开即可玩）；v1 键永久保留为备份，迁移幂等，v2 写失败不覆盖 v1。旧字典式词库页与 `setReviewStatus` 入口随 M5c 退役——掌握状态从此只有一个写入口：通关后用户亲手点「我已经记住了」（`markRemembered`），与 D-010 一致。每日挑战快照存本地日期 + wordIds + completedWordIds，只从当前 gamePool 抽词。
+
 ## 待定
 
 - **P-001** App 还是小程序先做（D-004）

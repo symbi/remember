@@ -2,7 +2,7 @@
 
 > 谁最后动手，谁更新这个文件。保持简短、保持最新。
 
-**最后更新**：2026-12-02（M5b 已交付 PR 待审查：五级各 105 个真正可玩词，共 525）
+**最后更新**：2026-12-02（M5c 已交付 PR 待审查：欢乐首页、个人游戏库、每日挑战、成就收藏、v1→v2 存档迁移）
 
 ## 当前阶段
 
@@ -27,13 +27,14 @@
 
 **M5a 已完成并合并（PR #12，2026-12-02，main `aeeaaeb`）**：OpenJLPT 固定 commit 的 N1–N5 全量词表已导入数据层（N1 3,070 / N2 1,778 / N3 1,659 / N4 630 / N5 674 = 7,811）：原始快照存 `data/raw/`，归一化数据 `data/words/n1.json` ～ `n5.json`，`source-ids.json` 给出全部项目 ID → OpenJLPT source ID 映射；N5 历史 ID 原样保留并逐条核对（word/reading/meaning 全一致），N1–N4 用「级别 + source ID」确定性 ID（D-017）；metadata 改为稀疏 overlay（只存 12 条人工整理记录，jlptLevel 取词条自身 level；主 JS 包回到 236,541 B / gzip 49,744 B）；导入脚本 `npm run import-catalog` 离线可重复、结果逐字节一致（词表导入只读本地快照；注意 M3 既有的音频下载钩子在音频文件缺失时仍会联网，那是 M3 的既有行为、非 M5a 引入）。详见 `docs/full-catalog.md`。
 
-**M5b 已交付（PR 待审查，2026-12-02）**：五级各 **105** 个真正可玩词、共 **525**（门槛为各 100 / 共 500）。每个可玩词同时通过四道门：M5a 词条有效；Tofugu 固定 commit 音频下载 + ffmpeg 完整解码 + 时长/大小合格 + bytes/SHA-256 登记（声线按 D-020：基频不能可靠确认说话人，除历史已确认的 10 个男声外其余 515 个标 unknown；历史资产原样保留）；mask 合格；3 个 seed 关卡全部 validateLevel（含 replay）且每关 ≥ 30 箭头。机器可审计清单 `data/words/playable.json` 由验证结果自动生成，五级漏斗与排除原因见 `docs/m5b-report.md`，代表性棋盘 preview 在 `docs/m5b-previews/`。关卡改按需加载（`public/levels/<wordId>.json`，进入单词才 fetch；首页实测 0 关卡请求），主 JS 包 raw 159,608 B / gzip 46,678 B（小于 M5a）。glyph PNG 改构建期生成（prebuild）。测试 105 项全过（含 1,575 个关卡逐个 replay 重算）。核心规则、`src/core/`、进度 schema 未动；未做 M5c。
+**M5b 已完成并合并（PR #13 Squash 合并，2026-12-02，main `3c07c49`）**：五级各 **105** 个真正可玩词、共 **525**（门槛为各 100 / 共 500）。每个可玩词同时通过四道门：M5a 词条有效；Tofugu 固定 commit 音频下载 + ffmpeg 完整解码 + 时长/大小合格 + bytes/SHA-256 登记（声线按 D-020：基频不能可靠确认说话人，除历史已确认的 10 个男声外其余 515 个标 unknown；历史资产原样保留）；mask 合格；3 个 seed 关卡全部 validateLevel（含 replay）且每关 ≥ 30 箭头。机器可审计清单 `data/words/playable.json` 由验证结果自动生成，五级漏斗与排除原因见 `docs/m5b-report.md`，代表性棋盘 preview 在 `docs/m5b-previews/`。关卡改按需加载（`public/levels/<wordId>.json`，进入单词才 fetch；首页实测 0 关卡请求），主 JS 包 raw 159,608 B / gzip 46,678 B（小于 M5a）。glyph PNG 改构建期生成（prebuild）。测试 105 项全过（含 1,575 个关卡逐个 replay 重算）。核心规则、`src/core/`、进度 schema 未动。
+
+**M5c 已交付（PR 待审查，2026-12-02）**：欢乐游戏化改版。首页改为今日挑战主入口（默认 10 词，可选 5/10/20，进度条 + 开始/继续 + 重新抽取）、我的游戏库与成就收藏双入口、五张主题色冒险等级卡（收录/可玩/在库）；删除原「搜索全部单词」首页主入口与字典式词库页。个人游戏库（`src/app/library.ts` + 游戏库页）：每级可加入全部可玩词、随机 +10/+20、卡片式自己挑选（搜索辅助）、查看/移除、从库随机开局；只有 525 个 playable 可加入，成就词不进随机候选，等级随机开局自动入库。每日挑战（`src/app/daily.ts`）：只从游戏库抽词、本地日期快照、同日不变、跨天更新、显式重抽、完成按当天实际通关逐词计一次。通关遮罩三选择：继续练习 / 我已经记住了（唯一归档路径，D-010 不变）/ 稍后决定，并显示词、读音、释义与读音播放。成就收藏页：总数与分级计数、获得日期、游戏次数、单恢复与按级批量恢复、读音播放，恢复不删游戏记录。存档升级为 `remember.progress.v2`（`src/app/game-store.ts`，D-021）：gameProgress（含会话状态）/ gamePool / achievements / dailyChallenge / orphans 分开保存；v1 迁移规则——gameProgress 原样保留（未知 ID 入 orphans）、mastered→成就（不进游戏库）、learning→游戏库、未分类的 10 个 MVP 词默认入库；v1 键保留为备份、迁移幂等、写失败不覆盖原件。测试 126 项全过（新增迁移/游戏库/每日挑战 34 项；含 PR #14 审查修正：不可玩词的 v1 标记只入 orphans 不进游戏库/成就、v2 损坏先备份原文 `remember.progress.v2.corrupt` 再恢复）；本地构建 + 无头 Chrome 实测：迁移正确性、加入全部 N5、每日挑战真实通关两词并分别选「记住了」「稍后决定」、成就恢复、移动端 390×844 与 360×800 无横向溢出。主 JS raw 167,614 B / gzip 约 49.2 KB。iOS Safari 与真机音频仍未验收（无真机）。
 
 ## 下一步（按顺序）
 
-1. **M5b 审查与合并**：大脑审查本 PR 后由 symbi 授权合并；合并后生产自动部署，再核验五级入口与每级 playable 数量。
-2. **M5c**：完成欢乐游戏风格改版：个人游戏库、每日 10 词挑战、通关后的“继续练习 / 我已记住 / 稍后决定”、成就收藏。
-3. **公开试玩验收**：M5a～M5c 完成并部署后，核验五级入口和每级实际 playable 数量；在 Android Chrome / iOS Safari 做真实设备读音检查。
+1. **M5c 审查与合并**：大脑审查本 PR 后由 symbi 授权合并；合并后生产自动部署，再核验首页/游戏库/每日挑战/成就收藏与旧存档迁移。
+2. **公开试玩验收**：M5a～M5c 完成并部署后，核验五级入口和每级实际 playable 数量；在 Android Chrome / iOS Safari 做真实设备读音检查。
 4. **并行待办**：symbi 完成 M3 原有 Android/iOS 真机音频验收（该历史事项仍未完成，不能标成已验收）。
 
 ## 卡点 / 待确认
