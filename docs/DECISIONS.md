@@ -34,6 +34,8 @@
 
 - **D-021** 2026-12-02 / Muse 实现、待大脑审查（M5c 任务书）：**存档升级为 `remember.progress.v2`**（`src/app/game-store.ts`）：gameProgress（M4b 语义与活动会话机制不变）/ gamePool / achievements / dailyChallenge / orphans 分开保存。v1 迁移只在 v2 不存在时运行一次：gameProgress 原样保留（未知 ID 入 orphans 不丢弃）；reviewStatus.mastered → achievements（achievedAt 取原 updatedAt，绝不进 gamePool）；learning → gamePool——但仅限 playable 词：v1 词库页可给全部 674 个 N5 词标状态，不可玩词的标记原样保留在 orphans.reviewStatus，不进游戏库/成就（否则每日挑战会抽到无法启动的词）；v2 若不可解析，先把原始字节备份到 `remember.progress.v2.corrupt` 才允许用 v1 恢复覆盖，备份写失败则只在内存恢复、绝不动盘上原文（PR #14 审查修正）；未分类的 10 个 MVP playable 词默认加入首次 gamePool（新装同样播种，保证打开即可玩）；v1 键永久保留为备份，迁移幂等，v2 写失败不覆盖 v1。旧字典式词库页与 `setReviewStatus` 入口随 M5c 退役——掌握状态从此只有一个写入口：通关后用户亲手点「我已经记住了」（`markRemembered`），与 D-010 一致。每日挑战快照存本地日期 + wordIds + completedWordIds，只从当前 gamePool 抽词。
 
+- **D-022** 2026-12-02 / symbi 批准、大脑定义（M6 任务书，PR #15）：**英文优先 + 极简文案**：全部玩家可见 UI（导航、按钮、对话框、空状态、错误、aria 标签、About）使用简洁英文，统一词汇（Play / Continue / Reroll / Add / Remove / Library / Achievements / Remembered）；日语词汇与假名读音保持日语，释义保持英文；删除不帮助下一步行动的解释段落与冗余统计。功能、规则、音频、存档语义不变；世界地图等视觉大改版属 M8，不在 M6 范围。
+
 ## 待定
 
 - **P-001** App 还是小程序先做（D-004）

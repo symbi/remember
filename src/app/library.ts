@@ -34,7 +34,7 @@ export function addableWords(
 
 /**
  * Randomly pick up to `count` addable words of a level (for the
- * "随机加入 10 / 20 个" actions). Achieved and already-pooled words
+ * "Random +10 / +20" actions). Achieved and already-pooled words
  * are never picked.
  */
 export function pickRandomAddable(
