@@ -6,8 +6,9 @@
  * 1. the word is in the M5a full catalog (valid entry, correct level);
  * 2. a real Tofugu/WaniKani recording exists at the pinned commit,
  *    downloads, fully decodes (ffmpeg), and has sane bytes/duration;
- *    voice is recorded as male / female / unknown from median F0 with a
- *    conservative uncertain band (never force-classified);
+ *    voice is "unknown" unless historically confirmed (D-020: median
+ *    F0 cannot reliably identify the speaker, so it is kept only as
+ *    measurement data in the manifest, never as a label);
  * 3. its glyph mask has enough cells, and 3 seeded levels (offline
  *    generator, unchanged core rules) all validate via validateLevel
  *    (structure + mask + solution replay) with >= 30 arrows each.
@@ -122,9 +123,13 @@ function probeDurationSec(path: string): number {
 
 function decodesFully(path: string): boolean {
   try {
-    execFileSync("ffmpeg", ["-v", "error", "-i", path, "-f", "null", "-"], {
-      maxBuffer: 1 << 24,
-    });
+    // -xerror: any decode error fails the file (brain review) — a
+    // recoverable error must not count as a fully-decoded recording.
+    execFileSync(
+      "ffmpeg",
+      ["-v", "error", "-xerror", "-i", path, "-f", "null", "-"],
+      { maxBuffer: 1 << 24 },
+    );
     return true;
   } catch {
     return false;
@@ -175,13 +180,13 @@ function medianF0Hz(path: string): number | null {
   return f0s[Math.floor(f0s.length / 2)] as number;
 }
 
-/** Conservative voice classification: a wide uncertain band stays unknown. */
-function classifyVoice(f0: number | null): Voice {
-  if (f0 === null) return "unknown";
-  if (f0 < 145) return "male";
-  if (f0 > 175) return "female";
-  return "unknown";
-}
+/**
+ * Voice labelling policy (brain review, D-020): a single recording's
+ * fundamental frequency cannot reliably identify the speaker, so F0 is
+ * recorded as measurement data only and NEVER used to label a voice.
+ * Only the historically confirmed MVP assets keep their male label;
+ * every other asset is "unknown".
+ */
 
 async function loadUpstreamIndex(): Promise<Map<string, string>> {
   let paths: string[];
@@ -310,7 +315,7 @@ async function main(): Promise<void> {
       voice = manifest.assets[historicalAsset]?.voice ?? "male";
     } else {
       f0Hz = medianF0Hz(local);
-      voice = classifyVoice(f0Hz);
+      voice = "unknown";
       audioAssetId = `tofugu-${word.text}-${word.reading}-${voice}`;
     }
 

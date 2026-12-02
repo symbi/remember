@@ -1,7 +1,7 @@
 # M5b 报告 — 五级可玩词构建结果
 
 生成：`scripts/build-playable.ts`。词表 OpenJLPT `0d1d3410bec90bd4098a7c72de820543cb4f707c`；音频 tofugu/japanese-vocabulary-pronunciation-audio `9725e0e7d628ab616e8b14e126d3daa33eba8d36`（CC BY-SA 4.0）。
-可玩 = 词条有效 + 音频下载/解码/时长/大小合格 + mask 合格 + 3 个 seed 关卡全部 validateLevel（含 replay）且每关 ≥ 30 箭头。声线按基频中位数保守分类（<145 Hz male，>175 Hz female，之间 unknown，不强行归类）。
+可玩 = 词条有效 + 音频下载/解码/时长/大小合格 + mask 合格 + 3 个 seed 关卡全部 validateLevel（含 replay）且每关 ≥ 30 箭头。声线标注遵循 D-020：单条录音的基频不能可靠确认说话人身份，故除历史已确认的 10 个 MVP 男声外，其余一律标 unknown（基频只作为测量数据保存在 manifest，不作标注依据）。
 
 | 级别 | 词库 | MP3 候选 | 已处理 | 音频合格 | mask 合格 | 关卡合格 | 最终 playable |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -45,7 +45,7 @@
 ## 音频汇总
 
 - 实际使用音频：525 个（与 playable 词一一对应），全部来自固定上游 commit，逐个通过 ffmpeg 完整解码、时长（0.2–5 s）与大小（≤ 500 KB）检查，manifest 登记 bytes 与 SHA-256，下载脚本按 bytes + SHA-256 双重校验恢复。
-- 声线分布：male 163 / female 349 / unknown 13（基频中位数保守分类，中间带不归类；历史 10 个 MVP 男声资产 id/src/voice 原样保留）。
+- 声线分布：male 10（历史 MVP 已确认资产）/ unknown 515。第一轮审查指出基频阈值不足以区分 Kenichi 与 Kyoko，已按 D-020 修正：其余录音只有能可靠确认时才标 male/female，目前一律 unknown；这不影响任何词的 playable 资格。
 - 署名：Tofugu、WaniKani（CC BY-SA 4.0），见 LICENSES.md 与应用 About。
 
 ## 性能与懒加载验证
@@ -62,3 +62,4 @@
 ## 验证
 
 - `tests/playable.test.ts` 从磁盘工件重算全部数字：五级计数、词条一致性、音频 bytes/SHA-256/时长、1,575 个关卡逐个 validateLevel + replay + ≥30 箭头、抽样关卡重生成与提交文件逐字节一致、MVP10 资产兼容、M5a 目录测试保持通过。
+- 审查修正（第二轮）：压缩 mask（"0"/"1" 字符串行）在测试中必须先解码为 boolean 再传 validateLevel——初版测试误把字符串行直接传入，"0" 在 JS 中为 truthy 使笔画检查失效；已修正，并用变异验证证明测试有效（真实 mask 0 错误、反转 mask 每关 210+ 错误、旧写法 0 错误即空转）。流水线的 ffmpeg 解码检查已加 `-xerror` 严格退出。

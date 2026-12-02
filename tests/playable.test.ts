@@ -196,11 +196,17 @@ describe("playable levels integrity", () => {
     it(`${level}: every playable level validates, replays and has >= 30 arrows`, () => {
       const entries = playable.words.filter((w) => w.level === level);
       for (const entry of entries) {
-        const maskFile = JSON.parse(readFileSync(entry.mask, "utf8")) as {
+        const maskRaw = JSON.parse(readFileSync(entry.mask, "utf8")) as {
           wordId: string;
-          mask: boolean[][];
+          // Compact storage: rows of "0"/"1" characters. These MUST be
+          // decoded to booleans before validateLevel — a "0" string is
+          // truthy and would make the mask check vacuous (brain review).
+          mask: string[];
         };
-        expect(maskFile.wordId).toBe(entry.wordId);
+        expect(maskRaw.wordId).toBe(entry.wordId);
+        const maskFile = {
+          mask: maskRaw.mask.map((row) => [...row].map((c) => c === "1")),
+        };
         const levels = JSON.parse(
           readFileSync(`public/${entry.levelsFile}`, "utf8"),
         ) as Level[];
