@@ -10,13 +10,15 @@
  * - destination: public/audio/<entry.src>
  * - source: raw.githubusercontent.com/tofugu/
  *   japanese-vocabulary-pronunciation-audio/<PINNED_COMMIT>/<upstreamFile>
- * - an existing file whose byte size matches the manifest is skipped
- * - a downloaded file whose byte size differs from the manifest fails
- *   the run with a clear error
+ * - an existing file is skipped only when its byte size AND its
+ *   SHA-256 (when the manifest carries one) both match the manifest
+ * - a downloaded file whose byte size or SHA-256 differs from the
+ *   manifest fails the run with a clear error
  *
  * No ffmpeg/ffprobe and no pitch analysis here — provenance, licensing
  * and voice selection were settled by scripts/fetch-audio.ts.
  */
+import { createHash } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -33,6 +35,17 @@ interface ManifestEntry {
   src: string;
   upstreamFile: string;
   bytes: number;
+  sha256?: string;
+}
+
+function sha256(data: Buffer): string {
+  return createHash("sha256").update(data).digest("hex");
+}
+
+function matchesManifest(path: string, entry: ManifestEntry): boolean {
+  if (statSync(path).size !== entry.bytes) return false;
+  if (entry.sha256 === undefined) return true;
+  return sha256(readFileSync(path)) === entry.sha256;
 }
 
 async function main(): Promise<void> {
@@ -47,7 +60,7 @@ async function main(): Promise<void> {
   let skipped = 0;
   for (const [audioAssetId, entry] of entries) {
     const dest = `public/audio/${entry.src}`;
-    if (existsSync(dest) && statSync(dest).size === entry.bytes) {
+    if (existsSync(dest) && matchesManifest(dest, entry)) {
       skipped += 1;
       continue;
     }
@@ -63,6 +76,9 @@ async function main(): Promise<void> {
       throw new Error(
         `size mismatch for ${audioAssetId}: got ${data.length} bytes, manifest expects ${entry.bytes}`,
       );
+    }
+    if (entry.sha256 !== undefined && sha256(data) !== entry.sha256) {
+      throw new Error(`sha256 mismatch for ${audioAssetId}`);
     }
     mkdirSync(dirname(dest), { recursive: true });
     writeFileSync(dest, data);

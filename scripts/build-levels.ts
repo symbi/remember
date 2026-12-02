@@ -37,7 +37,12 @@ const MIN_ARROWS = 30;
 
 interface MaskFile {
   wordId: string;
-  mask: boolean[][];
+  /** Rows as "0"/"1" strings (compact storage format). */
+  mask: string[];
+}
+
+function decodeMask(file: MaskFile): boolean[][] {
+  return file.mask.map((row) => [...row].map((c) => c === "1"));
 }
 
 const words = JSON.parse(readFileSync("data/words/n5.json", "utf8")) as Word[];
@@ -56,9 +61,9 @@ console.log("| --- | --- | --- | --- | --- |");
 for (const id of candidateIds) {
   const word = byId.get(id);
   if (word === undefined) throw new Error(`candidate ${id} not in word list`);
-  const { mask } = JSON.parse(
-    readFileSync(`data/masks/${id}.json`, "utf8"),
-  ) as MaskFile;
+  const mask = decodeMask(
+    JSON.parse(readFileSync(`data/masks/${id}.json`, "utf8")) as MaskFile,
+  );
   const buildWith = (params: typeof PARAMS) =>
     SEEDS.map((seed) => {
       const level = generateLevel({ mask, seed, params });

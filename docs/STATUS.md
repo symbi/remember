@@ -2,7 +2,7 @@
 
 > 谁最后动手，谁更新这个文件。保持简短、保持最新。
 
-**最后更新**：2026-12-02（M5 产品重设计与公开试玩门槛确定）
+**最后更新**：2026-12-02（M5b 已交付 PR 待审查：五级各 105 个真正可玩词，共 525）
 
 ## 当前阶段
 
@@ -25,15 +25,16 @@
 
 原始 MVP（10 个 N5 词）已完成。面向朋友公开试玩的下一版门槛：N1、N2、N3、N4、N5 每一级至少 100 个真正可玩的词（至少 500 个），每个词都有可解关卡和可用授权读音；并完成个人游戏库、每日挑战和成就收藏的新体验。完整产品方向见 docs/PRODUCT-EXPERIENCE.md。
 
-**M5a 已交付（PR 待审查，2026-12-02）**：OpenJLPT 固定 commit 的 N1–N5 全量词表已导入数据层（N1 3,070 / N2 1,778 / N3 1,659 / N4 630 / N5 674 = 7,811）：原始快照存 `data/raw/`，归一化数据 `data/words/n1.json` ～ `n5.json`，`source-ids.json` 给出全部项目 ID → OpenJLPT source ID 映射；N5 历史 ID 原样保留并逐条核对（word/reading/meaning 全一致），N1–N4 用「级别 + source ID」确定性 ID（D-017）；metadata 改为稀疏 overlay（只存 12 条人工整理记录，jlptLevel 取词条自身 level；主 JS 包回到 236,541 B / gzip 49,744 B）；导入脚本 `npm run import-catalog` 离线可重复、结果逐字节一致（词表导入只读本地快照；注意 M3 既有的音频下载钩子在音频文件缺失时仍会联网，那是 M3 的既有行为、非 M5a 引入）。测试 92 项全过。**收录 ≠ 可玩**：可玩词仍是 10 个，UI 行为与 M4c 完全一致；扩大可玩数量是 M5b。详见 `docs/full-catalog.md`。
+**M5a 已完成并合并（PR #12，2026-12-02，main `aeeaaeb`）**：OpenJLPT 固定 commit 的 N1–N5 全量词表已导入数据层（N1 3,070 / N2 1,778 / N3 1,659 / N4 630 / N5 674 = 7,811）：原始快照存 `data/raw/`，归一化数据 `data/words/n1.json` ～ `n5.json`，`source-ids.json` 给出全部项目 ID → OpenJLPT source ID 映射；N5 历史 ID 原样保留并逐条核对（word/reading/meaning 全一致），N1–N4 用「级别 + source ID」确定性 ID（D-017）；metadata 改为稀疏 overlay（只存 12 条人工整理记录，jlptLevel 取词条自身 level；主 JS 包回到 236,541 B / gzip 49,744 B）；导入脚本 `npm run import-catalog` 离线可重复、结果逐字节一致（词表导入只读本地快照；注意 M3 既有的音频下载钩子在音频文件缺失时仍会联网，那是 M3 的既有行为、非 M5a 引入）。详见 `docs/full-catalog.md`。
+
+**M5b 已交付（PR 待审查，2026-12-02）**：五级各 **105** 个真正可玩词、共 **525**（门槛为各 100 / 共 500）。每个可玩词同时通过四道门：M5a 词条有效；Tofugu 固定 commit 音频下载 + ffmpeg 完整解码 + 时长/大小合格 + bytes/SHA-256 登记（声线按 D-020：基频不能可靠确认说话人，除历史已确认的 10 个男声外其余 515 个标 unknown；历史资产原样保留）；mask 合格；3 个 seed 关卡全部 validateLevel（含 replay）且每关 ≥ 30 箭头。机器可审计清单 `data/words/playable.json` 由验证结果自动生成，五级漏斗与排除原因见 `docs/m5b-report.md`，代表性棋盘 preview 在 `docs/m5b-previews/`。关卡改按需加载（`public/levels/<wordId>.json`，进入单词才 fetch；首页实测 0 关卡请求），主 JS 包 raw 159,608 B / gzip 46,678 B（小于 M5a）。glyph PNG 改构建期生成（prebuild）。测试 105 项全过（含 1,575 个关卡逐个 replay 重算）。核心规则、`src/core/`、进度 schema 未动；未做 M5c。
 
 ## 下一步（按顺序）
 
-1. **M5a**：导入 OpenJLPT N1–N5 完整参考词表（7,811 词），保留 N5 旧 ID 和所有现有进度引用。
-2. **M5b**：为 N1–N5 每一级准备至少 100 个真正可玩的词（至少 500 个），每个词都必须有通过验证的关卡和可用授权读音。
-3. **M5c**：完成欢乐游戏风格改版：个人游戏库、每日 10 词挑战、通关后的“继续练习 / 我已记住 / 稍后决定”、成就收藏。
-4. **公开试玩验收**：M5a～M5c 完成并部署后，核验五级入口和每级实际 playable 数量；在 Android Chrome / iOS Safari 做真实设备读音检查。
-5. **并行待办**：symbi 完成 M3 原有 Android/iOS 真机音频验收（该历史事项仍未完成，不能标成已验收）。
+1. **M5b 审查与合并**：大脑审查本 PR 后由 symbi 授权合并；合并后生产自动部署，再核验五级入口与每级 playable 数量。
+2. **M5c**：完成欢乐游戏风格改版：个人游戏库、每日 10 词挑战、通关后的“继续练习 / 我已记住 / 稍后决定”、成就收藏。
+3. **公开试玩验收**：M5a～M5c 完成并部署后，核验五级入口和每级实际 playable 数量；在 Android Chrome / iOS Safari 做真实设备读音检查。
+4. **并行待办**：symbi 完成 M3 原有 Android/iOS 真机音频验收（该历史事项仍未完成，不能标成已验收）。
 
 ## 卡点 / 待确认
 

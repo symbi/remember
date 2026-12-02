@@ -1,6 +1,20 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { WORDS, PLAYABLE_IDS, levelsFor } from "../src/app/data";
+import { WORDS, PLAYABLE_IDS } from "../src/app/data";
+
+/** Levels live in public/levels since M5b (lazy-loaded at runtime). */
+function levelCount(wordId: string): number {
+  return (
+    JSON.parse(
+      readFileSync(`public/levels/${wordId}.json`, "utf8"),
+    ) as unknown[]
+  ).length;
+}
+
+/** PLAYABLE_IDS spans all levels since M5b; the library is N5-only. */
+const N5_PLAYABLE_IDS = new Set(
+  [...PLAYABLE_IDS].filter((id) => id.startsWith("n5-")),
+);
 import {
   buildRows,
   computeHomeStats,
@@ -48,10 +62,10 @@ describe("library rows and home stats", () => {
   it("builds one row per library word (674), playable is a small subset", () => {
     const rows = buildRows(WORDS, emptyProgress(), PLAYABLE_IDS);
     expect(rows.length).toBe(674);
-    expect(rows.filter((r) => r.playable).length).toBe(PLAYABLE_IDS.size);
+    expect(rows.filter((r) => r.playable).length).toBe(N5_PLAYABLE_IDS.size);
     // Playable is grounded in real level data, not in audio presence.
-    for (const id of PLAYABLE_IDS) {
-      expect(levelsFor(id).length, id).toBeGreaterThan(0);
+    for (const id of N5_PLAYABLE_IDS) {
+      expect(levelCount(id), id).toBeGreaterThan(0);
     }
   });
 
@@ -59,7 +73,7 @@ describe("library rows and home stats", () => {
     const rows = buildRows(WORDS, sampleProgress(), PLAYABLE_IDS);
     const stats = computeHomeStats(rows);
     expect(stats.totalWords).toBe(674);
-    expect(stats.playableCount).toBe(PLAYABLE_IDS.size);
+    expect(stats.playableCount).toBe(N5_PLAYABLE_IDS.size);
     expect(stats.playedPlayable).toBe(2);
     expect(stats.clearedPlayable).toBe(1);
     // mastered counts the user's manual marks across the whole library.
@@ -107,10 +121,10 @@ describe("search and filters", () => {
 
   it("filters by playability", () => {
     const playable = filterRows(rows, filters({ playable: "playable" }));
-    expect(playable.length).toBe(PLAYABLE_IDS.size);
+    expect(playable.length).toBe(N5_PLAYABLE_IDS.size);
     expect(playable.every((r) => r.playable)).toBe(true);
     const unplayable = filterRows(rows, filters({ playable: "unplayable" }));
-    expect(unplayable.length).toBe(674 - PLAYABLE_IDS.size);
+    expect(unplayable.length).toBe(674 - N5_PLAYABLE_IDS.size);
     expect(unplayable.every((r) => !r.playable)).toBe(true);
   });
 
@@ -163,7 +177,7 @@ describe("random playable pick", () => {
       const id = pickRandomPlayableId(rows, () => probe);
       expect(id, `rng ${probe}`).not.toBeNull();
       expect(PLAYABLE_IDS.has(id as string)).toBe(true);
-      expect(levelsFor(id as string).length).toBeGreaterThan(0);
+      expect(levelCount(id as string)).toBeGreaterThan(0);
     }
   });
 

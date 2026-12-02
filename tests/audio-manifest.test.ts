@@ -34,16 +34,24 @@ const manifest = JSON.parse(
 const mvp10 = JSON.parse(
   readFileSync("data/words/mvp10.json", "utf8"),
 ) as string[];
+// M5b: the manifest now covers every playable word (all levels); the
+// MVP10 entries remain a subset with unchanged ids/voices.
+const playable = JSON.parse(
+  readFileSync("data/words/playable.json", "utf8"),
+) as { words: Array<{ wordId: string }> };
 
 describe("audio manifest v2", () => {
   it("is version 2 with assets and wordAudio sections", () => {
     expect(manifest.version).toBe(2);
-    expect(Object.keys(manifest.assets).length).toBe(mvp10.length);
-    expect(Object.keys(manifest.wordAudio).sort()).toEqual([...mvp10].sort());
+    expect(Object.keys(manifest.assets).length).toBe(playable.words.length);
+    expect(Object.keys(manifest.wordAudio).sort()).toEqual(
+      playable.words.map((w) => w.wordId).sort(),
+    );
+    for (const id of mvp10) expect(manifest.wordAudio[id], id).toBeDefined();
   });
 
   it("audio asset ids are decoupled from word ids", () => {
-    const wordIds = new Set(mvp10);
+    const wordIds = new Set(playable.words.map((w) => w.wordId));
     for (const audioAssetId of Object.keys(manifest.assets)) {
       expect(wordIds.has(audioAssetId), audioAssetId).toBe(false);
     }
@@ -67,8 +75,8 @@ describe("audio manifest v2", () => {
       const path = `public/audio/${entry.src}`;
       expect(existsSync(path), `${audioAssetId} -> ${path}`).toBe(true);
       expect(statSync(path).size, `${audioAssetId} size`).toBe(entry.bytes);
-      expect(entry.bytes, `${audioAssetId} under 200 KB`).toBeLessThan(
-        200 * 1024,
+      expect(entry.bytes, `${audioAssetId} under 500 KB`).toBeLessThan(
+        500 * 1024,
       );
     }
   });
@@ -76,11 +84,17 @@ describe("audio manifest v2", () => {
   it("every asset respects the duration limit and carries provenance", () => {
     for (const entry of Object.values(manifest.assets)) {
       expect(entry.durationSec).toBeGreaterThan(0);
-      expect(entry.durationSec).toBeLessThanOrEqual(3);
-      expect(entry.voice).toBe("male");
+      // M5b gate: single-word recordings, <= 5 s (M3's MVP cap was 3 s).
+      expect(entry.durationSec).toBeLessThanOrEqual(5);
+      expect(["male", "female", "unknown"]).toContain(entry.voice);
       expect(entry.source).toBe("tofugu");
       expect(entry.license).toBe("CC-BY-SA-4.0");
       expect(entry.upstreamFile).toMatch(/^lib\/mp3\/.+\.mp3$/);
+    }
+    // The historical MVP assets keep their verified male voice.
+    for (const id of mvp10) {
+      const assetId = manifest.wordAudio[id] as string;
+      expect(manifest.assets[assetId]?.voice, id).toBe("male");
     }
   });
 });

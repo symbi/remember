@@ -28,6 +28,10 @@
 
 - **D-018** 2026-12-02 / 大脑审查（M5a PR #12）：**metadata overlay 必须稀疏**：只存储带人工整理值（priority / scenes）的词条，不为无标注词生成默认记录；`jlptLevel` 一律取词条自身的 `level` 字段，不在 overlay 中重复保存；未命中 overlay 时运行时返回默认值。此决定取代 D-017 中「overlay 扩展到全量 7,811 词」的实现方式（全量默认记录使主 JS 包从 274 KB 膨胀到 724 KB；稀疏化后 236,541 B / gzip 49,744 B）。
 
+- **D-019** 2026-12-02 / Muse 实现、待大脑审查（M5b 任务书）：**可玩清单与关卡按需加载**：唯一可玩清单 `data/words/playable.json` 只能由 `scripts/build-playable.ts` 从实际验证通过的工件生成（词条 + 音频解码/时长/大小/SHA-256 + mask + 3 seed 关卡 validateLevel/replay/≥30 箭头，四门全过才计入），不得人工填写数量；声线按基频中位数保守分类（<145 Hz male、>175 Hz female、中间带 unknown），不强行归类。【此句的声线分类规则已被 D-020 取代，见下。】关卡文件自 M5b 起放 `public/levels/<wordId>.json` 并在进入单词时按需 fetch（取代 data.ts 的 eager glob 打包；旧 `data/levels/` 删除，12 个历史候选词的关卡重生成结果逐字节一致）；应用只打包紧凑索引 `playable-index.json`。glyph PNG 为构建期产物（prebuild 生成，不经 git）。理由：D-014 的门槛必须可机器审计，且 500+ 关卡不能进首屏 JS。
+
+- **D-020** 2026-12-02 / 大脑审查（M5b PR #13）：**声线标注不得以基频推断说话人身份**：单条录音的基频中位数不能可靠区分 Kenichi 与 Kyoko，故 M5b 新增录音一律标 `unknown`（基频只作为测量数据保存在 manifest，不作标注依据）；只有 M3 已确认的 10 个 MVP 男声资产保留 male 标注。此决定收紧 D-016 的执行口径（D-016 的「无法确认时标 unknown」以本决定为准：基频分类不构成「确认」），并**取代 D-019 中以基频中位数分类声线的规则**（D-019 的其余部分——可玩清单生成、关卡按需加载、紧凑索引、glyph 构建期生成——继续有效）。声线标注不影响 playable 资格。
+
 ## 待定
 
 - **P-001** App 还是小程序先做（D-004）
