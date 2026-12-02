@@ -1,0 +1,485 @@
+/**
+ * Game store v2 (M5c): the single local save for the game library,
+ * achievements and daily challenge, alongside the M4b game history.
+ *
+ * Stored under `remember.progress.v2` as JSON:
+ * {
+ *   v: 2,
+ *   gameProgress: { [wordId]: { gamesPlayed, clears, lastPlayedAt,
+ *                               lastClearedAt, session? } },
+ *   gamePool:     { [wordId]: { addedAt } },
+ *   achievements: { [wordId]: { achievedAt } },
+ *   dailyChallenge: { v, dateKey, size, wordIds, completedWordIds } | null,
+ *   orphans: { gameProgress: {...}, reviewStatus: {...} }
+ * }
+ *
+ * Migration from `remember.progress.v1` (M4b) runs once, the first
+ * time v2 is loaded and no v2 data exists:
+ * - every v1 gameProgress entry is preserved verbatim (including the
+ *   internal active-session state) — entries whose word id is not in
+ *   the known catalog go to `orphans` instead of being dropped;
+ * - v1 reviewStatus "mastered" becomes an achievement (achievedAt =
+ *   the review's updatedAt, the moment the user marked it);
+ * - v1 reviewStatus "learning" joins the game pool;
+ * - the 10 historical MVP playable words that were neither mastered
+ *   nor learning seed the first game pool, so returning players (and
+ *   fresh installs) always have something to play;
+ * - the v1 key is NEVER modified or deleted: it stays as the backup.
+ *   Migration is idempotent — once v2 exists it is loaded as-is, and
+ *   if writing v2 fails the v1 data is still intact for a retry.
+ *
+ * D-010 still holds: clearing a game never changes achievements or
+ * review state. A word enters achievements ONLY through the explicit
+ * markRemembered() call behind the "我已经记住了" button.
+ *
+ * Corrupt or malformed stored data degrades section by section; the
+ * game must always stay playable.
+ */
+
+import {
+  parseProgress,
+  PROGRESS_KEY,
+  type WordGameProgress,
+  type WordReview,
+} from "./progress";
+import type { StorageLike } from "./settings";
+
+export { type StorageLike };
+
+export const STORE_KEY = "remember.progress.v2";
+
+export interface PoolEntry {
+  addedAt: number;
+}
+
+export interface AchievementEntry {
+  /** Epoch ms when the user confirmed "我已经记住了" (or, for v1
+   * migrations, when they marked the word mastered). */
+  achievedAt: number;
+}
+
+export interface DailyChallenge {
+  v: 1;
+  /** Local calendar date the snapshot belongs to, "YYYY-MM-DD". */
+  dateKey: string;
+  /** Requested size (5 / 10 / 20); wordIds may be shorter when the
+   * game pool is smaller. */
+  size: number;
+  wordIds: string[];
+  completedWordIds: string[];
+}
+
+export interface OrphanRecords {
+  gameProgress: Record<string, WordGameProgress>;
+  reviewStatus: Record<string, WordReview>;
+}
+
+export interface StoreData {
+  v: 2;
+  gameProgress: Record<string, WordGameProgress>;
+  gamePool: Record<string, PoolEntry>;
+  achievements: Record<string, AchievementEntry>;
+  dailyChallenge: DailyChallenge | null;
+  orphans: OrphanRecords;
+}
+
+interface StoredWordGameProgress extends WordGameProgress {
+  session?: { token: string; clearCounted: boolean };
+}
+
+export function emptyStore(): StoreData {
+  return {
+    v: 2,
+    gameProgress: {},
+    gamePool: {},
+    achievements: {},
+    dailyChallenge: null,
+    orphans: { gameProgress: {}, reviewStatus: {} },
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isTimestamp(value: unknown): value is number | null {
+  return (
+    value === null || (typeof value === "number" && Number.isFinite(value))
+  );
+}
+
+function parseStoredGameProgress(
+  value: unknown,
+): StoredWordGameProgress | null {
+  if (!isRecord(value)) return null;
+  const { gamesPlayed, clears, lastPlayedAt, lastClearedAt, session } = value;
+  if (
+    typeof gamesPlayed !== "number" ||
+    !Number.isInteger(gamesPlayed) ||
+    gamesPlayed < 0 ||
+    typeof clears !== "number" ||
+    !Number.isInteger(clears) ||
+    clears < 0 ||
+    !isTimestamp(lastPlayedAt) ||
+    !isTimestamp(lastClearedAt)
+  ) {
+    return null;
+  }
+  const parsed: StoredWordGameProgress = {
+    gamesPlayed,
+    clears,
+    lastPlayedAt,
+    lastClearedAt,
+  };
+  if (
+    isRecord(session) &&
+    typeof session.token === "string" &&
+    typeof session.clearCounted === "boolean"
+  ) {
+    parsed.session = {
+      token: session.token,
+      clearCounted: session.clearCounted,
+    };
+  }
+  return parsed;
+}
+
+function parseDaily(value: unknown): DailyChallenge | null {
+  if (!isRecord(value) || value.v !== 1) return null;
+  const { dateKey, size, wordIds, completedWordIds } = value;
+  if (
+    typeof dateKey !== "string" ||
+    typeof size !== "number" ||
+    !Number.isInteger(size) ||
+    size <= 0 ||
+    !Array.isArray(wordIds) ||
+    !Array.isArray(completedWordIds) ||
+    !wordIds.every((id) => typeof id === "string") ||
+    !completedWordIds.every((id) => typeof id === "string")
+  ) {
+    return null;
+  }
+  const ids = [...new Set(wordIds as string[])];
+  return {
+    v: 1,
+    dateKey,
+    size,
+    wordIds: ids,
+    completedWordIds: [
+      ...new Set(
+        (completedWordIds as string[]).filter((id) => ids.includes(id)),
+      ),
+    ],
+  };
+}
+
+/** Parse stored v2 JSON; unusable sections degrade to empty. */
+export function parseStore(raw: string | null): StoreData | null {
+  if (raw === null) return null;
+  try {
+    const data: unknown = JSON.parse(raw);
+    if (!isRecord(data) || data.v !== 2) return null;
+    const result = emptyStore();
+    if (isRecord(data.gameProgress)) {
+      for (const [wordId, entry] of Object.entries(data.gameProgress)) {
+        const parsed = parseStoredGameProgress(entry);
+        if (parsed !== null) result.gameProgress[wordId] = parsed;
+      }
+    }
+    if (isRecord(data.gamePool)) {
+      for (const [wordId, entry] of Object.entries(data.gamePool)) {
+        if (isRecord(entry) && typeof entry.addedAt === "number") {
+          result.gamePool[wordId] = { addedAt: entry.addedAt };
+        }
+      }
+    }
+    if (isRecord(data.achievements)) {
+      for (const [wordId, entry] of Object.entries(data.achievements)) {
+        if (isRecord(entry) && typeof entry.achievedAt === "number") {
+          result.achievements[wordId] = { achievedAt: entry.achievedAt };
+        }
+      }
+    }
+    result.dailyChallenge = parseDaily(data.dailyChallenge);
+    if (isRecord(data.orphans)) {
+      if (isRecord(data.orphans.gameProgress)) {
+        for (const [wordId, entry] of Object.entries(
+          data.orphans.gameProgress,
+        )) {
+          const parsed = parseStoredGameProgress(entry);
+          if (parsed !== null) result.orphans.gameProgress[wordId] = parsed;
+        }
+      }
+      if (isRecord(data.orphans.reviewStatus)) {
+        for (const [wordId, entry] of Object.entries(
+          data.orphans.reviewStatus,
+        )) {
+          if (
+            isRecord(entry) &&
+            typeof entry.status === "string" &&
+            typeof entry.updatedAt === "number"
+          ) {
+            result.orphans.reviewStatus[wordId] = {
+              status: entry.status as WordReview["status"],
+              updatedAt: entry.updatedAt,
+            };
+          }
+        }
+      }
+    }
+    return result;
+  } catch {
+    return null;
+  }
+}
+
+/* ---------------- migration ---------------- */
+
+export interface MigrationContext {
+  /** Word ids that exist in the current catalog (any level). */
+  knownWordIds: ReadonlySet<string>;
+  /** The 10 historical MVP playable word ids. */
+  mvpWordIds: readonly string[];
+  now: number;
+}
+
+/**
+ * Build a v2 store from a raw v1 payload. Pure and idempotent in
+ * effect: the same v1 input always produces the same v2 output, and
+ * the caller writes v2 only when no v2 exists yet.
+ */
+export function migrateFromV1(
+  rawV1: string | null,
+  ctx: MigrationContext,
+): StoreData {
+  const store = emptyStore();
+  const v1 = parseProgress(rawV1);
+  for (const [wordId, entry] of Object.entries(v1.gameProgress)) {
+    if (ctx.knownWordIds.has(wordId)) {
+      store.gameProgress[wordId] = entry;
+    } else {
+      store.orphans.gameProgress[wordId] = entry;
+    }
+  }
+  for (const [wordId, review] of Object.entries(v1.reviewStatus)) {
+    if (!ctx.knownWordIds.has(wordId)) {
+      store.orphans.reviewStatus[wordId] = review;
+      continue;
+    }
+    if (review.status === "mastered") {
+      store.achievements[wordId] = { achievedAt: review.updatedAt };
+    } else if (review.status === "learning") {
+      store.gamePool[wordId] = { addedAt: review.updatedAt };
+    }
+  }
+  // Seed the first game pool with the MVP words the user has not
+  // already classified, so there is always something to play.
+  for (const wordId of ctx.mvpWordIds) {
+    if (
+      ctx.knownWordIds.has(wordId) &&
+      store.achievements[wordId] === undefined &&
+      store.gamePool[wordId] === undefined
+    ) {
+      store.gamePool[wordId] = { addedAt: ctx.now };
+    }
+  }
+  return store;
+}
+
+/* ---------------- load / save ---------------- */
+
+function defaultStorage(): StorageLike | null {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Load the v2 store, migrating from v1 on first use. The v1 key is
+ * left untouched as the backup. When storage is unavailable or the
+ * migration write fails, an in-memory store is returned and nothing
+ * is overwritten.
+ */
+export function loadStore(
+  ctx: MigrationContext,
+  storage: StorageLike | null = defaultStorage(),
+): StoreData {
+  if (storage === null) return migrateFromV1(null, ctx);
+  let rawV2: string | null = null;
+  try {
+    rawV2 = storage.getItem(STORE_KEY);
+  } catch {
+    return migrateFromV1(null, ctx);
+  }
+  const existing = parseStore(rawV2);
+  if (existing !== null) return existing;
+  let rawV1: string | null = null;
+  try {
+    rawV1 = storage.getItem(PROGRESS_KEY);
+  } catch {
+    rawV1 = null;
+  }
+  const migrated = migrateFromV1(rawV1, ctx);
+  saveStore(migrated, storage);
+  return migrated;
+}
+
+/** Persist; returns false (never throws) when storage is unavailable. */
+export function saveStore(
+  data: StoreData,
+  storage: StorageLike | null = defaultStorage(),
+): boolean {
+  if (storage === null) return false;
+  try {
+    storage.setItem(STORE_KEY, JSON.stringify(data));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/* ---------------- game history (same rules as M4b) ---------------- */
+
+export function getGameProgress(
+  data: StoreData,
+  wordId: string,
+): WordGameProgress {
+  const entry = data.gameProgress[wordId];
+  if (entry === undefined) {
+    return {
+      gamesPlayed: 0,
+      clears: 0,
+      lastPlayedAt: null,
+      lastClearedAt: null,
+    };
+  }
+  const { gamesPlayed, clears, lastPlayedAt, lastClearedAt } = entry;
+  return { gamesPlayed, clears, lastPlayedAt, lastClearedAt };
+}
+
+let tokenCounter = 0;
+
+export function newSessionToken(): string {
+  const cryptoObj = (globalThis as { crypto?: Crypto }).crypto;
+  if (cryptoObj && typeof cryptoObj.randomUUID === "function") {
+    return cryptoObj.randomUUID();
+  }
+  tokenCounter += 1;
+  return `s-${Date.now().toString(36)}-${tokenCounter}-${Math.floor(
+    Math.random() * 0xffffffff,
+  ).toString(36)}`;
+}
+
+/** Same active-session mechanism as M4b progress.ts — see its header. */
+export function recordGameStart(
+  data: StoreData,
+  wordId: string,
+  now: number,
+  sessionToken: string,
+): StoreData {
+  const stored = data.gameProgress as Record<string, StoredWordGameProgress>;
+  const prev = stored[wordId];
+  stored[wordId] = {
+    gamesPlayed: (prev?.gamesPlayed ?? 0) + 1,
+    clears: prev?.clears ?? 0,
+    lastPlayedAt: now,
+    lastClearedAt: prev?.lastClearedAt ?? null,
+    session: { token: sessionToken, clearCounted: false },
+  };
+  return data;
+}
+
+/** Counts a clear only for the active, not-yet-counted session. */
+export function recordGameClear(
+  data: StoreData,
+  wordId: string,
+  sessionToken: string,
+  now: number,
+): StoreData {
+  const stored = data.gameProgress as Record<string, StoredWordGameProgress>;
+  const prev = stored[wordId];
+  if (
+    prev?.session === undefined ||
+    prev.session.token !== sessionToken ||
+    prev.session.clearCounted
+  ) {
+    return data;
+  }
+  stored[wordId] = {
+    gamesPlayed: prev.gamesPlayed,
+    clears: prev.clears + 1,
+    lastPlayedAt: prev.lastPlayedAt,
+    lastClearedAt: now,
+    session: { token: sessionToken, clearCounted: true },
+  };
+  return data;
+}
+
+/* ---------------- game pool ---------------- */
+
+export function isInPool(data: StoreData, wordId: string): boolean {
+  return data.gamePool[wordId] !== undefined;
+}
+
+export function isAchieved(data: StoreData, wordId: string): boolean {
+  return data.achievements[wordId] !== undefined;
+}
+
+/** Add words to the pool. Achieved words and duplicates are skipped. */
+export function addToPool(
+  data: StoreData,
+  wordIds: readonly string[],
+  now: number,
+): StoreData {
+  for (const wordId of wordIds) {
+    if (isAchieved(data, wordId)) continue;
+    if (data.gamePool[wordId] === undefined) {
+      data.gamePool[wordId] = { addedAt: now };
+    }
+  }
+  return data;
+}
+
+export function removeFromPool(data: StoreData, wordId: string): StoreData {
+  delete data.gamePool[wordId];
+  return data;
+}
+
+/* ---------------- achievements ---------------- */
+
+/**
+ * The ONLY way a word enters achievements: the user explicitly
+ * confirmed they remember it. Removes the word from the game pool.
+ * Game history is never touched.
+ */
+export function markRemembered(
+  data: StoreData,
+  wordId: string,
+  now: number,
+): StoreData {
+  delete data.gamePool[wordId];
+  if (data.achievements[wordId] === undefined) {
+    data.achievements[wordId] = { achievedAt: now };
+  }
+  return data;
+}
+
+/**
+ * Move an achieved word back to the game pool. The achievement entry
+ * is removed (the word is being practised again); game history and
+ * clear counts are preserved.
+ */
+export function restoreFromAchievements(
+  data: StoreData,
+  wordId: string,
+  now: number,
+): StoreData {
+  if (data.achievements[wordId] === undefined) return data;
+  delete data.achievements[wordId];
+  if (data.gamePool[wordId] === undefined) {
+    data.gamePool[wordId] = { addedAt: now };
+  }
+  return data;
+}
