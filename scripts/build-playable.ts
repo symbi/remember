@@ -506,7 +506,7 @@ async function main(): Promise<void> {
     "# M5b 报告 — 五级可玩词构建结果",
     "",
     `生成：\`scripts/build-playable.ts\`。词表 OpenJLPT \`${OPENJLPT_COMMIT}\`；音频 tofugu/japanese-vocabulary-pronunciation-audio \`${PINNED_COMMIT}\`（CC BY-SA 4.0）。`,
-    "可玩 = 词条有效 + 音频下载/解码/时长/大小合格 + mask 合格 + 3 个 seed 关卡全部 validateLevel（含 replay）且每关 ≥ 30 箭头。声线按基频中位数保守分类（<145 Hz male，>175 Hz female，之间 unknown，不强行归类）。",
+    "可玩 = 词条有效 + 音频下载/解码/时长/大小合格 + mask 合格 + 3 个 seed 关卡全部 validateLevel（含 replay）且每关 ≥ 30 箭头。声线标注遵循 D-020：单条录音的基频不能可靠确认说话人身份，故除历史已确认的 10 个 MVP 男声外，其余一律标 unknown（基频只作为测量数据保存在 manifest，不作标注依据）。",
     "",
     "| 级别 | 词库 | MP3 候选 | 已处理 | 音频合格 | mask 合格 | 关卡合格 | 最终 playable |",
     "|---|---:|---:|---:|---:|---:|---:|---:|",

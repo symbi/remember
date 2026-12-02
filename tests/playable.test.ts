@@ -198,12 +198,25 @@ describe("playable levels integrity", () => {
       for (const entry of entries) {
         const maskRaw = JSON.parse(readFileSync(entry.mask, "utf8")) as {
           wordId: string;
+          cols: number;
+          rows: number;
+          cell: number;
           // Compact storage: rows of "0"/"1" characters. These MUST be
           // decoded to booleans before validateLevel — a "0" string is
           // truthy and would make the mask check vacuous (brain review).
           mask: string[];
         };
         expect(maskRaw.wordId).toBe(entry.wordId);
+        // Strict mask format: board geometry and alphabet are checked
+        // exactly, so a malformed mask can never slip through decoding.
+        expect(maskRaw.cols, entry.wordId).toBe(40);
+        expect(maskRaw.rows, entry.wordId).toBe(36);
+        expect(maskRaw.cell, entry.wordId).toBe(9);
+        expect(maskRaw.mask.length, entry.wordId).toBe(36);
+        for (const row of maskRaw.mask) {
+          expect(row.length, entry.wordId).toBe(40);
+          expect(/^[01]+$/.test(row), entry.wordId).toBe(true);
+        }
         const maskFile = {
           mask: maskRaw.mask.map((row) => [...row].map((c) => c === "1")),
         };
