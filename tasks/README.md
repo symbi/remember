@@ -16,7 +16,8 @@
 | 4 | [M2-web-game.md](./M2-web-game.md) | 网页游戏本体 | M1b | 已完成（PR #4 已合并，main b7738c99；已部署 Cloudflare 生产） |
 | 5 | [M3-audio.md](./M3-audio.md) | 10 个单词的读音、播放器、署名 | M0（可与 M1 并行），接入需 M2 | 已合并（PR #6，main 3980bc8；已部署生产，线上 manifest 与 MP3 均 200） |
 | 6 | [M4a-board-display.md](./M4a-board-display.md) | 棋盘响应式放大 + 缩放设置保存 + 英文释义 | M3 | 已完成（PR #7 已合并，main 3289b415） |
-| 7 | [M4b-learning-foundation.md](./M4b-learning-foundation.md) | 学习进度数据层 + 音频 ID 解耦 + 词汇 metadata | M4a | 已交付（PR 待审查） |
+| 7 | [M4b-learning-foundation.md](./M4b-learning-foundation.md) | 学习进度数据层 + 音频 ID 解耦 + 词汇 metadata | M4a | 已完成（PR #8 已合并，main b899489） |
+| 8 | [M4c-home-library-progress.md](./M4c-home-library-progress.md) | 学习首页 + N5 词库浏览 + 进度展示 | M4b | 已交付（PR 待审查） |
 
 每完成一个：把这张表里的状态改成“已完成（PR #）”，并更新 `docs/STATUS.md`。
 

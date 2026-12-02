@@ -33,6 +33,14 @@ export const PLAYABLE: Word[] = MVP10_IDS.map((id) => {
   return word;
 });
 
+/** Playable word ids as a set (M4c library/home lookups). */
+export const PLAYABLE_IDS: ReadonlySet<string> = new Set(MVP10_IDS);
+
+/** Index of a playable word in PLAYABLE, or -1 when not playable. */
+export function playableIndex(wordId: string): number {
+  return MVP10_IDS.indexOf(wordId);
+}
+
 const levelModules = import.meta.glob<{ default: Level[] }>(
   "../../data/levels/*.json",
   { eager: true },
