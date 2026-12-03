@@ -1,6 +1,6 @@
 # P6 — Responsive Mobile Web + Installable PWA
 
-> Status: **approved for implementation after I18 is merged**. Product decision: 2026-12-03.
+> Status: **approved for implementation now, stacked on I18; merge only after I18**. Product decision: 2026-12-03.
 > This is an implementation task, not a native-app project. Use the existing Web/TypeScript codebase.
 
 ## Goal
@@ -9,7 +9,8 @@ Make remember comfortable to use from Android and iPhone immediately through the
 
 ## Prerequisite and branch boundaries
 
-- Wait until I18 PR #20 is reviewed and merged into `main`; then branch from the resulting current `main`.
+- Implementation may start now on a separate branch based on the current `feature/adjustable-arrow-difficulty` (I18 PR #20) head, so PWA work can proceed without waiting idle.
+- Open the PWA PR against `feature/adjustable-arrow-difficulty`, not `main`; this makes it an explicitly stacked, independently reviewable PR. After I18 is merged, retarget/rebase the PWA PR onto the updated `main`.
 - Keep this task in its own branch and PR. Do not mix it into I18 or change I18 behavior.
 - Do not merge the PR or deploy Production without explicit product-owner approval.
 - First inspect `AGENTS.md`, `docs/DESIGN.md`, `docs/REVIEW-CHECKLIST.md`, current Vite/Cloudflare setup, and existing responsive layouts before editing.
