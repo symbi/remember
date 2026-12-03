@@ -1,6 +1,7 @@
 # M6 — English UI & Minimal UX
 
-Status: Ready for implementation. Product decision approved by symbi on 2026-12-02.
+Status: Completed and merged (PR #16, Squash merge, 2026-12-03).
+Main merge commit: `abd725b1259ceb2ff4c4c430387aeda48b5d4af5`.
 Depends on: M5c merged (PR #14).
 Roadmap: `docs/ROADMAP.md`.
 Product direction: `docs/PRODUCT-EXPERIENCE.md`.
