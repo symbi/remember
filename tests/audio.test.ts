@@ -181,6 +181,57 @@ describe("WebAudioPlayer word playback", () => {
     expect(elements[0]?.loadCount).toBe(1);
   });
 
+  it("a rejected play() promise warns and never crashes or falls back to speech", async () => {
+    class RejectingElement extends FakeElement {
+      override play(): Promise<void> {
+        this.playCount += 1;
+        return Promise.reject(new Error("NotAllowedError"));
+      }
+    }
+    const rejecting: RejectingElement[] = [];
+    const { player, warnings, spoken } = makePlayer({
+      createAudioElement: () => {
+        const el = new RejectingElement();
+        rejecting.push(el);
+        return el;
+      },
+    });
+    expect(() => player.playWord("n5-0159")).not.toThrow();
+    await flush();
+    expect(rejecting).toHaveLength(1);
+    expect(rejecting[0]?.playCount).toBe(1);
+    // Existing semantics: playback failure is a warning only — the
+    // speech fallback is reserved for words with no recording at all.
+    expect(warnings.some((w) => w.includes("playback failed"))).toBe(true);
+    expect(spoken).toEqual([]);
+  });
+
+  it("the player still works after a rejected play()", async () => {
+    let fail = true;
+    const created: FakeElement[] = [];
+    const { player, warnings } = makePlayer({
+      createAudioElement: () => {
+        const el = new FakeElement();
+        if (fail) {
+          el.play = () => {
+            el.playCount += 1;
+            return Promise.reject(new Error("NotAllowedError"));
+          };
+        }
+        created.push(el);
+        return el;
+      },
+    });
+    player.playWord("n5-0159");
+    await flush();
+    expect(warnings.some((w) => w.includes("playback failed"))).toBe(true);
+    fail = false;
+    player.playWord("n5-0335");
+    await flush();
+    const played = created.filter((e) => e.playCount > 0);
+    expect(played.length).toBeGreaterThan(0);
+  });
+
   it("a failing manifest fetch degrades to warn + fallback, no crash", async () => {
     const warnings: string[] = [];
     const spoken: string[] = [];

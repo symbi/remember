@@ -252,10 +252,21 @@ describe("playable levels integrity", () => {
       turnProbability: 0.5,
       maxAttempts: 120000,
     };
+    // Sample per level: the first word plus the first compact-params
+    // word. The original sample was default-params in all five levels,
+    // which left the compact generator path (94 words) with no
+    // regeneration coverage at all (M7 audit finding).
+    const sample: PlayableEntry[] = [];
     for (const level of LEVELS) {
-      const entry = playable.words.find(
-        (w) => w.level === level,
-      ) as PlayableEntry;
+      const entries = playable.words.filter((w) => w.level === level);
+      const first = entries[0] as PlayableEntry;
+      sample.push(first);
+      const compact = entries.find((w) => w.params === "compact");
+      if (compact && compact.wordId !== first.wordId) {
+        sample.push(compact as PlayableEntry);
+      }
+    }
+    for (const entry of sample) {
       const maskRaw2 = JSON.parse(readFileSync(entry.mask, "utf8")) as {
         mask: string[];
       };
@@ -274,7 +285,7 @@ describe("playable levels integrity", () => {
       ) as Level[];
       expect(regenerated, entry.wordId).toEqual(committed);
     }
-  }, 120_000);
+  }, 300_000);
 });
 
 describe("lazy loading contract", () => {

@@ -62,6 +62,7 @@ import {
   type DisplaySettings,
 } from "./settings";
 import { AnimationLifecycle } from "./lifecycle";
+import { VariantPicker } from "./seed-pick";
 import "./style.css";
 
 /**
@@ -108,6 +109,8 @@ function reloadStore(): void {
 
 /** Active session token; clear counting is bound to it (game-store). */
 let sessionToken = "";
+/** Last variant served per word this page session (M7 seed rotation). */
+const variantPicker = new VariantPicker();
 let boardWrapEl: HTMLDivElement | null = null;
 let boardFrameEl: HTMLDivElement | null = null;
 let boardCanvasEl: HTMLCanvasElement | null = null;
@@ -803,7 +806,9 @@ async function startGame(
   // Levels are fetched on demand for this word only (M5b lazy loading).
   const variants = await loadLevels(playable.id);
   if (variants.length === 0) throw new Error(`no levels for ${playable.id}`);
-  const level = variants[Math.floor(Math.random() * variants.length)] as Level;
+  const level = variants[
+    variantPicker.pick(playable.id, variants.length, Math.random)
+  ] as Level;
   session = createSession(level);
   sessionToken = newSessionToken();
   store = recordGameStart(store, word.id, Date.now(), sessionToken);
