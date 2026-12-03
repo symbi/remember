@@ -24,7 +24,7 @@
 |---|---|---|---|---|---|
 | 1 | M7 | [M7-core-gameplay-release-readiness.md](./M7-core-gameplay-release-readiness.md) | N1–N5 playable / level / seed 审计、重复游玩、音频、存档连续性、桌面 / 移动端、生产部署与真实设备发布验收 | M6 | **已完成并合并（PR #19）** |
 | 2 | I18 | [I18-adjustable-arrow-difficulty.md](./I18-adjustable-arrow-difficulty.md) | 连续难度 slider + setup/preview/Start 流程、确定性运行时生成与 fallback、全局默认难度设置；KanjiVG 笔顺独立审计子阶段（报告 `docs/kanjivg-audit.md`，GitHub Issue #18） | M7 | **当前任务：实施中** |
-| 3 | P6 — Mobile Web + PWA | [PWA-mobile-web.md](./PWA-mobile-web.md) | 手机响应式体验、PWA manifest/icons、安装与 standalone 启动、Service Worker 缓存/更新策略 | I18 | **已批准；I18 合并后立即实施** |
+| 3 | P6 — Mobile Web + PWA | [PWA-mobile-web.md](./PWA-mobile-web.md) | 手机响应式体验、PWA manifest/icons、安装与 standalone 启动、Service Worker 缓存/更新策略 | I18 | **已批准；独立分支基于 I18 并行实施，I18 后合并** |
 | 4 | Custom Vocabulary | 同上任务文件中的数据原则；具体导入功能另立任务 | 本地个人词库 TXT/CSV/JSON 导入与导出；不强制账号/云端 | PWA / mobile web 可先行，但不是强依赖 | **已确认方向；待独立任务** |
 | 5 | M8 | —（M7 后定义） | 世界地图、N5–N1 冒险区域、关卡路线、奖励与庆祝反馈的视觉重设计 | M7 | 未来规划，暂缓 |
 
