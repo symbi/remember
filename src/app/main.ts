@@ -771,6 +771,7 @@ function fitBoard(): void {
 
 function setBoardScale(scale: number | null): void {
   displaySettings = {
+    ...displaySettings,
     boardScale: scale === null ? null : clampBoardScale(scale),
   };
   saveSettings(displaySettings);

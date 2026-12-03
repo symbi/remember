@@ -31,20 +31,65 @@ class FakeStorage implements StorageLike {
 
 describe("display settings", () => {
   it("defaults to auto when nothing is stored", () => {
-    expect(loadSettings(new FakeStorage())).toEqual({ boardScale: null });
+    expect(loadSettings(new FakeStorage())).toEqual({
+      boardScale: null,
+      defaultDifficulty: 50,
+    });
+  });
+
+  it("migrates pre-I18 settings: defaultDifficulty 50, boardScale kept", () => {
+    const storage = new FakeStorage();
+    storage.setItem(SETTINGS_KEY, JSON.stringify({ v: 1, boardScale: 1.4 }));
+    expect(loadSettings(storage)).toEqual({
+      boardScale: 1.4,
+      defaultDifficulty: 50,
+    });
+    // and the migrated value persists on the next save
+    saveSettings(loadSettings(storage), storage);
+    expect(JSON.parse(storage.getItem(SETTINGS_KEY) ?? "{}")).toEqual({
+      v: 1,
+      boardScale: 1.4,
+      defaultDifficulty: 50,
+    });
+  });
+
+  it("normalizes invalid or out-of-range difficulty values", () => {
+    const storage = new FakeStorage();
+    for (const [raw, expected] of [
+      [150, 100],
+      [-20, 0],
+      [62.6, 63],
+      ["hard", 50],
+      [Number.NaN, 50],
+      [null, 50],
+    ] as const) {
+      storage.setItem(
+        SETTINGS_KEY,
+        JSON.stringify({ v: 1, boardScale: null, defaultDifficulty: raw }),
+      );
+      expect(loadSettings(storage).defaultDifficulty, String(raw)).toBe(
+        expected,
+      );
+    }
   });
 
   it("round-trips a saved scale", () => {
     const storage = new FakeStorage();
-    saveSettings({ boardScale: 1.4 }, storage);
+    saveSettings({ boardScale: 1.4, defaultDifficulty: 50 }, storage);
     expect(storage.getItem(SETTINGS_KEY)).toContain('"v":1');
-    expect(loadSettings(storage)).toEqual({ boardScale: 1.4 });
+    expect(loadSettings(storage)).toEqual({
+      boardScale: 1.4,
+      defaultDifficulty: 50,
+    });
   });
 
   it("round-trips auto (null)", () => {
     const storage = new FakeStorage();
-    saveSettings({ boardScale: null }, storage);
-    expect(loadSettings(storage)).toEqual({ boardScale: null });
+    saveSettings({ boardScale: null, defaultDifficulty: 80 }, storage);
+    expect(loadSettings(storage)).toEqual({
+      boardScale: null,
+      defaultDifficulty: 80,
+    });
   });
 
   it("clamps out-of-range scales on save and on load", () => {
@@ -52,7 +97,10 @@ describe("display settings", () => {
     expect(clampBoardScale(0.01)).toBe(MIN_BOARD_SCALE);
     const storage = new FakeStorage();
     storage.setItem(SETTINGS_KEY, JSON.stringify({ v: 1, boardScale: 99 }));
-    expect(loadSettings(storage)).toEqual({ boardScale: MAX_BOARD_SCALE });
+    expect(loadSettings(storage)).toEqual({
+      boardScale: MAX_BOARD_SCALE,
+      defaultDifficulty: 50,
+    });
   });
 
   it("invalid stored data falls back to auto", () => {
@@ -64,9 +112,15 @@ describe("display settings", () => {
       JSON.stringify({ v: 1, boardScale: Number.NaN }),
       JSON.stringify(["array"]),
     ]) {
-      expect(parseSettings(raw), raw).toEqual({ boardScale: null });
+      expect(parseSettings(raw), raw).toEqual({
+        boardScale: null,
+        defaultDifficulty: 50,
+      });
     }
-    expect(parseSettings(null)).toEqual({ boardScale: null });
+    expect(parseSettings(null)).toEqual({
+      boardScale: null,
+      defaultDifficulty: 50,
+    });
   });
 
   it("a throwing storage never breaks loading or saving", () => {
@@ -79,8 +133,13 @@ describe("display settings", () => {
       },
       removeItem: () => {},
     };
-    expect(loadSettings(broken)).toEqual({ boardScale: null });
-    expect(() => saveSettings({ boardScale: 1.2 }, broken)).not.toThrow();
+    expect(loadSettings(broken)).toEqual({
+      boardScale: null,
+      defaultDifficulty: 50,
+    });
+    expect(() =>
+      saveSettings({ boardScale: 1.2, defaultDifficulty: 50 }, broken),
+    ).not.toThrow();
   });
 });
 
