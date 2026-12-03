@@ -878,97 +878,41 @@ canvas#board {
   }
 }
 
-
-/* ---------- Issue #18: pre-game setup and global difficulty ---------- */
-.setup-panel,
-.settings-panel {
-  width: min(100%, 720px);
-  margin: 8px auto 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.setup-word { text-align: center; padding: 8px 12px 0; }
-.setup-word-text {
-  font-size: clamp(34px, 7vw, 54px);
-  line-height: 1.15;
-  font-weight: 800;
-  color: var(--ink);
-}
-.setup-word-reading { margin-top: 5px; color: var(--subtitle); font-size: 16px; }
-.setup-word-meaning,
-.setup-word-level { margin-top: 4px; color: #8a7a5f; font-size: 13px; }
-.setup-board-wrap {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  min-height: 0;
-  overflow: hidden;
-}
-.setup-board { display: block; max-width: 100%; border-radius: 8px; }
-.difficulty-panel {
-  width: min(100%, 560px);
-  margin: 0 auto;
-  padding: 16px 18px 12px;
-  background: #fffdf7;
-  border: 2px solid #e4d5b8;
-  border-radius: 18px;
-}
-.difficulty-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-.difficulty-title { color: var(--ink); font-size: 15px; font-weight: 750; }
-.difficulty-value { color: var(--subtitle); font-variant-numeric: tabular-nums; font-weight: 800; }
-.difficulty-slider {
-  display: block;
-  width: 100%;
-  min-height: 32px;
-  margin: 4px 0;
-  accent-color: var(--subtitle);
-  cursor: pointer;
-  touch-action: pan-y;
-}
-.difficulty-labels {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  color: #806f5d;
-  font-size: 12px;
-  font-weight: 700;
-}
-.difficulty-labels span:nth-child(2) { color: var(--subtitle); }
+/* Issue #18: setup / settings difficulty controls */
 .setup-status {
-  min-height: 22px;
-  margin: 0 auto;
   text-align: center;
-  color: #806f5d;
-  font-size: 13px;
-  line-height: 1.5;
+  color: var(--ink-soft, #6b6390);
+  min-height: 1.4em;
+  margin: 10px 16px 0;
 }
-.setup-start {
-  width: min(100%, 320px);
-  min-height: 50px;
-  margin: 0 auto;
-  border-radius: 999px;
+.difficulty-block {
+  max-width: 520px;
+  margin: 14px auto 4px;
+  padding: 0 20px;
+  width: 100%;
+  box-sizing: border-box;
 }
-.setup-start:disabled { cursor: wait; opacity: 0.55; }
-.settings-panel {
-  max-width: 560px;
-  padding: 20px;
-  background: #fffdf7;
-  border: 2px solid #e4d5b8;
-  border-radius: 18px;
+.difficulty-value {
+  text-align: center;
+  font-weight: 700;
+  margin-bottom: 6px;
 }
-.settings-title { margin: 0; font-size: 22px; }
-.settings-description { margin: 0; color: #806f5d; font-size: 13px; line-height: 1.55; }
-@media (max-width: 480px) {
-  .setup-panel { gap: 12px; }
-  .difficulty-panel { padding: 14px 14px 10px; }
-  .settings-panel { padding: 16px; }
+.difficulty-slider {
+  width: 100%;
+  accent-color: #ffb703;
+  height: 32px;
+}
+.difficulty-ticks {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-soft, #6b6390);
+  font-size: 0.85rem;
+  margin-top: 2px;
+}
+#setup-start {
+  display: block;
+  margin: 16px auto 24px;
+}
+#setup-start:disabled {
+  opacity: 0.45;
 }
