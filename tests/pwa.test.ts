@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
  * P6 guards: the manifest is valid and complete, the HTML entry links
  * it with the install metadata, and the service worker implements the
  * documented versioned-cache strategy (network-first navigations,
- * old-cache cleanup, no localStorage access).
+ * old-cache cleanup, bounded asset caching, no localStorage access).
  */
 
 interface ManifestIcon {
@@ -81,13 +81,29 @@ describe("service worker strategy", () => {
     expect(sw).toContain("clients.claim");
   });
 
-  it("navigations are network-first with the cached shell as fallback", () => {
+  it("uses network-first navigation with the cached shell as fallback", () => {
     expect(sw).toContain('request.mode === "navigate"');
     expect(sw).toContain('caches.match("/")');
   });
 
-  it("never touches localStorage (saves are not the worker's business)", () => {
+  it("limits cache-first behavior to fingerprinted build assets", () => {
+    expect(sw).toContain('const CACHE_FIRST_PREFIXES = ["/assets/"]');
+    expect(sw).toContain("matchesPrefix(url, CACHE_FIRST_PREFIXES)");
+  });
+
+  it("refreshes word data online and uses cached data only as an offline fallback", () => {
+    expect(sw).toContain('"/levels/"');
+    expect(sw).toContain('"/masks/"');
+    expect(sw).toContain('"/glyphs/"');
+    expect(sw).toContain('"/audio/"');
+    expect(sw).toContain("matchesPrefix(url, OFFLINE_DATA_PREFIXES)");
+    expect(sw).toContain(".catch((error) =>");
+  });
+
+  it("does not cache arbitrary same-origin requests or touch localStorage", () => {
     expect(sw).not.toContain("localStorage");
+    expect(sw).toContain("if (matchesPrefix(url, CACHE_FIRST_PREFIXES))");
+    expect(sw).toContain("if (matchesPrefix(url, OFFLINE_DATA_PREFIXES))");
   });
 
   it("is registered from the app only in production builds", () => {
