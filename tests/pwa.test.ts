@@ -53,9 +53,7 @@ describe("web app manifest", () => {
         (i) => i.purpose === "maskable" && i.sizes === "512x512",
       ),
     ).toBe(true);
-    for (const icon of manifest.icons.filter(
-      (i) => i.type === "image/svg+xml",
-    )) {
+    for (const icon of manifest.icons) {
       expect(existsSync(`public${icon.src}`), icon.src).toBe(true);
     }
   });
