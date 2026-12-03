@@ -80,3 +80,15 @@
 
 - 不改箭头规则、lives、hint、click-to-clear 语义；不改 progress v2 schema；不改词库、音频与许可证资产（KanjiVG 数据本阶段不引入仓库）；
 - 不动 CI workflow（D-009）；不合并 PR；不部署 Production。
+
+
+## 8. 产品范围隔离（2026-12-03 更新）
+
+长期产品想法统一登记在 `docs/PRODUCT-IDEAS.md`，总体路线见 `docs/ROADMAP.md`。本 I18 分支不得顺手实现以下事项：
+- 放大英文释义、增加 furigana / Romaji（后续独立 UX 任务）；
+- Custom Vocabulary 导入；
+- 动态词义图片 API；
+- M8 世界地图/冒险视觉重设计；
+- Farming Mode / 种菜玩法。
+
+本任务只完成连续难度、setup/preview/Start、默认设置、Retry 锁定、生成校验与性能、KanjiVG 审计等原定范围。真实笔顺种菜玩法仍受 §7 的数据映射和顺序交互门禁约束。完成 I18 后再按 `docs/PRODUCT-IDEAS.md` 的顺序逐项立项。
