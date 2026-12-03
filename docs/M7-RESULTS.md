@@ -89,7 +89,8 @@
 - **GitHub Actions CI（Run #179，对 head `8092b77`）**：completed / success，job 步骤为 `npm ci`、`npm run typecheck`、`npm run lint`、`npm test`，全部成功（产品负责人独立核对）。注意：当前 `.github/workflows/ci.yml` **不含** `npm run build` 步骤——这是 CI 配置缺口（workflow 文件按 D-009 只能由产品负责人经网页端修改，建议后续补上 build 步骤），不影响本节下一条的本地构建证据效力，但两者不得混同。
 - **Production build（独立本地验证，非 CI 证据）**：本 PR 最终代码本地执行 `npm run build` 成功，主包 `index-C92A4lJM.js` 166.87 KB / gzip 48.45 KB，`dist/wrangler.json` 含 `previews` 配置。此前 head `8092b77` 的本地构建同样成功（166.82 KB）。
 - **本 PR 代码最终 head `22741da` 的 CI**：Run #180（push）与 Run #181（pull_request）均 completed / success（步骤同 #179）。其后的提交仅为 RESULTS/STATUS 文档同步，其 CI 结果见 PR 描述。
-- **Cloudflare 分支 Preview（对 head `22741da` 实测，2026-12-03）**：Workers Builds 构建成功（Build ID `2e79e494-349e-4ce9-8ccb-d93ff5644d12`）；Preview URL `https://muse-m7-release-readiness-remember.symbi21.workers.dev` 实际打开验证：首页与 M6/M7 界面一致（N5 卡 `105 playable · 10 in library`），所载 JS 包为 `index-C92A4lJM.js`（与本地构建同哈希）；点 N5 Play 成功进入游戏（薄い · うすい · thin; weak，棋盘箭头、水滴、提示与缩放控件正常）；**浏览器控制台无错误**。此为分支 Preview 证据，不替代生产验收（生产核验见工作包 E）。
+- **Cloudflare 分支 Preview（实测，2026-12-03）**：Workers Builds 构建成功；Preview URL `https://muse-m7-release-readiness-remember.symbi21.workers.dev` 实际打开验证：首页与 M6/M7 界面一致（N5 卡 `105 playable · 10 in library`），点 N5 Play 成功进入游戏（薄い · うすい · thin; weak，棋盘箭头、水滴、提示与缩放控件正常），**浏览器控制台无错误**（对 head `22741da`，Build ID `2e79e494-349e-4ce9-8ccb-d93ff5644d12`）。
+- **最新 Preview 部署（对最终 head `6829b79`，2026-12-03）**：Deployment ID `2ceb91f3-6742-4dd8-8c6d-c6556d251836`，commit `6829b79`（产品负责人经 Dashboard 核对），版本 URL `https://2ceb91f3-remember.symbi21.workers.dev`。实测：该 URL 返回 200 且所载 JS 包为 `index-C92A4lJM.js`（与最终代码本地构建同哈希，curl 直取核验）；实际交互测试中首页正常加载（Daily Challenge / My Library / Achievements / 五级卡与本应用一致），两次点 N5 Play 均成功进入游戏（置く · おく · to put；秋 · あき · autumn；棋盘箭头、水滴命数、提示与缩放控件齐全），**无控制台错误或失败请求**。此为分支 Preview 证据，不替代生产验收（生产核验见工作包 E）。
 
 ## 真机检查清单（产品负责人填写）
 
