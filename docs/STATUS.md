@@ -32,7 +32,7 @@ M0–M4c 均已完成并合并。历史实现细节保留在对应任务文件�
 ## 下一步（按顺序）
 
 1. **I18 审查与合并**：PR #20 已提交，等待产品负责人审查；不自动合并、不部署 Production。
-2. **P6 — Responsive Mobile Web + PWA**：产品负责人已明确批准为 I18 后的下一项实现。单独分支/PR，目标是手机浏览器体验与可安装 PWA；不做原生 App，不接入强制账号/云端。
+2. **P6 — Responsive Mobile Web + PWA**：产品负责人已明确批准现在开始实施。使用独立分支 `feature/pwa-mobile-web`，以 I18 PR #20 分支为 base，单独 PR 审查；最终合并顺序为先 I18、后 PWA。目标是手机浏览器体验与可安装 PWA；不做原生 App，不接入强制账号/云端。
 3. **Custom Vocabulary**：另立任务实现本地 TXT/CSV/JSON 导入导出，不混入 PWA 基础安装任务。
 4. **KanjiVG / M8**：真实笔顺映射仍需独立验证；世界地图视觉重设计后续再排。
 
