@@ -153,3 +153,32 @@ export function loadLevels(wordId: string): Promise<Level[]> {
   levelsCache.set(wordId, promise);
   return promise;
 }
+
+const maskCache = new Map<string, Promise<boolean[][]>>();
+
+/** Parse a mask file ({ mask: string[] of "0"/"1" rows }) to booleans. */
+export function parseMaskFile(data: unknown): boolean[][] {
+  const rows = (data as { mask?: unknown } | null)?.mask;
+  if (!Array.isArray(rows)) throw new Error("mask file has no rows");
+  return rows.map((row) => {
+    if (typeof row !== "string") throw new Error("mask row is not a string");
+    return [...row].map((ch) => ch === "1");
+  });
+}
+
+/**
+ * Load one word's glyph mask on demand from /masks/<wordId>.json
+ * (a static copy of data/masks/<wordId>.json; a test keeps the two in
+ * sync). Needed by the runtime difficulty generator (Issue #18).
+ */
+export function loadMask(wordId: string): Promise<boolean[][]> {
+  const cached = maskCache.get(wordId);
+  if (cached !== undefined) return cached;
+  const promise = (async (): Promise<boolean[][]> => {
+    const res = await fetch(`masks/${wordId}.json`);
+    if (!res.ok) throw new Error(`mask fetch ${res.status} for ${wordId}`);
+    return parseMaskFile(await res.json());
+  })();
+  maskCache.set(wordId, promise);
+  return promise;
+}
