@@ -2,7 +2,7 @@
 
 > 谁最后动手，谁更新这个文件。保持简短、保持最新。
 
-**最后更新**：2026-12-03（M7 已执行并交付 PR 待审查：审计全量通过、seed 轮换已修复、生产包身份已核验；真机音频与生产部署 SHA 仍待产品负责人核验）
+**最后更新**：2026-12-03（M7 已合并 PR #19 / main `c2897a2`，生产已切换 M7 构建；当前阶段 I18 Adjustable Arrow Difficulty 已开工，独立分支开发中）
 
 ## 当前阶段
 
@@ -25,7 +25,9 @@ M0–M4c 均已完成并合并。历史实现细节保留在对应任务文件�
 - 视觉方向明亮、友好、有游戏感；世界地图与冒险路线留待 M8。
 - 不改箭头解谜核心规则，不以地图等装饰性工作阻塞核心交付。
 
-**M7 已交付（PR 待审查，2026-12-03）**：结果全文见 `docs/M7-RESULTS.md`。要点：525 词 / 1,575 关卡 / 音频映射独立复算与仓库清单完全一致，异常 0；修复 seed 有放回随机（新增 `src/app/seed-pick.ts`，同词相邻两次必不同版式且剩余候选均匀随机，仅页面会话内记忆，不改存档 schema）；补音频 `play()` reject 测试；regenerate 抽样扩展覆盖 compact 参数路径；桌面 + 360/390/430 移动端浏览器全流程回归通过；生产站点经包哈希核验确认为 M6 构建（`index-DmXXD9hq.js`）；M7 分支 Preview 已对最终 head 实测通过（首页 + N5 开局 + 无控制台错误）。遗留：生产部署 commit SHA 待产品负责人在 Cloudflare Dashboard 核验；Android Chrome / iOS Safari 真机音频仍 Pending（自 M3 挂账）。
+**I18 进行中（Issue #18，分支 `feature/adjustable-arrow-difficulty`）**：选词先进入 setup/preview，连续 slider（0–100，默认 50）确定性运行时生成（generate → validate → replay 三重门禁，Web Worker + 缓存 + fallback 明示降级），Start 才锁定开局；全局默认难度入 settings 且不改 progress v2。任务文件 `tasks/I18-adjustable-arrow-difficulty.md`。KanjiVG 笔顺仅做独立审计（`docs/kanjivg-audit.md`），未验证前不集成、不宣称。
+
+**M7 已交付并合并（PR #19，2026-12-03，Squash merge，main `c2897a2`）**：结果全文见 `docs/M7-RESULTS.md`。要点：525 词 / 1,575 关卡 / 音频映射独立复算与仓库清单完全一致，异常 0；修复 seed 有放回随机（新增 `src/app/seed-pick.ts`，同词相邻两次必不同版式且剩余候选均匀随机，仅页面会话内记忆，不改存档 schema）；补音频 `play()` reject 测试；regenerate 抽样扩展覆盖 compact 参数路径；桌面 + 360/390/430 移动端浏览器全流程回归通过；生产站点经包哈希核验确认为 M6 构建（`index-DmXXD9hq.js`）；M7 分支 Preview 已对最终 head 实测通过（首页 + N5 开局 + 无控制台错误）。遗留：生产部署 commit SHA 待产品负责人在 Cloudflare Dashboard 核验；Android Chrome / iOS Safari 真机音频仍 Pending（自 M3 挂账）。
 
 ## 下一步（按顺序）
 

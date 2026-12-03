@@ -22,7 +22,8 @@ Principles:
 |---|---|---|---|
 | M0–M5 | Core game and learning loop | Arrow puzzle, audio, N1–N5 catalog, 525 validated playable words, game library, daily challenge, achievements, save migration | **Completed / merged** |
 | M6 | English UI + minimal UX | Translate all player-facing UI to English; remove unnecessary explanatory copy and redundant information; simplify hierarchy and flows; preserve all existing features and data | **Completed / merged (PR #16)** |
-| M7 | Core gameplay and release readiness | Audit real gameplay across all five levels; verify level/seed variety, audio behavior, save continuity, responsive behavior, production deployment, and Android Chrome / iOS Safari device checks | **Current phase** |
+| M7 | Core gameplay and release readiness | Audit real gameplay across all five levels; verify level/seed variety, audio behavior, save continuity, responsive behavior, production deployment, and Android Chrome / iOS Safari device checks | **Completed / merged (PR #19)** |
+| I18 | Adjustable arrow difficulty (Issue #18) | Pre-game setup screen with a continuous 0–100 difficulty slider; deterministic runtime generation (generate → validate → solver replay) in a Web Worker with verified fallback; global default difficulty in settings; KanjiVG stroke-order audit as a separate sub-phase (no integration until verified) | **Current phase** |
 | M8 | Game-world visual redesign | Explore a world map, themed regions for N5–N1, level paths/unlocks, visual rewards, and richer celebration. Design and prototype before committing to a large implementation | **Later; deliberately deferred** |
 
 ## M6 delivery definition
