@@ -61,3 +61,15 @@ Make remember comfortable to use from Android and iPhone immediately through the
 - Cloud backup, account, cross-device sync, leaderboard, friends, messaging: future independent tasks requiring separate approval.
 - Capacitor/native packaging: evaluate only if a concrete PWA limitation blocks a valuable requirement.
 - Android/iOS native apps and app-store distribution: not current product requirements.
+
+## Implementation notes (P6, 2026-12-03)
+
+- **Manifest**: `public/manifest.webmanifest` — name "remember — Japanese Word Arrows", short_name "remember", `start_url` / `scope` = "/", `display: standalone`, theme/background `#F5ECDD` (matches the app's existing theme-color). Icons: original arrow-motif artwork as SVG (`any` + `maskable`) plus PNG 192 / 512 / maskable-512 and a 180 px apple-touch-icon. The SVGs are committed; the PNGs are binary and follow the project's web-UI upload pattern (delivered as a zip with the PR; the manifest already references their final paths).
+- **HTML metadata**: manifest link, SVG favicon, apple-touch-icon, `mobile-web-app-capable`, `apple-mobile-web-app-capable`, `apple-mobile-web-app-status-bar-style`, `apple-mobile-web-app-title`, description; the existing `viewport-fit=cover` and safe-area padding are unchanged.
+- **Service worker** (`public/sw.js`, hand-written, no new dependencies; registered from `main.ts` only in production builds):
+  - Cache names carry `SW_VERSION` (`remember-shell-v1`, `remember-runtime-v1`). **Release rule: bump `SW_VERSION` whenever `sw.js` or the precache list changes.** On activate, every cache not in the current version set is deleted, then `clients.claim()`.
+  - Navigations are **network-first** (fresh HTML always points at the current hashed assets; the precached shell is only an offline fallback), so an update can never mix old HTML with new assets.
+  - Same-origin static files (hashed `/assets/*`, `/levels/*`, `/masks/*`, `/glyphs/*`, `/audio/*`, word data) are **cache-first** into the runtime cache. Game progress stays in localStorage; the worker never touches it.
+- **Offline scope (tested, see PR)**: after a first online visit, the app shell loads offline and words already visited online can be set up and played offline (their level/mask/glyph/audio data is in the runtime cache). Words never visited are **not** available offline; there is no full-catalog offline precache. No stronger offline claim is made.
+- **Platform install behavior**: Android Chrome offers the install prompt / menu install when the manifest + icon + SW criteria are met (HTTPS on Cloudflare). iOS Safari has no install prompt: Share → "Add to Home Screen"; the apple-touch-icon and apple-mobile-web-app-* meta tags provide the standalone launch experience. Physical-device install checks remain product-owner verification (headless Chrome evidence is in the PR).
+- **Responsive audit result**: home / setup / game at 360 / 375 / 390 / 430 px and desktop showed no horizontal overflow and no sub-32 px touch targets before this change (safe-area insets and `touch-action: manipulation` were already in place); no layout changes were needed.

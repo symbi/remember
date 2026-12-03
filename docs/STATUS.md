@@ -27,6 +27,8 @@ M0–M4c 均已完成并合并。历史实现细节保留在对应任务文件�
 
 **I18 已完成待审查（GitHub Issue #18，分支 `feature/adjustable-arrow-difficulty`）**：连续难度映射、确定性 seed、generate → validate → replay 生成管线、Web Worker / inline transport、缓存 / latest-only / debounce、显式 fallback（fallback variant 同样复验）、settings.defaultDifficulty=50 兼容迁移、setup / preview / Start UI、全局 Settings 页面、Retry 锁定同一关卡均已实现。Vitest 177 项全过，typecheck / lint / build 通过；浏览器实测全流程通过（默认难度继承、Start 前不记开局、Retry 布局签名一致、360/390/430 无溢出）；生成耗时实测：大 mask d=50 p50 276 ms / p95 353 ms（Node 直测，运行时在 Worker 中不阻塞 UI）。KanjiVG 独立审计 `docs/kanjivg-audit.md` 已完成（CC BY-SA 3.0、覆盖 539/539），但 40×36 路径映射与顺序教学尚未验证，未集成、绝不宣称真实笔顺。任务文件 `tasks/I18-adjustable-arrow-difficulty.md` §9。
 
+**P6 PWA 已完成待审查（分支 `feature/pwa-mobile-web`，PR 目标分支为 I18 分支，合并顺序 I18 → PWA）**：Web App Manifest（standalone、主题色 #F5ECDD、SVG + PNG/maskable 图标）、index.html 安装元数据、手写 Service Worker（版本化缓存 remember-shell-v1 / remember-runtime-v1、导航 network-first、静态资源 cache-first、activate 清理旧缓存、SW_VERSION 发布时递增）、仅 production 注册。headless Chrome 实测：manifest 与全部图标 200、SW 注册激活、v1→v2 更新后旧缓存清除且应用健康、离线可打开外壳且已访问过的词可离线 setup/生成；未访问词离线不可用，不声称全量离线。360/375/390/430 与桌面审计无溢出。PNG 图标为二进制文件，按项目惯例以 zip 交付产品负责人网页端上传至 `public/icons/`。真机 Android/iOS 安装与启动验证仍待产品负责人。任务文件 `tasks/PWA-mobile-web.md`。
+
 **M7 已交付并合并（PR #19，2026-12-03，Squash merge，main `c2897a2`）**：结果全文见 `docs/M7-RESULTS.md`。要点：525 词 / 1,575 关卡 / 音频映射独立复算与仓库清单完全一致，异常 0；修复 seed 有放回随机（新增 `src/app/seed-pick.ts`，同词相邻两次必不同版式且剩余候选均匀随机，仅页面会话内记忆，不改存档 schema）；补音频 `play()` reject 测试；regenerate 抽样扩展覆盖 compact 参数路径；桌面 + 360/390/430 移动端浏览器全流程回归通过；生产站点经包哈希核验确认为 M6 构建（`index-DmXXD9hq.js`）；M7 分支 Preview 已对最终 head 实测通过（首页 + N5 开局 + 无控制台错误）。遗留：生产部署 commit SHA 待产品负责人在 Cloudflare Dashboard 核验；Android Chrome / iOS Safari 真机音频仍 Pending（自 M3 挂账）。
 
 ## 下一步（按顺序）
