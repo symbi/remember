@@ -1,7 +1,7 @@
 # Mobile Web, PWA, and Local-First Personal Vocabulary Direction
 
-> Status: product direction approved; planning only. No implementation authorization is implied by this document.
-> Owner decision: 2026-12-03. Keep this work separate from I18.
+> Status: product architecture approved. This document records the local-first data and future mobile strategy; PWA implementation is now separately authorized in `tasks/PWA-mobile-web.md`.
+> Owner decision: 2026-12-03. Keep PWA implementation separate from I18 and keep custom vocabulary import/export as its own feature.
 
 ## Goal
 
@@ -9,11 +9,11 @@ Let colleagues and players use remember comfortably on Android and iPhone as soo
 
 ## Delivery order
 
-1. Finish and review I18 independently.
-2. Audit and improve responsive layouts for common phone widths, Android Chrome, and iOS Safari.
-3. Add PWA support: web app manifest, icons, install metadata, standalone launch behavior, and a deliberate service-worker/cache strategy.
-4. Verify file-picker behavior on real Android/iOS devices when personal vocabulary import is implemented.
-5. Evaluate Capacitor only if PWA/browser limitations block a valuable capability. Do not default to a native rewrite.
+1. Finish/review I18 independently; do not mix the two PRs.
+2. Implement P6 using the dedicated task `tasks/PWA-mobile-web.md`: responsive Android Chrome / iOS Safari UX, installable PWA, manifest/icons, standalone launch, and safe cache/update behavior.
+3. Verify install/launch behavior on supported real devices; clearly record platform differences and any limitations.
+4. Implement TXT/CSV/JSON personal vocabulary import/export later as a separate local-first task; test file-picker behavior on Android/iOS there.
+5. Evaluate Capacitor only if a specific valuable capability is blocked by PWA/browser limits. Do not default to a native rewrite.
 
 ## PWA definition and boundaries
 
@@ -41,13 +41,9 @@ Leaderboards, friend activity, and messaging are future independent features. Th
 - TestFlight is not a prerequisite. Revisit it only if native iOS testing/distribution becomes important enough to justify Apple Developer Program membership and ongoing release work.
 - Android APK distribution and Capacitor packaging are later options, not current requirements.
 
-## Acceptance criteria for a future implementation task
+## Local-first architecture guardrails
 
-- Mobile layouts are usable at representative narrow and wide phone widths, with no horizontal overflow or blocked primary actions.
-- PWA manifest, icons, HTTPS, and install/launch behavior are verified on supported browsers.
-- Cache/update behavior is documented; stale app versions and failed updates are handled safely.
-- Offline claims match actual tested functionality.
-- Personal import/export is separately tested on Android and iOS, including malformed files, duplicates, Unicode Japanese text, and round-trip preservation.
+- Personal lists are stored on-device by default and remain exportable.
 - Existing JLPT catalog, progress v2, and user saves remain intact.
 - No account/cloud dependency is introduced without a separate approval.
 
