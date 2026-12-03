@@ -7,8 +7,6 @@ Roadmap: `docs/ROADMAP.md`.
 Product direction: `docs/PRODUCT-EXPERIENCE.md`.
 Core rules: `docs/DESIGN.md`.
 
-Core rules: `docs/DESIGN.md`.
-
 ## Goal
 
 Turn the existing product into an **English-first, low-text Japanese vocabulary puzzle game** that colleagues who do not read Chinese can use immediately.
