@@ -43,3 +43,12 @@
 6. 联网下载数据时固定版本 / commit，并将可复现产物提交仓库。
 7. 不要提交密钥、API key 或个人信息。
 8. **不要自行合并 PR。** 完成后等待产品负责人审查和授权。
+
+
+## 已归档的后续产品想法
+
+- 产品想法与阶段排序：[`docs/PRODUCT-IDEAS.md`](../docs/PRODUCT-IDEAS.md)。
+- 总体路线：[`docs/ROADMAP.md`](../docs/ROADMAP.md)。
+- I18 后优先：词义/读音/Romaji 可读性；其次 Custom Vocabulary 导入；然后动态图片 API 调研；之后 M8 冒险世界原型。
+- Farming Mode（真实笔顺种菜 + 发音反馈）只作为未来独立玩法概念保存，必须先验证笔顺数据映射和顺序交互，不得从普通箭头或 glyph mask 推断笔顺。
+- 不要把这些后续想法混入 I18；每项单独任务、分支和 PR。
