@@ -1,4 +1,6 @@
 import type { Level } from "../core/types";
+import { replay } from "../core/solver";
+import { validateLevel } from "../core/validate";
 import { pickFallbackVariantIndex, targetArrowsFor } from "./difficulty";
 import {
   generateVerifiedLevel,
@@ -163,6 +165,7 @@ export type PreviewOutcome =
       arrows: number;
       targetArrows: number;
     }
+  | { status: "unavailable"; targetArrows: number }
   | { status: "stale" };
 
 const CACHE_LIMIT = 60;
@@ -211,7 +214,14 @@ export class PreviewController {
       req.variants.map((v) => v.arrows.length),
       target,
     );
-    const level = req.variants[index] as Level;
+    const level = req.variants[index];
+    if (
+      level === undefined ||
+      validateLevel(level, req.mask).length > 0 ||
+      !replay(level, level.solution)
+    ) {
+      return { status: "unavailable", targetArrows: target };
+    }
     return {
       status: "fallback",
       level,

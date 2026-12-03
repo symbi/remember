@@ -22,16 +22,25 @@ const anchors = { lo: 46, mid: 50, hi: 50 };
 const mask = Array.from({ length: 36 }, () => Array(40).fill(true));
 
 function fakeLevel(arrows: number): Level {
+  const cells = Array.from({ length: arrows }, (_, i) => [
+    i % 40,
+    Math.floor(i / 40),
+  ] as [number, number]);
+  const ordered = [...cells.keys()].sort((a, b) => {
+    const ay = Math.floor(a / 40);
+    const by = Math.floor(b / 40);
+    return ay - by || (b % 40) - (a % 40);
+  });
   return {
     wordId: "w",
     grid: { cols: 40, rows: 36, cell: 9 },
     seed: 1,
-    arrows: Array.from({ length: arrows }, (_, i) => ({
-      id: i,
-      cells: [[0, 0]] as [number, number][],
+    arrows: cells.map((cell, id) => ({
+      id,
+      cells: [cell],
       dir: [1, 0] as const,
     })),
-    solution: [],
+    solution: ordered,
   };
 }
 
@@ -125,6 +134,13 @@ describe("PreviewController", () => {
     const easy = await c.request(req(0)); // target 25 -> closest is 46
     expect(easy.status).toBe("fallback");
     if (easy.status === "fallback") expect(easy.arrows).toBe(46);
+  });
+
+  it("rejects an invalid pre-generated fallback instead of exposing it", async () => {
+    const bad = { ...fakeLevel(46), solution: [] };
+    const c = new PreviewController(new StubTransport(async () => null));
+    const out = await c.request({ ...req(50), variants: [bad] });
+    expect(out.status).toBe("unavailable");
   });
 
   it("a throwing transport also lands on the flagged fallback", async () => {

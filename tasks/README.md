@@ -22,14 +22,14 @@
 
 | 顺序 | 阶段 | 任务文件 | 内容 | 依赖 | 状态 |
 |---|---|---|---|---|---|
-| 1 | M7 | [M7-core-gameplay-release-readiness.md](./M7-core-gameplay-release-readiness.md) | N1–N5 playable / level / seed 审计、重复游玩、音频、存档连续性、桌面 / 移动端、生产部署与真实设备发布验收 | M6 | **当前任务：Ready for implementation** |
-| 2 | I18 | [I18-adjustable-arrow-difficulty.md](./I18-adjustable-arrow-difficulty.md) | 连续难度 slider + setup/preview/Start 流程、确定性运行时生成与 fallback、全局默认难度设置；KanjiVG 笔顺独立审计子阶段（GitHub Issue #18） | M7 | **当前任务：实施中** |
+| 1 | M7 | [M7-core-gameplay-release-readiness.md](./M7-core-gameplay-release-readiness.md) | N1–N5 playable / level / seed 审计、重复游玩、音频、存档连续性、桌面 / 移动端、生产部署与真实设备发布验收 | M6 | **已完成并合并（PR #19）** |
+| 2 | I18 | [I18-adjustable-arrow-difficulty.md](./I18-adjustable-arrow-difficulty.md) | 连续难度 slider + setup/preview/Start 流程、确定性运行时生成与 fallback、全局默认难度设置；KanjiVG 笔顺独立审计子阶段（报告 `docs/kanjivg-audit.md`，GitHub Issue #18） | M7 | **当前任务：实施中** |
 | 3 | M8 | —（M7 后定义） | 世界地图、N5–N1 冒险区域、关卡路线、奖励与庆祝反馈的视觉重设计 | M7 | 未来规划，暂缓 |
 
 ## 公开试玩 / 发布验收遗留事项
 
-- M6 已合并；PR #16 对应的 Cloudflare Preview 已部署，但正式生产环境版本仍需独立核验。
-- M7 必须从真实文件清单重算 playable 与 level / seed 数量，并完成所有关卡 validator + solution replay 审计；不可直接照抄历史数量。
+- M7 已合并（PR #19）；审计与 Preview 证据见 `docs/M7-RESULTS.md`。
+- M7 仍保留生产部署 SHA 与 Android Chrome / iOS Safari 真机音频的待核验项；未实测不得标记通过。
 - Android Chrome / iOS Safari 真机音频检查仍未完成；未实测的设备不得标记为通过。
 - 本地存储暂不提供账号或跨设备云同步。
 
