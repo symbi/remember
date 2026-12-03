@@ -88,7 +88,8 @@
 - 本地：typecheck ✅ / lint ✅ / **tests 141 项全过**（基线 129 + seed-pick 10 + audio reject 2；含 1,575 关卡全量校验与扩展后的 regenerate 抽样 30 个实例）。
 - **GitHub Actions CI（Run #179，对 head `8092b77`）**：completed / success，job 步骤为 `npm ci`、`npm run typecheck`、`npm run lint`、`npm test`，全部成功（产品负责人独立核对）。注意：当前 `.github/workflows/ci.yml` **不含** `npm run build` 步骤——这是 CI 配置缺口（workflow 文件按 D-009 只能由产品负责人经网页端修改，建议后续补上 build 步骤），不影响本节下一条的本地构建证据效力，但两者不得混同。
 - **Production build（独立本地验证，非 CI 证据）**：本 PR 最终代码本地执行 `npm run build` 成功，主包 `index-C92A4lJM.js` 166.87 KB / gzip 48.45 KB，`dist/wrangler.json` 含 `previews` 配置。此前 head `8092b77` 的本地构建同样成功（166.82 KB）。
-- 本 PR 最终 head 的 CI 与 Cloudflare 分支 Preview 结果见 PR 描述（推送后由实际检查更新）。
+- **本 PR 代码最终 head `22741da` 的 CI**：Run #180（push）与 Run #181（pull_request）均 completed / success（步骤同 #179）。其后的提交仅为 RESULTS/STATUS 文档同步，其 CI 结果见 PR 描述。
+- **Cloudflare 分支 Preview（对 head `22741da` 实测，2026-12-03）**：Workers Builds 构建成功（Build ID `2e79e494-349e-4ce9-8ccb-d93ff5644d12`）；Preview URL `https://muse-m7-release-readiness-remember.symbi21.workers.dev` 实际打开验证：首页与 M6/M7 界面一致（N5 卡 `105 playable · 10 in library`），所载 JS 包为 `index-C92A4lJM.js`（与本地构建同哈希）；点 N5 Play 成功进入游戏（薄い · うすい · thin; weak，棋盘箭头、水滴、提示与缩放控件正常）；**浏览器控制台无错误**。此为分支 Preview 证据，不替代生产验收（生产核验见工作包 E）。
 
 ## 真机检查清单（产品负责人填写）
 
