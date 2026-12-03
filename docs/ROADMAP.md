@@ -63,3 +63,16 @@ M8 is intentionally not specified as a final UI yet. Complete M7 first, then use
 - M6: merged in PR #16; English-first minimal UI.
 - The app uses local browser storage; cross-device/cloud sync is not currently part of the plan.
 - Outstanding release checks: production verification and real-device audio checks. See `docs/STATUS.md`.
+
+
+## Product ideas and future feature sequence
+
+The durable idea register is `docs/PRODUCT-IDEAS.md`. These items are intentionally separate from active implementation and must each receive their own task scope and PR:
+
+1. **P1 — Vocabulary readability:** enlarge and emphasize English meanings; present Japanese reading/furigana clearly; add Romaji for English-first learners. Keep the play screen compact and responsive.
+2. **P2 — Custom Vocabulary:** allow users to import their own word lists (initially CSV/JSON, format to be specified). Keep custom words separate from the canonical JLPT catalog and existing progress v2; only call a word playable when required assets and validation exist.
+3. **P3 — Meaning images research:** compare image APIs for relevance, licensing, attribution, quotas, pricing, caching/hotlinking rules, reliability, and architecture. Research only until a provider and terms are approved; do not assume URLs are permanent or freely cacheable.
+4. **M8 — Adventure-world direction:** prototype N5–N1 regions, map paths, unlocks, rewards, and celebrations after I18 and focused usability work.
+5. **Future farming mode:** preserve the idea of planting/growing vegetables by completing authentic character strokes in correct order, with pronunciation feedback. This is a separate game mode and is gated on a verified stroke-data-to-board mapping and ordered interaction prototype; never infer real stroke order from generated arrows or glyph masks.
+
+**Recommended sequence:** I18 → vocabulary readability → Custom Vocabulary → image-provider research/decision → M8 prototype → farming-mode technical prototype (research may happen earlier, but no production implementation before the stroke-order gate). No item above is silently included in I18.
