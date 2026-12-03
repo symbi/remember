@@ -127,7 +127,7 @@ const previewController = new PreviewController(
       () =>
         new Worker(new URL("./gen-worker.ts", import.meta.url), {
           type: "module",
-        }) as unknown as ConstructorParameters<typeof WorkerTransport>[0],
+        }) as unknown as ReturnType<ConstructorParameters<typeof WorkerTransport>[0]>,
     ),
     new InlineTransport(),
   ),
@@ -463,7 +463,7 @@ async function openSetup(
     difficulty: displaySettings.defaultDifficulty,
     level: null,
     fallback: false,
-    onStart,
+    ...(onStart === undefined ? {} : { onStart }),
   };
   pendingSetup = setup;
   setupRenderer = new BoardRenderer(previewCanvas);
