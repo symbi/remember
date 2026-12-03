@@ -92,3 +92,13 @@
 - Farming Mode / 种菜玩法。
 
 本任务只完成连续难度、setup/preview/Start、默认设置、Retry 锁定、生成校验与性能、KanjiVG 审计等原定范围。真实笔顺种菜玩法仍受 §7 的数据映射和顺序交互门禁约束。完成 I18 后再按 `docs/PRODUCT-IDEAS.md` 的顺序逐项立项。
+
+## 9. 实施结果（2026-12-03）
+
+- **主功能已完成**：四入口（每日 / 等级 / 词库随机 / 词库指定词）统一先进 setup；slider 0–100 连续映射（锚点 = 该词三个预生成 variant 的箭头数，50 = 中位 variant，0 → lo×0.55，100 → hi×1.2，目标夹在 [8, 130]；minLen / maxLen / turnProbability 同步插值）；确定性 seed = FNV-1a(`i18-v1|wordId|difficulty|attempt`)。
+- **门禁**：生成结果与 fallback variant 都必须通过 `validateLevel(level, mask)` + solver `replay` 才可展示（fallback 在 PreviewController 内逐个复验后按箭头数最接近目标挑选）；fallback 在 setup 状态行与游戏内均显式标注。
+- **性能实测**（本机 Node，管线直测，每组 20 次）：小 mask 学校（n5-0159）d=50 p50 63.5 ms / p95 163.4 ms；大 mask 趣（n1-061df73f89）d=50 p50 276 ms / p95 353 ms；d=0 均 ≤ 5 ms p50。全部样本 20/20 通过验证。运行时生成在 Web Worker 中执行（5 s 超时 → 终止并重建 → inline 兜底），主线程不阻塞；尝试上限 20,000。
+- **饱和说明**：小 mask 在高难度下箭头数会平台化（如 学校 d=100 实测 42 个 < d=50 的 50 个目标趋势），状态行始终显示实际箭头数，不虚报。
+- **测试**：Vitest 177 项全过（23 文件）；typecheck、lint、production build 均过。浏览器实测（本地 dist + headless Chrome）：Settings 设默认 70 → 持久化且 boardScale 保留 → setup 继承 70 → setup 期间 gamesPlayed=0 → 拖到 10 重新生成（26 < 36 箭头）且生成中 Start 禁用 → Start 后 gamesPlayed=1 → 失败 Retry 后棋盘渲染签名与原局完全一致（同布局）→ 360/390/430 无横向溢出。控制台唯一 404 为 favicon（既有现象，与 I18 无关）。
+- **KanjiVG**：审计完成（`docs/kanjivg-audit.md`），未集成任何笔顺数据；Easy 不声称真实笔顺。
+- **已知保留项**：真机（Android/iOS）音频与手感验收仍为产品负责人事项（自 M3 起 Pending）；CI 无 build 步骤（D-009，产品负责人网页端处理）。

@@ -22,10 +22,10 @@ const anchors = { lo: 46, mid: 50, hi: 50 };
 const mask = Array.from({ length: 36 }, () => Array(40).fill(true));
 
 function fakeLevel(arrows: number): Level {
-  const cells = Array.from({ length: arrows }, (_, i) => [
-    i % 40,
-    Math.floor(i / 40),
-  ] as [number, number]);
+  const cells = Array.from(
+    { length: arrows },
+    (_, i) => [i % 40, Math.floor(i / 40)] as [number, number],
+  );
   const ordered = [...cells.keys()].sort((a, b) => {
     const ay = Math.floor(a / 40);
     const by = Math.floor(b / 40);

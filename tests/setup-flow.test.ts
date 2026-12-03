@@ -31,6 +31,8 @@ describe("Issue #18 setup flow", () => {
 
   it("keeps global default difficulty separate from a per-run slider", () => {
     expect(mainSource).toContain("defaultDifficulty: Number(slider.value)");
-    expect(mainSource).toContain("difficulty: displaySettings.defaultDifficulty");
+    expect(mainSource).toContain(
+      "difficulty: displaySettings.defaultDifficulty",
+    );
   });
 });

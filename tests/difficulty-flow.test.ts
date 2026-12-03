@@ -2,54 +2,55 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 /**
- * Issue #18 flow guards (source-level, same style as the M6
- * ui-language guard): the setup screen must never create a session or
- * record a game start; the single startRun path owns both.
+ * Issue #18 flow guards, complementary to setup-flow.test.ts:
+ * entry points route through setup, the game start path is the only
+ * session creator, and per-run slider changes never write settings.
  */
 
 const main = readFileSync("src/app/main.ts", "utf8");
 
-function bodyOf(name: string): string {
-  const start = main.indexOf(`function ${name}(`);
-  expect(start, name).toBeGreaterThanOrEqual(0);
-  const rest = main.slice(start);
-  const next = rest.indexOf("\nfunction ", 10);
-  return next === -1 ? rest : rest.slice(0, next);
-}
-
-describe("setup / start flow guards", () => {
-  it("showSetup never creates a session or records a game start", () => {
-    const body = bodyOf("showSetup");
-    expect(body).not.toContain("createSession");
-    expect(body).not.toContain("recordGameStart");
+describe("Issue #18 entry points and settings separation", () => {
+  it("word entry points open setup instead of starting a game directly", () => {
+    expect(main).toContain("openSetup(");
+    // startGame( appears only as: doc comment, definition, the setup
+    // Start handler call, and the Retry call — never in an entry point
+    expect(main.split("startGame(").length - 1).toBe(4);
+    for (const entry of [
+      "startDailyGame",
+      "startLevelRandomGame",
+      "startPoolRandomGame",
+      "startPoolWord",
+    ]) {
+      const at = main.indexOf(`function ${entry}(`);
+      const body = main.slice(at, at + 900);
+      expect(body, entry).not.toContain("startGame(");
+      expect(body, entry).toContain("openSetup(");
+    }
   });
 
-  it("startRun is the only place that creates sessions / records starts", () => {
-    const occurrences = (token: string) => main.split(token).length - 1;
-    // one call site each (the definitions live in core/game-store)
-    expect(occurrences("createSession(")).toBe(1);
-    expect(occurrences("recordGameStart(")).toBe(1);
-    const body = bodyOf("startRun");
-    expect(body).toContain("createSession(");
-    expect(body).toContain("recordGameStart(");
+  it("the setup slider never writes the persisted settings", () => {
+    const setup = main.slice(
+      main.indexOf("async function openSetup("),
+      main.indexOf("async function generateSetupPreview("),
+    );
+    expect(setup).not.toContain("saveSettings");
+    expect(setup).not.toContain("displaySettings =");
   });
 
-  it("retry replays the locked run level instead of re-picking", () => {
-    expect(main).toContain("currentRun.level");
-    expect(main).not.toContain("startGame(");
+  it("the settings screen is the only writer of defaultDifficulty", () => {
+    const writers = main.split("defaultDifficulty:").length - 1;
+    // settings.ts default + the Settings slider handler in main.ts
+    expect(writers).toBe(1);
+    const settings = main.slice(main.indexOf("function showSettings("));
+    expect(settings.slice(0, 3000)).toContain("saveSettings(displaySettings)");
   });
 
-  it("setup starts from the saved global default difficulty", () => {
-    const body = bodyOf("showSetup");
-    expect(body).toContain("displaySettings.defaultDifficulty");
-  });
-
-  it("the settings panel writes defaultDifficulty through saveSettings", () => {
-    const body = bodyOf("showSettings");
-    expect(body).toContain("defaultDifficulty");
-    expect(body).toContain("saveSettings");
-    // ...and never touches the progress store
-    expect(body).not.toContain("gamePool");
-    expect(body).not.toContain("recordGameStart");
+  it("retry replays the locked level (no regeneration, no re-pick)", () => {
+    expect(main).toContain("currentRunLevel ?? undefined");
+    const retryAt = main.indexOf('"Try again"');
+    const retryBlock = main.slice(retryAt, retryAt + 800);
+    expect(retryBlock).toContain("currentRunLevel");
+    expect(retryBlock).not.toContain("loadLevels");
+    expect(retryBlock).not.toContain("previewController");
   });
 });

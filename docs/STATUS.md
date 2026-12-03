@@ -25,13 +25,13 @@ M0–M4c 均已完成并合并。历史实现细节保留在对应任务文件�
 - 视觉方向明亮、友好、有游戏感；世界地图与冒险路线留待 M8。
 - 不改箭头解谜核心规则，不以地图等装饰性工作阻塞核心交付。
 
-**I18 进行中（GitHub Issue #18，分支 `feature/adjustable-arrow-difficulty`）**：已建立任务文档、连续难度映射、确定性 seed、generate → validate → replay 生成管线、Web Worker / inline transport、缓存 / latest-only / debounce、显式 fallback，以及 settings.defaultDifficulty=50 的兼容迁移。当前补齐 setup / preview / Start UI、全局 Settings 页面和 Retry 锁定；KanjiVG 独立审计报告 `docs/kanjivg-audit.md` 已完成来源与覆盖核验（539/539 字符有上游 SVG），但 40×36 路径映射和顺序教学尚未验证，绝不宣称已集成。性能预算目前是待实测目标，不是 benchmark 结果。任务文件 `tasks/I18-adjustable-arrow-difficulty.md`。
+**I18 已完成待审查（GitHub Issue #18，分支 `feature/adjustable-arrow-difficulty`）**：连续难度映射、确定性 seed、generate → validate → replay 生成管线、Web Worker / inline transport、缓存 / latest-only / debounce、显式 fallback（fallback variant 同样复验）、settings.defaultDifficulty=50 兼容迁移、setup / preview / Start UI、全局 Settings 页面、Retry 锁定同一关卡均已实现。Vitest 177 项全过，typecheck / lint / build 通过；浏览器实测全流程通过（默认难度继承、Start 前不记开局、Retry 布局签名一致、360/390/430 无溢出）；生成耗时实测：大 mask d=50 p50 276 ms / p95 353 ms（Node 直测，运行时在 Worker 中不阻塞 UI）。KanjiVG 独立审计 `docs/kanjivg-audit.md` 已完成（CC BY-SA 3.0、覆盖 539/539），但 40×36 路径映射与顺序教学尚未验证，未集成、绝不宣称真实笔顺。任务文件 `tasks/I18-adjustable-arrow-difficulty.md` §9。
 
 **M7 已交付并合并（PR #19，2026-12-03，Squash merge，main `c2897a2`）**：结果全文见 `docs/M7-RESULTS.md`。要点：525 词 / 1,575 关卡 / 音频映射独立复算与仓库清单完全一致，异常 0；修复 seed 有放回随机（新增 `src/app/seed-pick.ts`，同词相邻两次必不同版式且剩余候选均匀随机，仅页面会话内记忆，不改存档 schema）；补音频 `play()` reject 测试；regenerate 抽样扩展覆盖 compact 参数路径；桌面 + 360/390/430 移动端浏览器全流程回归通过；生产站点经包哈希核验确认为 M6 构建（`index-DmXXD9hq.js`）；M7 分支 Preview 已对最终 head 实测通过（首页 + N5 开局 + 无控制台错误）。遗留：生产部署 commit SHA 待产品负责人在 Cloudflare Dashboard 核验；Android Chrome / iOS Safari 真机音频仍 Pending（自 M3 挂账）。
 
 ## 下一步（按顺序）
 
-1. **完成 I18 主功能**：实现并验证 setup / preview / Start、连续难度、全局默认设置、Retry 锁定、生成性能与 fallback 门禁；桌面 / 移动端浏览器实测后创建独立 PR，等待产品负责人审查。
+1. **I18 审查与合并**：独立 PR 已创建，等待产品负责人审查；合并与 Production 部署由产品负责人决定。
 2. **KanjiVG 子阶段**：已完成来源和当前词库字符覆盖审计；后续只有在独立映射原型、几何验证和顺序教学门禁通过后，才考虑真实笔顺集成。
 3. **M8 — Game World Visual Redesign**：I18 完成后再设计世界地图、N5–N1 区域、冒险路线、奖励与庆祝反馈。
 
