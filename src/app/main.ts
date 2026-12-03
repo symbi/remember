@@ -10,7 +10,6 @@ import type { Arrow, Level, Word } from "../core/types";
 import { BoardRenderer } from "../render/canvas-web";
 import { computeBoardCssWidth } from "./board-size";
 import {
-  CATALOG_COUNTS,
   KNOWN_WORD_IDS,
   PLAYABLE_IDS,
   MVP_WORD_IDS,
@@ -162,7 +161,7 @@ function formatDate(epochMs: number): string {
 type GameOrigin = "home" | "library" | "achievements" | "daily";
 let gameOrigin: GameOrigin = "home";
 
-/** What the current game belongs to; drives "继续练习" behaviour. */
+/** What the current game belongs to; drives the follow-up game. */
 type GameContext =
   { kind: "daily" } | { kind: "level"; level: string } | { kind: "pool" };
 let gameContext: GameContext = { kind: "pool" };
@@ -211,23 +210,14 @@ function showHome(): void {
   persist();
   const progress = dailyProgress(daily);
 
-  app.append(
-    el("h1", "select-title", "remember 🎈"),
-    el("p", "select-subtitle", "每天玩几分钟，把日语单词一个个记住！"),
-  );
+  app.append(el("h1", "select-title", "remember 🎈"));
 
   // --- Daily challenge hero ---
   const hero = el("section", "hero-card");
-  hero.append(el("div", "hero-title", "☀️ 今日挑战"));
+  hero.append(el("div", "hero-title", "☀️ Daily Challenge"));
   if (daily.wordIds.length === 0) {
-    hero.append(
-      el(
-        "p",
-        "hero-text",
-        "你的游戏库还是空的。先去游戏库添加几个单词，今天的挑战就会出现在这里！",
-      ),
-    );
-    const go = el("button", "primary-btn hero-btn", "去添加单词 →");
+    hero.append(el("p", "hero-text", "Your library is empty."));
+    const go = el("button", "primary-btn hero-btn", "Add words →");
     go.addEventListener("click", () => showGameLibrary());
     hero.append(go);
   } else {
@@ -240,19 +230,20 @@ function showHome(): void {
         "div",
         "hero-text",
         progress.complete
-          ? `🎉 今天的 ${progress.total} 个单词全部完成，太棒了！`
-          : `已完成 ${progress.done} / ${progress.total} 个单词`,
+          ? `🎉 All ${progress.total} done today!`
+          : `${progress.done} / ${progress.total} done`,
       ),
       bar,
     );
     const sizeRow = el("div", "size-row");
-    sizeRow.append(el("span", "size-label", "每天词数："));
+    sizeRow.append(el("span", "size-label", "Per day:"));
     for (const size of DAILY_SIZES) {
       const pill = el(
         "button",
         size === daily.size ? "size-pill size-pill-active" : "size-pill",
         `${size}`,
       );
+      pill.setAttribute("aria-label", `${size} words per day`);
       pill.addEventListener("click", () => {
         if (size === daily.size) return;
         redrawDailyChallenge(store, todayKey(), size, Math.random);
@@ -267,13 +258,13 @@ function showHome(): void {
       "button",
       "primary-btn hero-btn",
       progress.complete
-        ? "再玩一遍今日单词"
+        ? "Play again"
         : progress.done > 0
-          ? "继续今日挑战 →"
-          : "开始今日挑战 →",
+          ? "Continue →"
+          : "Play →",
     );
     start.addEventListener("click", () => startDailyGame());
-    const redraw = el("button", "ghost-btn", "重新抽取");
+    const redraw = el("button", "ghost-btn", "Reroll");
     redraw.addEventListener("click", () => {
       redrawDailyChallenge(store, todayKey(), daily.size, Math.random);
       persist();
@@ -289,22 +280,21 @@ function showHome(): void {
   const libraryCard = el("button", "entry-card entry-library");
   libraryCard.append(
     el("span", "entry-icon", "🎒"),
-    el("span", "entry-name", "我的游戏库"),
-    el("span", "entry-detail", `待练习 ${summary.poolCount} 词`),
+    el("span", "entry-name", "My Library"),
+    el("span", "entry-detail", `${summary.poolCount} to practice`),
   );
   libraryCard.addEventListener("click", () => showGameLibrary());
   const achCard = el("button", "entry-card entry-achievements");
   achCard.append(
     el("span", "entry-icon", "🏆"),
-    el("span", "entry-name", "成就收藏"),
-    el("span", "entry-detail", `已记住 ${summary.achievedCount} 词`),
+    el("span", "entry-name", "Achievements"),
+    el("span", "entry-detail", `${summary.achievedCount} remembered`),
   );
   achCard.addEventListener("click", () => showAchievements());
   entries.append(libraryCard, achCard);
   app.append(entries);
 
   // --- Adventure levels ---
-  app.append(el("h2", "section-title", "冒险等级"));
   const cards = el("div", "level-list");
   for (const level of LEVELS) {
     const btn = el("button", `level-card lv-${level.toLowerCase()}`);
@@ -314,23 +304,17 @@ function showHome(): void {
       el(
         "span",
         "level-detail",
-        `收录 ${CATALOG_COUNTS[level] ?? 0} 词 · 可玩 ${playableCount} 词 · 在库 ${summary.poolByLevel[level] ?? 0} 词`,
+        `${playableCount} playable · ${summary.poolByLevel[level] ?? 0} in library`,
       ),
-      el("span", "level-cta", "随机开始一关 →"),
+      el("span", "level-cta", "Play →"),
     );
     btn.addEventListener("click", () => startLevelRandomGame(level));
     cards.append(btn);
   }
   app.append(cards);
 
-  app.append(
-    el(
-      "p",
-      "source-note",
-      "进度保存在这台设备的浏览器里，换浏览器或设备不会自动同步。词表来源：OpenJLPT（社区整理，非 JLPT 官方词表）。「可玩」指已生成关卡、现在就能玩的单词。",
-    ),
-  );
-  const aboutLink = el("button", "about-link", "About / 致谢");
+  app.append(el("p", "source-note", "Progress is saved only in this browser."));
+  const aboutLink = el("button", "about-link", "About & credits");
   aboutLink.addEventListener("click", () => {
     window.location.hash = "about";
     showAbout();
@@ -404,7 +388,7 @@ function startPoolWord(wordId: string): void {
   void startGame(pool, index, "library", { kind: "pool" });
 }
 
-/** The follow-up game for "继续练习" / after archiving, per context. */
+/** The follow-up game for "Keep practicing" / after archiving. */
 function startNextGame(): void {
   if (gameContext.kind === "daily") {
     const daily = store.dailyChallenge;
@@ -437,20 +421,12 @@ let pickerShown = PICKER_PAGE_SIZE;
 function showGameLibrary(): void {
   clearView();
   reloadStore();
-  app.append(pageHeader("🎒 我的游戏库", () => showHome()));
+  app.append(pageHeader("🎒 My Library", () => showHome()));
   const summary = homeSummary(ALL_PLAYABLE, store);
-  app.append(
-    el(
-      "p",
-      "source-note",
-      `游戏库里有 ${summary.poolCount} 个待练习单词。只有真正可玩的单词（共 525 个）可以加入；通关不会自动算学会，记住的词由你在通关后亲手确认。`,
-    ),
-  );
-
   const randomBtn = el(
     "button",
     "primary-btn hero-btn",
-    "🎲 从游戏库随机开始一关",
+    "🎲 Play a random word",
   );
   randomBtn.disabled = summary.poolCount === 0;
   randomBtn.addEventListener("click", () => startPoolRandomGame());
@@ -462,14 +438,10 @@ function showGameLibrary(): void {
     const addable = addableWords(playableWordsForLevel(level), store);
     const head = el("div", "pool-head");
     head.append(
-      el(
-        "span",
-        "pool-level",
-        `${level} · 在库 ${cards.length} / 可玩 ${PLAYABLE_COUNTS[level] ?? 0}`,
-      ),
+      el("span", "pool-level", `${level} · ${cards.length} to practice`),
     );
     const addRow = el("div", "add-row");
-    const addAll = el("button", "ghost-btn", "加入本级全部");
+    const addAll = el("button", "ghost-btn", "Add all");
     addAll.disabled = addable.length === 0;
     addAll.addEventListener("click", () => {
       addToPool(
@@ -480,7 +452,7 @@ function showGameLibrary(): void {
       persist();
       showGameLibrary();
     });
-    const add10 = el("button", "ghost-btn", "随机 +10");
+    const add10 = el("button", "ghost-btn", "Random +10");
     add10.disabled = addable.length === 0;
     add10.addEventListener("click", () => {
       addToPool(
@@ -496,7 +468,7 @@ function showGameLibrary(): void {
       persist();
       showGameLibrary();
     });
-    const add20 = el("button", "ghost-btn", "随机 +20");
+    const add20 = el("button", "ghost-btn", "Random +20");
     add20.disabled = addable.length === 0;
     add20.addEventListener("click", () => {
       addToPool(
@@ -515,7 +487,7 @@ function showGameLibrary(): void {
     const pick = el(
       "button",
       "ghost-btn",
-      pickerLevel === level ? "收起挑选" : "自己挑选",
+      pickerLevel === level ? "Hide" : "Pick words",
     );
     pick.disabled = addable.length === 0 && pickerLevel !== level;
     pick.addEventListener("click", () => {
@@ -532,7 +504,7 @@ function showGameLibrary(): void {
     }
 
     if (cards.length === 0) {
-      section.append(el("p", "empty-note", "这个等级还没有加入单词。"));
+      section.append(el("p", "empty-note", "No words yet."));
     } else {
       const grid = el("div", "word-grid");
       for (const card of cards) {
@@ -559,14 +531,14 @@ function poolCardEl(
       "span",
       "word-counts",
       gamesPlayed > 0
-        ? `玩过 ${gamesPlayed} 次 · 通关 ${clears} 次`
-        : "还没玩过",
+        ? `Played ${gamesPlayed} · Cleared ${clears}`
+        : "Not played yet",
     ),
   );
   const actions = el("div", "word-actions");
-  const play = el("button", "play-btn", "▶ 玩");
+  const play = el("button", "play-btn", "▶ Play");
   play.addEventListener("click", () => startPoolWord(word.id));
-  const remove = el("button", "mini-btn", "移除");
+  const remove = el("button", "mini-btn", "Remove");
   remove.addEventListener("click", () => {
     removeFromPool(store, word.id);
     persist();
@@ -582,11 +554,11 @@ function pickerEl(level: string): HTMLElement {
   const search = document.createElement("input");
   search.className = "library-search";
   search.type = "search";
-  search.placeholder = "搜索：汉字 / 假名 / 英文释义";
-  search.setAttribute("aria-label", "搜索可加入的单词");
+  search.placeholder = "Search words…";
+  search.setAttribute("aria-label", "Search words to add");
   search.value = pickerQuery;
   const grid = el("div", "word-grid");
-  const more = el("button", "ghost-btn library-more", "显示更多");
+  const more = el("button", "ghost-btn library-more", "Show more");
   const count = el("div", "library-count");
   wrap.append(search, count, grid, more);
 
@@ -597,7 +569,7 @@ function pickerEl(level: string): HTMLElement {
       pickerQuery,
     );
     const visible = matches.slice(0, pickerShown);
-    count.textContent = `可加入 ${matches.length} 词 · 已显示 ${visible.length} 词`;
+    count.textContent = `${matches.length} available`;
     grid.replaceChildren(
       ...visible.map((word) => {
         const card = el("div", "word-card");
@@ -607,7 +579,7 @@ function pickerEl(level: string): HTMLElement {
           el("span", "word-reading", word.reading),
           el("span", "word-meaning", word.meaningEn),
         );
-        const add = el("button", "play-btn", "＋ 加入");
+        const add = el("button", "play-btn", "+ Add");
         add.addEventListener("click", () => {
           addToPool(store, [word.id], Date.now());
           persist();
@@ -645,21 +617,15 @@ function showGameLibraryKeepPicker(level: string): void {
 function showAchievements(): void {
   clearView();
   reloadStore();
-  app.append(pageHeader("🏆 成就收藏", () => showHome()));
+  app.append(pageHeader("🏆 Achievements", () => showHome()));
   const summary = homeSummary(ALL_PLAYABLE, store);
-  app.append(
-    el(
-      "p",
-      "source-note",
-      `你已经亲手确认记住 ${summary.achievedCount} 个单词。收藏不会删除游戏记录；恢复到游戏库后可以继续练习。`,
-    ),
-  );
+  app.append(el("p", "source-note", `${summary.achievedCount} remembered`));
   if (summary.achievedCount === 0) {
     app.append(
       el(
         "p",
         "empty-note",
-        "还没有收藏。通关后点「我已经记住了」，单词就会来到这里。",
+        "Nothing yet. Clear a word and tap \u201cI remembered it\u201d to start collecting.",
       ),
     );
     return;
@@ -670,9 +636,9 @@ function showAchievements(): void {
     const section = el("section", "pool-section");
     const head = el("div", "pool-head");
     head.append(
-      el("span", "pool-level", `${level} · 已记住 ${cards.length} 词`),
+      el("span", "pool-level", `${level} · ${cards.length} remembered`),
     );
-    const restoreAll = el("button", "ghost-btn", "全部恢复到游戏库");
+    const restoreAll = el("button", "ghost-btn", "Restore all");
     restoreAll.addEventListener("click", () => {
       for (const card of cards) {
         restoreFromAchievements(store, card.word.id, Date.now());
@@ -693,16 +659,16 @@ function showAchievements(): void {
         el(
           "span",
           "word-counts",
-          `获得日期 ${card.achievedAt > 0 ? formatDate(card.achievedAt) : "早期记录"} · 玩过 ${card.gamesPlayed} 次 · 通关 ${card.clears} 次`,
+          `Remembered ${card.achievedAt > 0 ? formatDate(card.achievedAt) : "earlier"} · Played ${card.gamesPlayed} · Cleared ${card.clears}`,
         ),
       );
       const actions = el("div", "word-actions");
-      const listen = el("button", "mini-btn", "🔊 读音");
+      const listen = el("button", "mini-btn", "🔊 Listen");
       listen.addEventListener("click", () => {
         audioPlayer.unlock();
         audioPlayer.playWord(card.word.id);
       });
-      const restore = el("button", "play-btn", "恢复练习");
+      const restore = el("button", "play-btn", "Practice again");
       restore.addEventListener("click", () => {
         restoreFromAchievements(store, card.word.id, Date.now());
         persist();
@@ -727,23 +693,23 @@ function showAbout(): void {
     window.location.hash = "";
     showHome();
   });
-  const title = el("h1", "select-title", "About / 致谢");
+  const title = el("h1", "select-title", "About & credits");
   const body = el("div", "about-body");
   const lines: Array<[string, string, string?]> = [
     [
-      "词表",
-      "OpenJLPT JLPT N1–N5 词表（CC BY-SA 4.0，社区整理、非 JLPT 官方词表）；五个级别均可游玩",
+      "Word lists",
+      "OpenJLPT JLPT N1-N5 lists (CC BY-SA 4.0). Community-compiled — not an official JLPT list.",
     ],
     [
-      "单词读音",
-      "Tofugu / WaniKani 旧词汇发音库（CC BY-SA 4.0），男声 Kenichi 与女声 Kyoko；署名：Tofugu、WaniKani",
+      "Pronunciation",
+      "Tofugu / WaniKani recordings (CC BY-SA 4.0), voices Kenichi and Kyoko. Credit: Tofugu, WaniKani",
       "https://creativecommons.org/licenses/by-sa/4.0/",
     ],
-    ["汉字字形", "Noto Sans JP（SIL Open Font License 1.1）"],
-    ["游戏音效", "本项目用 Web Audio 现场合成，无第三方素材"],
+    ["Kanji glyphs", "Noto Sans JP (SIL Open Font License 1.1)"],
+    ["Sound effects", "Synthesized in-app with Web Audio."],
     [
-      "存档",
-      "游戏进度、游戏库、成就与每日挑战都保存在这台设备的浏览器本地（localStorage），换浏览器或设备不会自动同步，也没有账号系统。",
+      "Your data",
+      "Saved only in this browser (localStorage). No account, no sync.",
     ],
   ];
   for (const [head, text, href] of lines) {
@@ -765,7 +731,7 @@ function showAbout(): void {
     el(
       "p",
       "about-item",
-      "完整来源、版本与许可证核对记录见仓库 LICENSES.md。本项目不收费、不商用。",
+      "Full sources and license records: LICENSES.md in the project repository. Free and non-commercial.",
     ),
   );
   app.append(back, title, body);
@@ -815,7 +781,7 @@ function updateZoomLabel(): void {
   if (label === null) return;
   label.textContent =
     displaySettings.boardScale === null
-      ? "自动"
+      ? "Auto"
       : `${Math.round(displaySettings.boardScale * 100)}%`;
 }
 
@@ -887,7 +853,7 @@ async function startGame(
   zoomIn.addEventListener("click", () =>
     setBoardScale((displaySettings.boardScale ?? 1) + 0.1),
   );
-  const zoomReset = el("button", "zoom-btn zoom-reset", "恢复默认");
+  const zoomReset = el("button", "zoom-btn zoom-reset", "Reset");
   zoomReset.setAttribute("aria-label", "reset board size to auto");
   zoomReset.addEventListener("click", () => setBoardScale(null));
   zoomRow.append(zoomOut, zoomLabel, zoomIn, zoomReset);
@@ -959,40 +925,40 @@ function showOverlay(kind: "won" | "lost"): void {
   if (word.meaning_en !== undefined && word.meaning_en !== "") {
     overlay.append(el("div", "meaning", word.meaning_en));
   }
-  const listen = el("button", "ghost-btn overlay-listen", "🔊 听读音");
+  const listen = el("button", "ghost-btn overlay-listen", "🔊 Listen");
   listen.addEventListener("click", () => {
     audioPlayer.unlock();
     audioPlayer.playWord(word.id);
   });
   overlay.append(listen);
   overlay.append(
-    el("div", "message", kind === "won" ? "🎉 过关！" : "水滴用完了…"),
+    el("div", "message", kind === "won" ? "🎉 Clear!" : "Out of drops…"),
   );
   const actions = el("div", "actions");
   if (kind === "won") {
     // The three explicit post-clear choices (D-010/D-015). Clearing
     // alone changes NOTHING about pool/achievement membership.
-    const keep = el("button", "primary-btn", "继续练习");
+    const keep = el("button", "primary-btn", "Keep practicing");
     keep.addEventListener("click", () => startNextGame());
     const remembered = el(
       "button",
       "primary-btn btn-remembered",
-      "我已经记住了 🏆",
+      "I remembered it 🏆",
     );
     remembered.addEventListener("click", () => {
       markRemembered(store, word.id, Date.now());
       persist();
       startNextGame();
     });
-    const later = el("button", "ghost-btn", "稍后决定");
+    const later = el("button", "ghost-btn", "Decide later");
     later.addEventListener("click", () => returnToOrigin());
     actions.append(keep, remembered, later);
   } else {
-    const retry = el("button", "primary-btn", "重来");
+    const retry = el("button", "primary-btn", "Try again");
     retry.addEventListener("click", () =>
       startGame(currentPool, currentWordIndex),
     );
-    const toList = el("button", "ghost-btn", "返回");
+    const toList = el("button", "ghost-btn", "Back");
     toList.addEventListener("click", () => returnToOrigin());
     actions.append(retry, toList);
   }

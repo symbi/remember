@@ -3,6 +3,9 @@
   // Worker name must match the one created in the Cloudflare dashboard.
   "name": "remember",
   "compatibility_date": "2026-11-27",
+  // Required by Cloudflare Workers Builds: branch (preview) builds run
+  // `wrangler preview`, which needs this top-level block to exist.
+  "previews": {},
   "observability": {
     "enabled": true,
   },

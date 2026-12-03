@@ -37,7 +37,7 @@
  *
  * D-010 still holds: clearing a game never changes achievements or
  * review state. A word enters achievements ONLY through the explicit
- * markRemembered() call behind the "我已经记住了" button.
+ * markRemembered() call behind the "I remembered it" button.
  *
  * Corrupt or malformed stored data degrades section by section; the
  * game must always stay playable.
@@ -66,7 +66,7 @@ export interface PoolEntry {
 }
 
 export interface AchievementEntry {
-  /** Epoch ms when the user confirmed "我已经记住了" (or, for v1
+  /** Epoch ms when the user confirmed "I remembered it" (or, for v1
    * migrations, when they marked the word mastered). */
   achievedAt: number;
 }
