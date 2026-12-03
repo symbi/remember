@@ -10,7 +10,7 @@
  *   a cached fallback. This refreshes same-URL data after deployments
  *   while keeping already-visited words playable offline.
  * - Other same-origin requests are not cached. Game progress stays in
- *   localStorage; the worker never touches it.
+ *   the page's own storage; the worker never touches it.
  */
 const SW_VERSION = "v2";
 const SHELL_CACHE = `remember-shell-${SW_VERSION}`;
@@ -80,13 +80,15 @@ self.addEventListener("fetch", (event) => {
 
   if (matchesPrefix(url, CACHE_FIRST_PREFIXES)) {
     event.respondWith(
-      caches.match(request).then(
-        (cached) =>
-          cached ??
-          fetch(request).then((response) =>
-            storeSuccessfulResponse(event, request, response),
-          ),
-      ),
+      caches
+        .match(request)
+        .then(
+          (cached) =>
+            cached ??
+            fetch(request).then((response) =>
+              storeSuccessfulResponse(event, request, response),
+            ),
+        ),
     );
     return;
   }
@@ -94,9 +96,7 @@ self.addEventListener("fetch", (event) => {
   if (matchesPrefix(url, OFFLINE_DATA_PREFIXES)) {
     event.respondWith(
       fetch(request)
-        .then((response) =>
-          storeSuccessfulResponse(event, request, response),
-        )
+        .then((response) => storeSuccessfulResponse(event, request, response))
         .catch((error) =>
           caches.match(request).then((cached) => {
             if (cached !== undefined) return cached;
