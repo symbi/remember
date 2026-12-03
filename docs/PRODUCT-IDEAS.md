@@ -99,7 +99,8 @@ This belongs to M8 and should follow completion of I18 and the smaller usability
 
 1. Finish I18 Adjustable Arrow Difficulty and submit its independent PR for review.
 2. Deliver P1 vocabulary readability (meaning hierarchy, furigana/reading, Romaji) as a focused UX task.
-3. Deliver P6 responsive mobile web + PWA as a separate task, so colleagues can access the game from phones without app-store installation.
+2. **P6 — Responsive mobile web + installable PWA** as the next implementation after I18 is merged/reviewed, so colleagues can use the game from phone browsers and add it to the home screen without app-store installation.
+3. Deliver P1 vocabulary readability (meaning hierarchy, furigana/reading, Romaji) as a focused UX task.
 4. Define and implement P2 Custom Vocabulary import/export as its own local-first feature; test phone file pickers as part of it.
 5. Complete P3 image-provider research and decide whether any provider is suitable.
 6. Prototype M8 adventure-world direction.
