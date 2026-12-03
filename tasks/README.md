@@ -24,14 +24,16 @@
 |---|---|---|---|---|---|
 | 1 | M7 | [M7-core-gameplay-release-readiness.md](./M7-core-gameplay-release-readiness.md) | N1–N5 playable / level / seed 审计、重复游玩、音频、存档连续性、桌面 / 移动端、生产部署与真实设备发布验收 | M6 | **已完成并合并（PR #19）** |
 | 2 | I18 | [I18-adjustable-arrow-difficulty.md](./I18-adjustable-arrow-difficulty.md) | 连续难度 slider + setup/preview/Start 流程、确定性运行时生成与 fallback、全局默认难度设置；KanjiVG 笔顺独立审计子阶段（报告 `docs/kanjivg-audit.md`，GitHub Issue #18） | M7 | **当前任务：实施中** |
-| 3 | M8 | —（M7 后定义） | 世界地图、N5–N1 冒险区域、关卡路线、奖励与庆祝反馈的视觉重设计 | M7 | 未来规划，暂缓 |
+| 3 | PWA / Mobile Web | [mobile-pwa-local-first.md](./mobile-pwa-local-first.md) | 响应式手机网页 + 可安装 PWA；沿用现有 Web/TypeScript 核心 | I18 | **已确认方向；待独立排期** |
+| 4 | Custom Vocabulary | 同上任务文件中的数据原则；具体导入功能另立任务 | 本地个人词库 TXT/CSV/JSON 导入与导出；不强制账号/云端 | PWA / mobile web 可先行，但不是强依赖 | **已确认方向；待独立任务** |
+| 5 | M8 | —（M7 后定义） | 世界地图、N5–N1 冒险区域、关卡路线、奖励与庆祝反馈的视觉重设计 | M7 | 未来规划，暂缓 |
 
 ## 公开试玩 / 发布验收遗留事项
 
 - M7 已合并（PR #19）；审计与 Preview 证据见 `docs/M7-RESULTS.md`。
 - M7 仍保留生产部署 SHA 与 Android Chrome / iOS Safari 真机音频的待核验项；未实测不得标记通过。
 - Android Chrome / iOS Safari 真机音频检查仍未完成；未实测的设备不得标记为通过。
-- 本地存储暂不提供账号或跨设备云同步。
+- 本地存储暂不提供账号或跨设备云同步；产品方向已确认个人词库优先本地保存并支持文件导入/导出，云端仅为未来可选能力。
 
 ## 所有任务的通用规则
 
