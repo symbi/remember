@@ -29,9 +29,9 @@
 ### seed 选择问题（已修复）
 
 - 问题：`startGame()` 原用 `variants[Math.floor(Math.random() * variants.length)]` 有放回随机，同一词连续重玩有 1/3 概率重复同一版式，与 `docs/PRODUCT-EXPERIENCE.md`「重复挑战时选不同 seed」不一致。
-- 修复：新增 `src/app/seed-pick.ts`（`pickVariantIndex` 纯函数 + `VariantPicker` 按词记忆上次 index）；掷到与上次相同 index 时顺移一位（环绕），保证多 variant 时相邻两次必不同；单 variant 恒为 0。`startGame()` 改用该 picker。
+- 修复：新增 `src/app/seed-pick.ts`（`pickVariantIndex` 纯函数 + `VariantPicker` 按词记忆上次 index）；后续选择先**排除上次 index、再在剩余 variant 中均匀随机**（首次为全体均匀随机），保证多 variant 时相邻两次必不同且剩余候选等概率——避免「掷到重复再顺移」造成的条件概率倾斜（该倾斜由产品负责人在 PR #19 收尾检查中指出，已按建议改法修正）；单 variant 恒为 0。`startGame()` 改用该 picker。
 - 范围：不改变关卡内容、箭头规则、solver、生成算法；**不改变 localStorage v2 schema**——记忆仅存在于页面会话内（内存 Map）。跨刷新持久化 seed 历史需要新增存储设计，已按任务书要求仅在此报告，不擅自实现。
-- 测试：`tests/seed-pick.test.ts` 9 项（3 seed 连续选择不相邻重复、rng 边界 0 / 0.999999 / 桶边界、顺移环绕、单 seed、lastIndex 越界、切换不同 wordId 互不影响）。
+- 测试：`tests/seed-pick.test.ts` 10 项（3 seed 连续选择不相邻重复、排除后映射顺序、每 lastIndex × 全桶永不重复、1,000 点等距扫描下剩余候选严格各半的均匀分布、rng 边界、单 seed、lastIndex 越界、切换不同 wordId 互不影响）。
 
 ### regenerate 抽样评估（已扩展）
 
@@ -85,8 +85,10 @@
 
 ## 自动化测试（本 PR 最终状态）
 
-- typecheck ✅ / lint ✅ / **tests 140 项全过**（基线 129 + seed-pick 9 + audio reject 2；含 1,575 关卡全量校验与扩展后的 regenerate 抽样 30 个实例）/ production build ✅（主包 166.82 KB / gzip 48.4 KB，含 seed-pick 后）。
-- GitHub Actions CI 与 Cloudflare 分支 Preview 构建结果见 PR 描述（推送后确认）。
+- 本地：typecheck ✅ / lint ✅ / **tests 141 项全过**（基线 129 + seed-pick 10 + audio reject 2；含 1,575 关卡全量校验与扩展后的 regenerate 抽样 30 个实例）。
+- **GitHub Actions CI（Run #179，对 head `8092b77`）**：completed / success，job 步骤为 `npm ci`、`npm run typecheck`、`npm run lint`、`npm test`，全部成功（产品负责人独立核对）。注意：当前 `.github/workflows/ci.yml` **不含** `npm run build` 步骤——这是 CI 配置缺口（workflow 文件按 D-009 只能由产品负责人经网页端修改，建议后续补上 build 步骤），不影响本节下一条的本地构建证据效力，但两者不得混同。
+- **Production build（独立本地验证，非 CI 证据）**：本 PR 最终代码本地执行 `npm run build` 成功，主包 `index-C92A4lJM.js` 166.87 KB / gzip 48.45 KB，`dist/wrangler.json` 含 `previews` 配置。此前 head `8092b77` 的本地构建同样成功（166.82 KB）。
+- 本 PR 最终 head 的 CI 与 Cloudflare 分支 Preview 结果见 PR 描述（推送后由实际检查更新）。
 
 ## 真机检查清单（产品负责人填写）
 

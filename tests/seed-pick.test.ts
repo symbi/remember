@@ -4,25 +4,53 @@ import { VariantPicker, pickVariantIndex } from "../src/app/seed-pick";
 /**
  * M7 seed rotation: replaying the same word must not serve the same
  * variant twice in a row when several variants exist
- * (PRODUCT-EXPERIENCE: 重玩时选不同 seed).
+ * (PRODUCT-EXPERIENCE: 重玩时选不同 seed), and the choice among the
+ * remaining variants must be uniform — exclude the last index first,
+ * then roll, so no variant gets a doubled conditional probability.
  */
 describe("pickVariantIndex", () => {
-  it("returns the plain roll when there is no previous pick", () => {
+  it("returns the plain uniform roll when there is no previous pick", () => {
     expect(pickVariantIndex(3, null, () => 0)).toBe(0);
     expect(pickVariantIndex(3, null, () => 0.5)).toBe(1);
     expect(pickVariantIndex(3, null, () => 0.999999)).toBe(2);
   });
 
-  it("shifts to the next variant when the roll repeats the last one", () => {
-    expect(pickVariantIndex(3, 0, () => 0)).toBe(1);
+  it("excludes the last index and maps the roll onto the rest in order", () => {
+    // last = 1, count = 3: remaining candidates are [0, 2];
+    // roll in [0, 0.5) -> 0, roll in [0.5, 1) -> 2.
+    expect(pickVariantIndex(3, 1, () => 0)).toBe(0);
+    expect(pickVariantIndex(3, 1, () => 0.499999)).toBe(0);
     expect(pickVariantIndex(3, 1, () => 0.5)).toBe(2);
-    // wraps around at the top end
-    expect(pickVariantIndex(3, 2, () => 0.999999)).toBe(0);
+    expect(pickVariantIndex(3, 1, () => 0.999999)).toBe(2);
+    // last = 0: candidates [1, 2]
+    expect(pickVariantIndex(3, 0, () => 0)).toBe(1);
+    expect(pickVariantIndex(3, 0, () => 0.999999)).toBe(2);
+    // last = 2: candidates [0, 1]
+    expect(pickVariantIndex(3, 2, () => 0)).toBe(0);
+    expect(pickVariantIndex(3, 2, () => 0.999999)).toBe(1);
   });
 
-  it("keeps a non-repeating roll unchanged", () => {
-    expect(pickVariantIndex(3, 0, () => 0.5)).toBe(1);
-    expect(pickVariantIndex(3, 2, () => 0)).toBe(0);
+  it("never returns the last index, for every last index and roll bucket", () => {
+    for (let last = 0; last < 3; last++) {
+      for (const v of [0, 0.25, 0.499999, 0.5, 0.75, 0.999999]) {
+        expect(pickVariantIndex(3, last, () => v)).not.toBe(last);
+      }
+    }
+  });
+
+  it("distributes uniformly over the remaining variants", () => {
+    // Deterministic sweep of 1,000 evenly spaced rolls per last index:
+    // each remaining variant must receive exactly half of the rolls.
+    for (let last = 0; last < 3; last++) {
+      const counts = [0, 0, 0];
+      for (let i = 0; i < 1000; i++) {
+        const idx = pickVariantIndex(3, last, () => i / 1000);
+        counts[idx] = (counts[idx] ?? 0) + 1;
+      }
+      for (let idx = 0; idx < 3; idx++) {
+        expect(counts[idx]).toBe(idx === last ? 0 : 500);
+      }
+    }
   });
 
   it("rng boundary values stay in range", () => {
@@ -49,7 +77,6 @@ describe("pickVariantIndex", () => {
 
 describe("VariantPicker", () => {
   it("three seeds: consecutive picks for one word never repeat adjacently", () => {
-    const picker = new VariantPicker();
     // Worst case: the rng insists on the same roll every time.
     for (const fixed of [0, 0.4, 0.999999]) {
       const p = new VariantPicker();
@@ -62,7 +89,6 @@ describe("VariantPicker", () => {
         prev = idx;
       }
     }
-    expect(picker).toBeDefined();
   });
 
   it("tracks words independently", () => {
@@ -71,7 +97,7 @@ describe("VariantPicker", () => {
     expect(picker.pick("word-a", 3, rng)).toBe(0);
     // word-b has no history: the same roll is fine for a different word
     expect(picker.pick("word-b", 3, rng)).toBe(0);
-    // word-a now avoids its own last pick
+    // word-a now excludes its own last pick (roll 0 -> first remaining = 1)
     expect(picker.pick("word-a", 3, rng)).toBe(1);
     expect(picker.pick("word-b", 3, rng)).toBe(1);
   });
