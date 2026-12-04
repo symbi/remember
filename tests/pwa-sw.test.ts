@@ -213,6 +213,11 @@ describe("service worker activate cleanup", () => {
       (k) => k.startsWith("remember-shell-") && !/v[12]$/.test(k),
     );
     expect(currentShell).toBeDefined();
+    // Pre-create the current runtime cache as well (SW_VERSION v3):
+    // activate must keep BOTH current caches, not just the shell.
+    const currentRuntime = "remember-runtime-v3";
+    await worker.caches.open(currentRuntime);
+    expect(await worker.caches.keys()).toContain(currentRuntime);
 
     await worker.fireActivate();
 
@@ -222,8 +227,9 @@ describe("service worker activate cleanup", () => {
     expect(after).not.toContain("remember-runtime-v1");
     expect(after).not.toContain("remember-shell-v2");
     expect(after).not.toContain("remember-runtime-v2");
-    // Current version caches survive.
+    // Current version caches survive — shell AND runtime.
     expect(after).toContain(currentShell);
+    expect(after).toContain(currentRuntime);
     // Foreign caches survive — including other remember-* names that
     // are outside the shell/runtime namespaces.
     expect(after).toContain("other-app-cache");
