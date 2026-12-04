@@ -16,11 +16,20 @@ import {
   PLAYABLE_COUNTS,
   allPlayableWords,
   loadLevels,
+  loadMask,
   playableWordById,
   playableWordsForLevel,
   toWord,
   type PlayableWord,
 } from "./data";
+import { anchorsFromArrowCounts } from "./difficulty";
+import {
+  createDebouncer,
+  FallbackTransport,
+  InlineTransport,
+  PreviewController,
+  WorkerTransport,
+} from "./gen-service";
 import {
   addToPool,
   isAchieved,
@@ -57,12 +66,14 @@ import {
 } from "./library";
 import {
   clampBoardScale,
+  DEFAULT_DIFFICULTY,
   loadSettings,
   saveSettings,
   type DisplaySettings,
 } from "./settings";
 import { AnimationLifecycle } from "./lifecycle";
 import { VariantPicker } from "./seed-pick";
+import { TapTracker } from "./tap-gesture";
 import "./style.css";
 
 /**
@@ -111,6 +122,45 @@ function reloadStore(): void {
 let sessionToken = "";
 /** Last variant served per word this page session (M7 seed rotation). */
 const variantPicker = new VariantPicker();
+const previewController = new PreviewController(
+  new FallbackTransport(
+    new WorkerTransport(
+      () =>
+        new Worker(new URL("./gen-worker.ts", import.meta.url), {
+          type: "module",
+        }) as unknown as ReturnType<
+          ConstructorParameters<typeof WorkerTransport>[0]
+        >,
+    ),
+    new InlineTransport(),
+  ),
+);
+const schedulePreview = createDebouncer(180);
+
+interface SetupState {
+  id: number;
+  pool: PlayableWord[];
+  wordIndex: number;
+  origin: GameOrigin;
+  context: GameContext;
+  playable: PlayableWord;
+  variants: Level[];
+  mask: boolean[][];
+  anchors: ReturnType<typeof anchorsFromArrowCounts>;
+  difficulty: number;
+  level: Level | null;
+  fallback: boolean;
+  onStart?: () => void;
+}
+
+let setupSequence = 0;
+let pendingSetup: SetupState | null = null;
+let setupRenderer: BoardRenderer | null = null;
+let setupPreviewWrapEl: HTMLDivElement | null = null;
+let setupStatusEl: HTMLParagraphElement | null = null;
+let setupStartButton: HTMLButtonElement | null = null;
+let currentRunLevel: Level | null = null;
+let currentRunDifficulty = DEFAULT_DIFFICULTY;
 let boardWrapEl: HTMLDivElement | null = null;
 let boardFrameEl: HTMLDivElement | null = null;
 let boardCanvasEl: HTMLCanvasElement | null = null;
@@ -180,6 +230,12 @@ function returnToOrigin(): void {
 }
 
 function clearView(): void {
+  setupSequence++;
+  pendingSetup = null;
+  setupRenderer = null;
+  setupPreviewWrapEl = null;
+  setupStatusEl = null;
+  setupStartButton = null;
   resetTransientState();
   session = null;
   renderer = null;
@@ -317,6 +373,10 @@ function showHome(): void {
   app.append(cards);
 
   app.append(el("p", "source-note", "Progress is saved only in this browser."));
+  const settingsLink = el("button", "about-link", "Settings");
+  settingsLink.addEventListener("click", () => showSettings());
+  app.append(settingsLink);
+
   const aboutLink = el("button", "about-link", "About & credits");
   aboutLink.addEventListener("click", () => {
     window.location.hash = "about";
@@ -327,6 +387,251 @@ function showHome(): void {
 
 /* ---------------- starting games ---------------- */
 
+/**
+ * Open a pre-game setup view. This phase loads data and generates a
+ * verified preview only; it never creates a Session or records a game
+ * start. The Start button is the only path into startGame().
+ */
+async function openSetup(
+  pool: PlayableWord[],
+  wordIndex: number,
+  origin: GameOrigin,
+  context: GameContext,
+  onStart?: () => void,
+): Promise<void> {
+  gameOrigin = origin;
+  gameContext = context;
+  clearView();
+  const id = setupSequence;
+  currentPool = pool;
+  currentWordIndex = wordIndex;
+  const playable = pool[wordIndex];
+  if (playable === undefined) return;
+  const word = toWord(playable);
+
+  app.append(pageHeader("Ready to play", () => returnToOrigin()));
+  const panel = el("section", "setup-panel");
+  const wordBlock = el("div", "setup-word");
+  wordBlock.append(
+    el("div", "setup-word-text", playable.text),
+    el("div", "setup-word-reading", playable.reading),
+    el("div", "setup-word-meaning", playable.meaningEn),
+    el("div", "setup-word-level", "JLPT " + playable.level),
+  );
+
+  const previewWrap = el("div", "setup-board-wrap");
+  const previewCanvas = el("canvas", "setup-board");
+  previewCanvas.setAttribute("aria-label", "Read-only board preview");
+  previewWrap.append(previewCanvas);
+
+  const difficulty = el("section", "difficulty-panel");
+  const difficultyHeading = el("div", "difficulty-heading");
+  difficultyHeading.append(
+    el("strong", "difficulty-title", "Arrow difficulty"),
+    el("span", "difficulty-value", String(displaySettings.defaultDifficulty)),
+  );
+  const slider = document.createElement("input");
+  slider.className = "difficulty-slider";
+  slider.type = "range";
+  slider.min = "0";
+  slider.max = "100";
+  slider.step = "1";
+  slider.value = String(displaySettings.defaultDifficulty);
+  slider.setAttribute("aria-label", "Arrow difficulty");
+  slider.setAttribute(
+    "aria-valuetext",
+    String(displaySettings.defaultDifficulty),
+  );
+  const labels = el("div", "difficulty-labels");
+  labels.append(
+    el("span", undefined, "Easy"),
+    el("span", undefined, "Default"),
+    el("span", undefined, "Hard"),
+  );
+  difficulty.append(difficultyHeading, slider, labels);
+
+  const status = el(
+    "p",
+    "setup-status",
+    "Loading level data…",
+  ) as HTMLParagraphElement;
+  const start = el(
+    "button",
+    "primary-btn setup-start",
+    "Start",
+  ) as HTMLButtonElement;
+  start.disabled = true;
+  panel.append(wordBlock, previewWrap, difficulty, status, start);
+  app.append(panel);
+
+  const setup: SetupState = {
+    id,
+    pool,
+    wordIndex,
+    origin,
+    context,
+    playable,
+    variants: [],
+    mask: [],
+    anchors: { lo: 30, mid: 30, hi: 30 },
+    difficulty: displaySettings.defaultDifficulty,
+    level: null,
+    fallback: false,
+    ...(onStart === undefined ? {} : { onStart }),
+  };
+  pendingSetup = setup;
+  setupRenderer = new BoardRenderer(previewCanvas);
+  setupPreviewWrapEl = previewWrap;
+  setupStatusEl = status;
+  setupStartButton = start;
+
+  const valueLabel =
+    difficultyHeading.querySelector<HTMLSpanElement>(".difficulty-value");
+  slider.addEventListener("input", () => {
+    setup.difficulty = Number(slider.value);
+    slider.setAttribute("aria-valuetext", String(setup.difficulty));
+    if (valueLabel !== null) valueLabel.textContent = String(setup.difficulty);
+    setup.level = null;
+    setup.fallback = false;
+    previewWrap.hidden = true;
+    status.textContent = "Generating preview…";
+    start.disabled = true;
+    schedulePreview(() => {
+      if (pendingSetup === setup && setup.id === setupSequence) {
+        void generateSetupPreview(setup);
+      }
+    });
+  });
+
+  start.addEventListener("click", () => {
+    if (pendingSetup !== setup || setup.level === null || start.disabled)
+      return;
+    const lockedLevel = setup.level;
+    currentRunLevel = lockedLevel;
+    currentRunDifficulty = setup.difficulty;
+    setup.onStart?.();
+    audioPlayer.unlock();
+    void startGame(
+      setup.pool,
+      setup.wordIndex,
+      setup.origin,
+      setup.context,
+      lockedLevel,
+      setup.difficulty,
+    );
+  });
+
+  try {
+    const [variants, mask] = await Promise.all([
+      loadLevels(playable.id),
+      loadMask(playable.id),
+    ]);
+    if (pendingSetup !== setup || setup.id !== setupSequence) return;
+    if (variants.length === 0)
+      throw new Error("no pre-generated fallback variants");
+    setup.variants = variants;
+    setup.mask = mask;
+    setup.anchors = anchorsFromArrowCounts(
+      variants.map((v) => v.arrows.length),
+    );
+    void setupRenderer.loadGlyph(word.id).then(() => {
+      if (pendingSetup === setup && setup.level !== null) {
+        fitSetupPreview(setup);
+      }
+    });
+    await generateSetupPreview(setup);
+  } catch (error) {
+    if (pendingSetup !== setup || setup.id !== setupSequence) return;
+    status.textContent =
+      "Unable to prepare this level. Please go back and try another word.";
+    start.disabled = true;
+    console.error("setup preparation failed", error);
+  }
+}
+
+/** Generate one debounced preview; only the current setup/value may render. */
+async function generateSetupPreview(setup: SetupState): Promise<void> {
+  const difficulty = setup.difficulty;
+  const outcome = await previewController.request({
+    wordId: setup.playable.id,
+    mask: setup.mask,
+    difficulty,
+    attempt: 0,
+    anchors: setup.anchors,
+    variants: setup.variants,
+  });
+  if (
+    pendingSetup !== setup ||
+    setup.id !== setupSequence ||
+    setup.difficulty !== difficulty ||
+    outcome.status === "stale"
+  ) {
+    return;
+  }
+  if (outcome.status === "generated") {
+    setup.level = outcome.result.level;
+    setup.fallback = false;
+    if (setupStatusEl !== null) {
+      setupStatusEl.textContent =
+        outcome.result.arrows +
+        " arrows · difficulty " +
+        difficulty +
+        (outcome.fromCache ? " · cached preview" : "");
+    }
+  } else if (outcome.status === "fallback") {
+    setup.level = outcome.level;
+    setup.fallback = true;
+    if (setupStatusEl !== null) {
+      setupStatusEl.textContent =
+        "Fallback preview · " +
+        outcome.arrows +
+        " arrows (target " +
+        outcome.targetArrows +
+        "). The requested difficulty could not be generated.";
+    }
+  } else {
+    setup.level = null;
+    if (setupPreviewWrapEl !== null) setupPreviewWrapEl.hidden = true;
+    if (setupStatusEl !== null) {
+      setupStatusEl.textContent =
+        "No verified preview is available for this difficulty. Please try another value.";
+    }
+    if (setupStartButton !== null) setupStartButton.disabled = true;
+    return;
+  }
+  if (setupPreviewWrapEl !== null) setupPreviewWrapEl.hidden = false;
+  if (setupStartButton !== null)
+    setupStartButton.disabled = setup.level === null;
+  fitSetupPreview(setup);
+}
+
+/** Draw a validated preview without creating a gameplay session. */
+function fitSetupPreview(setup: SetupState): void {
+  if (
+    setup.level === null ||
+    setupRenderer === null ||
+    setupPreviewWrapEl === null ||
+    pendingSetup !== setup
+  ) {
+    return;
+  }
+  const { cols, rows } = setup.level.grid;
+  const width = computeBoardCssWidth({
+    viewportWidth: window.innerWidth,
+    viewportHeight: window.innerHeight,
+    containerWidth: setupPreviewWrapEl.clientWidth,
+    cols,
+    rows,
+    userScale: displaySettings.boardScale,
+  });
+  setupRenderer.resize(width, setup.level);
+  setupRenderer.draw(
+    setup.level,
+    new Set(setup.level.arrows.map((arrow) => arrow.id)),
+    [],
+  );
+}
+
 /** Start today's challenge at its first uncompleted word. */
 function startDailyGame(): void {
   reloadStore();
@@ -336,7 +641,6 @@ function startDailyGame(): void {
     store.dailyChallenge?.size ?? DEFAULT_DAILY_SIZE,
     Math.random,
   );
-  persist();
   const pool = daily.wordIds
     .map((id) => playableWordById(id))
     .filter((w): w is PlayableWord => w !== undefined);
@@ -346,8 +650,7 @@ function startDailyGame(): void {
     0,
     pool.findIndex((w) => w.id === nextId),
   );
-  audioPlayer.unlock();
-  void startGame(pool, index, "daily", { kind: "daily" });
+  void openSetup(pool, index, "daily", { kind: "daily" });
 }
 
 /** Random game from one level's playable words (auto-adds to pool). */
@@ -360,14 +663,15 @@ function startLevelRandomGame(level: string): void {
   const pick = candidates[
     Math.floor(Math.random() * candidates.length)
   ] as PlayableWord;
-  if (!isInPool(store, pick.id)) {
-    addToPool(store, [pick.id], Date.now());
-    persist();
-  }
   const pool = playableWordsForLevel(level);
   const index = pool.findIndex((w) => w.id === pick.id);
-  audioPlayer.unlock();
-  void startGame(pool, index, "home", { kind: "level", level });
+  void openSetup(pool, index, "home", { kind: "level", level }, () => {
+    reloadStore();
+    if (!isInPool(store, pick.id)) {
+      addToPool(store, [pick.id], Date.now());
+      persist();
+    }
+  });
 }
 
 /** Random game from the whole game pool. */
@@ -377,8 +681,7 @@ function startPoolRandomGame(): void {
   if (pick === null) return;
   const pool = ALL_PLAYABLE.filter((w) => isInPool(store, w.id));
   const index = pool.findIndex((w) => w.id === pick.id);
-  audioPlayer.unlock();
-  void startGame(pool, index, "library", { kind: "pool" });
+  void openSetup(pool, index, "library", { kind: "pool" });
 }
 
 /** Play one specific pool word (from the game library page). */
@@ -387,8 +690,7 @@ function startPoolWord(wordId: string): void {
   const pool = ALL_PLAYABLE.filter((w) => isInPool(store, w.id));
   const index = pool.findIndex((w) => w.id === wordId);
   if (index < 0) return;
-  audioPlayer.unlock();
-  void startGame(pool, index, "library", { kind: "pool" });
+  void openSetup(pool, index, "library", { kind: "pool" });
 }
 
 /** The follow-up game for "Keep practicing" / after archiving. */
@@ -769,8 +1071,69 @@ function fitBoard(): void {
   }
 }
 
+function showSettings(): void {
+  clearView();
+  app.append(pageHeader("Settings", () => showHome()));
+  const panel = el("section", "settings-panel");
+  panel.append(
+    el("h2", "settings-title", "Default arrow difficulty"),
+    el(
+      "p",
+      "settings-description",
+      "New levels start with this difficulty. You can still adjust each level before Start.",
+    ),
+  );
+  const value = el(
+    "strong",
+    "difficulty-value",
+    String(displaySettings.defaultDifficulty),
+  );
+  const slider = document.createElement("input");
+  slider.className = "difficulty-slider";
+  slider.type = "range";
+  slider.min = "0";
+  slider.max = "100";
+  slider.step = "1";
+  slider.value = String(displaySettings.defaultDifficulty);
+  slider.setAttribute("aria-label", "Default arrow difficulty");
+  slider.setAttribute(
+    "aria-valuetext",
+    String(displaySettings.defaultDifficulty),
+  );
+  const labels = el("div", "difficulty-labels");
+  labels.append(
+    el("span", undefined, "Easy"),
+    el("span", undefined, "Default"),
+    el("span", undefined, "Hard"),
+  );
+  slider.addEventListener("input", () => {
+    displaySettings = {
+      ...displaySettings,
+      defaultDifficulty: Number(slider.value),
+    };
+    value.textContent = String(displaySettings.defaultDifficulty);
+    slider.setAttribute(
+      "aria-valuetext",
+      String(displaySettings.defaultDifficulty),
+    );
+    saveSettings(displaySettings);
+  });
+  const valueRow = el("div", "difficulty-heading");
+  valueRow.append(el("span", "difficulty-title", "Difficulty"), value);
+  panel.append(valueRow, slider, labels);
+  panel.append(
+    el(
+      "p",
+      "settings-description",
+      "Board zoom remains available from the in-game zoom controls.",
+    ),
+  );
+  app.append(panel);
+}
+
 function setBoardScale(scale: number | null): void {
   displaySettings = {
+    ...displaySettings,
     boardScale: scale === null ? null : clampBoardScale(scale),
   };
   saveSettings(displaySettings);
@@ -793,7 +1156,15 @@ async function startGame(
   wordIndex: number,
   origin?: GameOrigin,
   context?: GameContext,
+  selectedLevel?: Level,
+  difficulty = DEFAULT_DIFFICULTY,
 ): Promise<void> {
+  setupSequence++;
+  pendingSetup = null;
+  setupRenderer = null;
+  setupPreviewWrapEl = null;
+  setupStatusEl = null;
+  setupStartButton = null;
   if (origin !== undefined) gameOrigin = origin;
   if (context !== undefined) gameContext = context;
   // Kill any animation/timer still pending from the previous level first,
@@ -803,12 +1174,18 @@ async function startGame(
   currentWordIndex = wordIndex;
   const playable = pool[wordIndex] as PlayableWord;
   const word = toWord(playable);
-  // Levels are fetched on demand for this word only (M5b lazy loading).
-  const variants = await loadLevels(playable.id);
-  if (variants.length === 0) throw new Error(`no levels for ${playable.id}`);
-  const level = variants[
-    variantPicker.pick(playable.id, variants.length, Math.random)
-  ] as Level;
+  // Start receives the already-verified, locked preview. Retry passes the
+  // exact same Level object; the legacy variant path remains defensive.
+  let level = selectedLevel;
+  if (level === undefined) {
+    const variants = await loadLevels(playable.id);
+    if (variants.length === 0) throw new Error("no levels for " + playable.id);
+    level = variants[
+      variantPicker.pick(playable.id, variants.length, Math.random)
+    ] as Level;
+  }
+  currentRunLevel = level;
+  currentRunDifficulty = difficulty;
   session = createSession(level);
   sessionToken = newSessionToken();
   store = recordGameStart(store, word.id, Date.now(), sessionToken);
@@ -829,10 +1206,17 @@ async function startGame(
   if (word.meaning_en !== undefined && word.meaning_en !== "") {
     titles.append(el("div", "level-meaning", word.meaning_en));
   }
+  titles.append(
+    el(
+      "div",
+      "level-meaning",
+      `Difficulty ${difficulty} · ${level.arrows.length} arrows`,
+    ),
+  );
   const palette = el("button", "icon-btn", "🎨");
   palette.setAttribute("aria-label", "colour scheme (coming soon)");
   const settings = el("button", "icon-btn", "⚙");
-  settings.setAttribute("aria-label", "settings (coming soon)");
+  settings.setAttribute("aria-label", "settings (open from home)");
   topbar.append(back, titles, palette, settings);
 
   const divider = el("hr", "divider");
@@ -881,7 +1265,9 @@ async function startGame(
   renderer = new BoardRenderer(canvas);
   updateZoomLabel();
   fitBoard();
-  canvas.addEventListener("pointerdown", onPointerDown);
+  canvas.addEventListener("pointerdown", onBoardPointerDown);
+  canvas.addEventListener("pointerup", onBoardPointerUp);
+  canvas.addEventListener("pointercancel", onBoardPointerCancel);
   updateLives();
   void renderer.loadGlyph(word.id).then(() => draw());
   draw();
@@ -961,7 +1347,14 @@ function showOverlay(kind: "won" | "lost"): void {
   } else {
     const retry = el("button", "primary-btn", "Try again");
     retry.addEventListener("click", () =>
-      startGame(currentPool, currentWordIndex),
+      startGame(
+        currentPool,
+        currentWordIndex,
+        undefined,
+        undefined,
+        currentRunLevel ?? undefined,
+        currentRunDifficulty,
+      ),
     );
     const toList = el("button", "ghost-btn", "Back");
     toList.addEventListener("click", () => returnToOrigin());
@@ -1027,7 +1420,34 @@ function hitArrow(
   return best;
 }
 
-function onPointerDown(event: PointerEvent): void {
+/**
+ * Board taps go through TapTracker: the tap fires on pointerup, and a
+ * second finger (pinch zoom) cancels it, so zooming the page can never
+ * trigger an arrow. Single quick taps behave exactly as before.
+ */
+const boardTap = new TapTracker();
+
+function onBoardPointerDown(event: PointerEvent): void {
+  boardTap.pointerDown(
+    event.pointerId,
+    event.clientX,
+    event.clientY,
+    event.timeStamp,
+  );
+}
+
+function onBoardPointerCancel(event: PointerEvent): void {
+  boardTap.pointerCancel(event.pointerId);
+}
+
+function onBoardPointerUp(event: PointerEvent): void {
+  const tap = boardTap.pointerUp(
+    event.pointerId,
+    event.clientX,
+    event.clientY,
+    event.timeStamp,
+  );
+  if (tap === null) return;
   if (session === null || renderer === null || animating) return;
   if (session.status !== "playing") return;
   const canvas = event.currentTarget as HTMLCanvasElement;
@@ -1035,8 +1455,8 @@ function onPointerDown(event: PointerEvent): void {
   const { cols, rows, cell } = session.level.grid;
   const boardW = cols * cell;
   const boardH = rows * cell;
-  const boardX = ((event.clientX - rect.left) / rect.width) * boardW;
-  const boardY = ((event.clientY - rect.top) / rect.height) * boardH;
+  const boardX = ((tap.x - rect.left) / rect.width) * boardW;
+  const boardY = ((tap.y - rect.top) / rect.height) * boardH;
   const tol = (HIT_TOLERANCE_CSS_PX / rect.width) * boardW;
   const arrow = hitArrow(boardX, boardY, tol);
   if (arrow === undefined) return;
@@ -1138,6 +1558,9 @@ function onHint(): void {
 
 /* Keep the canvas sized to the window (rotation, resize, URL bar show/hide). */
 function onViewportChange(): void {
+  if (pendingSetup !== null && pendingSetup.level !== null) {
+    fitSetupPreview(pendingSetup);
+  }
   if (session === null || renderer === null) return;
   fitBoard();
   draw();
@@ -1146,8 +1569,27 @@ window.addEventListener("resize", onViewportChange);
 window.addEventListener("orientationchange", onViewportChange);
 window.visualViewport?.addEventListener("resize", onViewportChange);
 
-if (window.location.hash === "#about") {
+if (new URLSearchParams(window.location.search).has("proto")) {
+  // Stroke-following arrows prototype (feature/stroke-following-arrows):
+  // an isolated page that never touches the game's saves or flows.
+  void import("../proto/main")
+    .then((m) => m.startStrokePrototype(app))
+    .catch((error: unknown) => {
+      console.error("[proto] failed to start", error);
+      showHome();
+    });
+} else if (window.location.hash === "#about") {
   showAbout();
 } else {
   showHome();
+}
+
+/* PWA (P6): register the service worker in production builds only.
+ * Failure is non-fatal: the game works as a plain website without it. */
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch((error: unknown) => {
+      console.warn("[pwa] service worker registration failed", error);
+    });
+  });
 }

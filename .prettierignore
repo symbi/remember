@@ -12,5 +12,7 @@ data/masks
 data/levels
 public/glyphs
 public/levels
+public/masks
 data/raw/tofugu-tree.json
 *.local.json
+data/strokes/proto.json
