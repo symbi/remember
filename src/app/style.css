@@ -115,15 +115,37 @@ button {
   text-align: center;
 }
 
-.topbar .level-name {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--title);
+.game-word-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
 }
 
-.topbar .level-reading {
-  font-size: 13px;
+.game-word-kanji {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 1px;
+  color: var(--ink);
+}
+
+.game-word-main .game-word-reading {
+  font-size: 19px;
+  font-weight: 700;
   color: var(--subtitle);
+}
+
+.level-badge {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #9a6206;
+  background: #f7e3bc;
+  border-radius: 999px;
+  padding: 2px 8px;
+  align-self: center;
 }
 
 .divider {
@@ -279,7 +301,7 @@ canvas#board {
  * secondary metadata — at least 12.5px, never below ~60% contrast
  * colours. Do not shrink text to fit a container; let it wrap. */
 .topbar .level-meaning {
-  font-size: 15px;
+  font-size: 16.5px;
   font-weight: 600;
   color: #4a3826;
   line-height: 1.45;

@@ -29,6 +29,12 @@ export interface DrawOptions {
       }
     | undefined;
   /**
+   * Cells of completed character components (flat indices), filled
+   * with the completion colour over the glyph. See
+   * render/component-map.ts.
+   */
+  completedCells?: ReadonlyArray<number> | undefined;
+  /**
    * Kana fly-through labels (prototype): pills drawn on top of the
    * board at board-px centres, with per-frame opacity/scale/flash
    * computed by the app (see render/kana-label.ts).
@@ -109,6 +115,23 @@ export class BoardRenderer {
 
     if (this.glyph !== null) {
       ctx.drawImage(this.glyph, 0, 0, boardW, boardH);
+    }
+
+    // Completed character components light up over the glyph
+    // (under the arrows and dots, so play state stays readable).
+    if (
+      options.completedCells !== undefined &&
+      options.completedCells.length > 0
+    ) {
+      ctx.save();
+      ctx.globalAlpha = 0.92;
+      ctx.fillStyle = THEME.complete;
+      for (const f of options.completedCells) {
+        const x = f % cols;
+        const y = Math.floor(f / cols);
+        ctx.fillRect(x * cell + 0.5, y * cell + 0.5, cell - 1, cell - 1);
+      }
+      ctx.restore();
     }
 
     // Dots left behind by cleared arrows.

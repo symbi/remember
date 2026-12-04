@@ -22,8 +22,12 @@ function fontSizeOf(selector: string): number {
 }
 
 describe("English text readability floors", () => {
-  it("tier 1: the in-game word meaning is at least 15px", () => {
-    expect(fontSizeOf(".topbar .level-meaning")).toBeGreaterThanOrEqual(15);
+  it("tier 1: word identity and meaning dominate the game topbar", () => {
+    expect(fontSizeOf(".game-word-kanji")).toBeGreaterThanOrEqual(28);
+    expect(
+      fontSizeOf(".game-word-main .game-word-reading"),
+    ).toBeGreaterThanOrEqual(17);
+    expect(fontSizeOf(".topbar .level-meaning")).toBeGreaterThanOrEqual(16);
     expect(fontSizeOf(".overlay .meaning")).toBeGreaterThanOrEqual(16);
   });
 

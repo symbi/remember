@@ -19,6 +19,12 @@ import {
   type KanaLabelSpot,
 } from "../render/kana-label";
 import { computeRayPreview } from "../render/ray-preview";
+import {
+  assignArrowsToComponents,
+  completedComponentCells,
+  inkCellsOf,
+  type WordComponents,
+} from "../render/component-map";
 import { computeBoardCssWidth } from "./board-size";
 import { PressMachine } from "./press";
 import {
@@ -27,6 +33,7 @@ import {
   MVP_WORD_IDS,
   PLAYABLE_COUNTS,
   allPlayableWords,
+  loadComponents,
   loadLevels,
   loadMask,
   playableWordById,
@@ -108,6 +115,26 @@ const appEl = document.querySelector<HTMLDivElement>("#app");
 if (appEl === null) throw new Error("#app missing");
 const app: HTMLDivElement = appEl;
 
+/**
+ * Button feedback + audio warmth (delegated, so every current and
+ * future button is covered): any pointerdown re-unlocks the audio
+ * context inside a real gesture — mobile browsers suspend contexts
+ * aggressively, and a context resumed only at page entry is the
+ * classic "sometimes no sound" bug. Button taps also play the
+ * short "click" tick; Listen buttons are exempt because their tap
+ * already plays the word's pronunciation.
+ */
+app.addEventListener("pointerdown", () => audioPlayer.unlock(), {
+  passive: true,
+});
+app.addEventListener("click", (event) => {
+  const target = event.target as HTMLElement | null;
+  const button = target?.closest("button");
+  if (button === null || button === undefined) return;
+  if (button.textContent?.includes("Listen")) return;
+  audioPlayer.playSfx("click");
+});
+
 /** Display settings (M4a): board zoom persisted in localStorage. */
 let displaySettings: DisplaySettings = loadSettings();
 
@@ -158,6 +185,8 @@ interface GameLoadData {
   variants: Level[];
   mask: boolean[][];
   anchors: ReturnType<typeof anchorsFromArrowCounts>;
+  /** Component partition for the completion colour, or null (fallback). */
+  components: WordComponents | null;
 }
 
 let gameLoadSequence = 0;
@@ -166,6 +195,9 @@ let gameLoadData: GameLoadData | null = null;
 let gameDifficulty = DEFAULT_DIFFICULTY;
 let gameOnStart: (() => void) | null = null;
 let gameStartRecorded = false;
+/** Components of the current run's word + its arrow assignment. */
+let runComponents: WordComponents | null = null;
+let runAssignment: ReadonlyMap<number, number> = new Map();
 let difficultyButtonEls: HTMLButtonElement[] = [];
 let difficultyCountEl: HTMLElement | null = null;
 let boardNoteEl: HTMLElement | null = null;
@@ -269,6 +301,8 @@ function clearView(): void {
   gameLoadSequence++;
   gameLoadData = null;
   gameOnStart = null;
+  runComponents = null;
+  runAssignment = new Map();
   difficultyButtonEls = [];
   difficultyCountEl = null;
   boardNoteEl = null;
@@ -466,10 +500,17 @@ function buildGameScreen(playable: PlayableWord): void {
   back.setAttribute("aria-label", "back");
   back.addEventListener("click", () => returnToOrigin());
   const titles = el("div", "titles");
-  titles.append(
-    el("div", "level-name", playable.level),
-    el("div", "level-reading", `${word.text} · ${word.reading}`),
+  // Word identity first: the kanji is the hero, the reading sits
+  // right beside it at near-display size, the meaning gets its own
+  // full-width line underneath. (The old layout squeezed kanji and
+  // reading into one 13px line.)
+  const wordMain = el("div", "game-word-main");
+  wordMain.append(
+    el("span", "game-word-kanji", word.text),
+    el("span", "game-word-reading", word.reading),
+    el("span", "level-badge", playable.level),
   );
+  titles.append(wordMain);
   if (word.meaning_en !== undefined && word.meaning_en !== "") {
     titles.append(el("div", "level-meaning", word.meaning_en));
   }
@@ -574,9 +615,10 @@ async function loadGameLevel(): Promise<void> {
   showBoardNote("Preparing board…");
   try {
     if (gameLoadData === null || gameLoadData.wordId !== playable.id) {
-      const [variants, mask] = await Promise.all([
+      const [variants, mask, components] = await Promise.all([
         loadLevels(playable.id),
         loadMask(playable.id),
+        loadComponents(playable.id),
       ]);
       if (seq !== gameLoadSequence) return;
       if (variants.length === 0)
@@ -586,6 +628,7 @@ async function loadGameLevel(): Promise<void> {
         variants,
         mask,
         anchors: anchorsFromArrowCounts(variants.map((v) => v.arrows.length)),
+        components,
       };
     }
     const data = gameLoadData;
@@ -622,6 +665,11 @@ function beginSession(level: Level, fallback: boolean): void {
   resetTransientState();
   currentRunLevel = level;
   currentRunDifficulty = gameDifficulty;
+  runComponents = gameLoadData?.components ?? null;
+  runAssignment =
+    runComponents === null
+      ? new Map()
+      : assignArrowsToComponents(runComponents.components, level);
   session = createSession(level);
   sessionToken = newSessionToken();
   if (!gameStartRecorded) {
@@ -1064,6 +1112,11 @@ function showAbout(): void {
       "https://creativecommons.org/licenses/by-sa/4.0/",
     ],
     ["Kanji glyphs", "Noto Sans JP (SIL Open Font License 1.1)"],
+    [
+      "Kanji parts",
+      "Component groupings for a few words (the parts that light up when finished) come from KanjiVG by Ulrich Apel (CC BY-SA 3.0).",
+      "https://creativecommons.org/licenses/by-sa/3.0/",
+    ],
     ["Sound effects", "Synthesized in-app with Web Audio."],
     [
       "Your data",
@@ -1347,7 +1400,29 @@ function draw(): void {
     highlightId,
     rayPreview: currentRayPreview(),
     kanaLabels: currentKanaLabels(performance.now()),
+    completedCells: currentCompletedCells(),
   });
+}
+
+/**
+ * Cells to light up as completed right now: the cells of every
+ * fully-cleared component for words with component data; for
+ * other words, the whole glyph once the last arrow is gone.
+ */
+function currentCompletedCells(): number[] | undefined {
+  if (session === null) return undefined;
+  if (runComponents !== null) {
+    return completedComponentCells(
+      runComponents.components,
+      runAssignment,
+      session.level.arrows,
+      session.state.alive,
+    );
+  }
+  if (session.state.alive.size === 0 && gameLoadData !== null) {
+    return inkCellsOf(gameLoadData.mask);
+  }
+  return undefined;
 }
 
 function updateLives(): void {
