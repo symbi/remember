@@ -1,0 +1,44 @@
+{
+  "background_color": "#F5ECDD",
+  "description": "An arrow puzzle that teaches Japanese vocabulary: clear the arrows hiding in each word's strokes and hear the word spoken.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "any",
+      "src": "/icons/icon.svg",
+      "type": "image/svg+xml"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "any",
+      "src": "/icons/maskable.svg",
+      "type": "image/svg+xml"
+    },
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/icons/maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "en",
+  "name": "remember — Japanese Word Arrows",
+  "orientation": "portrait",
+  "scope": "/",
+  "short_name": "remember",
+  "start_url": "/",
+  "theme_color": "#F5ECDD"
+}

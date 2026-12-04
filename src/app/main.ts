@@ -1544,3 +1544,13 @@ if (window.location.hash === "#about") {
 } else {
   showHome();
 }
+
+/* PWA (P6): register the service worker in production builds only.
+ * Failure is non-fatal: the game works as a plain website without it. */
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch((error: unknown) => {
+      console.warn("[pwa] service worker registration failed", error);
+    });
+  });
+}
