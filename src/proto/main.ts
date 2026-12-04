@@ -1,8 +1,11 @@
 import protoData from "../../data/strokes/proto.json";
 import { createSession, clickArrow, type Session } from "../core/session";
-import { generateStrokeLevel, type StrokeLevelResult } from "../core/stroke";
+import {
+  generateStrokeLevel,
+  pathEndTangent,
+  type StrokeLevelResult,
+} from "../core/stroke";
 import type { Arrow, Level } from "../core/types";
-import { bodyPolyline, buildFlyPath, type FlyPath } from "../render/arrow-path";
 import { THEME } from "../render/theme";
 import { TapTracker } from "../app/tap-gesture";
 
@@ -12,7 +15,10 @@ import { TapTracker } from "../app/tap-gesture";
  * Playable demo of levels built from real KanjiVG stroke paths
  * (CC BY-SA 3.0): ONE standard stroke = ONE continuous arrow, in
  * standard stroke order. Composite strokes （横折 / 竖折 / 横折钩 …)
- * stay single arrows that turn with the fold. See
+ * stay single arrows that turn with the fold. Arrows are RENDERED
+ * along the stroke's continuous trajectory (result.visualPaths)
+ * with tangent-aligned arrowheads; the grid cells remain the logic
+ * layer for blocking and solving. See
  * docs/stroke-following-prototype.md.
  *
  * Fully isolated from the game: no saves are read or written, no game
@@ -77,6 +83,30 @@ interface Anim {
   dotsBefore: Array<readonly [number, number]>;
 }
 
+/**
+ * One arrow's visual layer: the stroke's continuous path in board px
+ * (NOT the grid cells — those are the logic layer), the unit tangent
+ * at its end (arrowhead + fly-out direction), and how far it must
+ * travel along that tangent for the whole body to leave the board.
+ */
+interface Visual {
+  pts: Array<[number, number]>;
+  tangent: [number, number];
+  exitDistance: number;
+}
+
+/** Prototype styling: a touch bolder than the game's arrows so the
+ * continuous trajectory reads clearly against the glyph. */
+const VISUAL_LINE_WIDTH = 3.2;
+const VISUAL_HEAD_LENGTH = 9.5;
+
+/** 8-wind arrow glyph for a tangent (screen coords, y down). */
+function dirGlyph([tx, ty]: [number, number]): string {
+  const sectors = ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"];
+  const idx = Math.round(Math.atan2(ty, tx) / (Math.PI / 4));
+  return sectors[((idx % 8) + 8) % 8] as string;
+}
+
 export function startStrokePrototype(app: HTMLElement): void {
   const style = document.createElement("style");
   style.textContent = `
@@ -107,7 +137,7 @@ export function startStrokePrototype(app: HTMLElement): void {
   const sub = el(
     "div",
     "proto-sub",
-    "One standard stroke = one continuous arrow, in standard stroke order (KanjiVG, CC BY-SA 3.0). Composite strokes stay whole: a 横折 turns inside a single arrow. Same rules as the game: tap an unblocked arrow to clear it; a blocked tap costs a life. Tap a stroke in the list to highlight its arrow.",
+    "One standard stroke = one continuous arrow, in standard stroke order (KanjiVG, CC BY-SA 3.0). Arrows are drawn along each stroke's real trajectory — diagonals, curves and folds included — and every arrowhead follows its stroke's end tangent. Composite strokes stay whole: a 横折钩 turns and hooks inside a single arrow. Same rules as the game: tap an unblocked arrow to clear it; a blocked tap costs a life. Tap a stroke in the list to highlight its arrow.",
   );
   const charRow = el("div", "proto-row");
   const stats = el("div", "proto-stats");
@@ -138,7 +168,7 @@ export function startStrokePrototype(app: HTMLElement): void {
   let session: Session | null = null;
   let anim: Anim | null = null;
   let highlightId: number | null = null;
-  let flyPaths = new Map<number, FlyPath>();
+  let visuals = new Map<number, Visual>();
   const tap = new TapTracker();
 
   const ctxOrNull = canvas.getContext("2d");
@@ -168,8 +198,43 @@ export function startStrokePrototype(app: HTMLElement): void {
     }
     const level = result.level;
     session = createSession(level);
-    flyPaths = new Map(
-      level.arrows.map((a) => [a.id, buildFlyPath(a, level.grid)]),
+    const { cell } = level.grid;
+    const boardW = level.grid.cols * cell;
+    const boardH = level.grid.rows * cell;
+    visuals = new Map(
+      level.arrows.map((a, i) => {
+        const pathCells = result?.visualPaths[i] ?? [];
+        const pts = pathCells.map(
+          ([x, y]) => [x * cell, y * cell] as [number, number],
+        );
+        const tangent =
+          pathEndTangent(pathCells) ??
+          ([a.dir[0], a.dir[1]] as [number, number]);
+        const head = pts[pts.length - 1] as [number, number];
+        // Distance along the tangent until the head leaves the board,
+        // plus the body's extent behind the head along the same axis.
+        const rayExit = (from: number, dir: number, max: number) =>
+          dir > 0.001
+            ? (max - from) / dir
+            : dir < -0.001
+              ? -from / dir
+              : Infinity;
+        const exit = Math.min(
+          rayExit(head[0], tangent[0], boardW),
+          rayExit(head[1], tangent[1], boardH),
+        );
+        const behind = Math.max(
+          0,
+          ...pts.map(
+            (p) =>
+              (head[0] - p[0]) * tangent[0] + (head[1] - p[1]) * tangent[1],
+          ),
+        );
+        return [
+          a.id,
+          { pts, tangent, exitDistance: exit + behind + VISUAL_LINE_WIDTH * 2 },
+        ] as [number, Visual];
+      }),
     );
     const m = result.metrics;
     stats.textContent =
@@ -179,10 +244,13 @@ export function startStrokePrototype(app: HTMLElement): void {
     status.textContent = `Lives: ${session.lives}`;
     result.strokeArrows.forEach((info) => {
       const arrow = level.arrows[info.strokeIndex] as Arrow;
+      const visual = visuals.get(arrow.id);
+      const ends =
+        visual !== undefined ? ` · ends ${dirGlyph(visual.tangent)}` : "";
       const b = el(
         "button",
         "proto-stroke",
-        `Stroke ${info.strokeIndex + 1} · ${typeName(info.type)} · ${arrow.cells.length} cells · ${info.turns} fold${info.turns === 1 ? "" : "s"}`,
+        `Stroke ${info.strokeIndex + 1} · ${typeName(info.type)} · ${arrow.cells.length} cells · ${info.turns} fold${info.turns === 1 ? "" : "s"}${ends}`,
       );
       b.setAttribute("aria-pressed", "false");
       b.addEventListener("click", () => {
@@ -239,20 +307,22 @@ export function startStrokePrototype(app: HTMLElement): void {
       ctx.fill();
     }
     for (const arrow of level.arrows) {
+      const visual = visuals.get(arrow.id);
+      if (visual === undefined) continue;
       if (anim?.kind === "fly" && anim.arrow.id === arrow.id) {
-        const path = flyPaths.get(arrow.id);
-        if (path !== undefined) {
-          const t = Math.min(
-            1,
-            (performance.now() - anim.startedAt) / anim.duration,
-          );
-          const eased = 1 - (1 - t) * (1 - t);
-          strokePolyline(
-            bodyPolyline(path, eased * path.exitDistance),
-            arrow,
-            THEME.arrow,
-          );
-        }
+        const t = Math.min(
+          1,
+          (performance.now() - anim.startedAt) / anim.duration,
+        );
+        const eased = 1 - (1 - t) * (1 - t);
+        const shift = eased * visual.exitDistance;
+        drawVisual(
+          visual,
+          THEME.arrow,
+          visual.tangent[0] * shift,
+          visual.tangent[1] * shift,
+          1,
+        );
         continue;
       }
       if (!session.state.alive.has(arrow.id)) continue;
@@ -266,46 +336,65 @@ export function startStrokePrototype(app: HTMLElement): void {
         offsetX = Math.sin(t * Math.PI * 4) * 3 * (1 - t);
         color = THEME.alert;
       }
-      const pts = arrow.cells.map(
-        (c) =>
-          [(c[0] + 0.5) * cell + offsetX, (c[1] + 0.5) * cell] as [
-            number,
-            number,
-          ],
-      );
-      strokePolyline(pts, arrow, color);
+      const widthScale = arrow.id === highlightId ? 1.5 : 1;
+      drawVisual(visual, color, offsetX, 0, widthScale);
     }
   }
 
-  function strokePolyline(
-    pts: Array<[number, number]>,
-    arrow: Arrow,
+  /**
+   * Draw one arrow along its CONTINUOUS stroke path: the dense
+   * samples are joined with quadratic curves through segment
+   * midpoints, which reproduces the Bezier trajectory (diagonals,
+   * curves, folds) instead of a grid staircase. The arrowhead is a
+   * triangle aligned with the path's end tangent — any angle, never
+   * snapped to a cardinal direction.
+   */
+  function drawVisual(
+    visual: Visual,
     color: string,
+    shiftX: number,
+    shiftY: number,
+    widthScale: number,
   ): void {
-    if (pts.length === 0) return;
+    const pts = visual.pts;
+    if (pts.length < 2) return;
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
-    ctx.lineWidth = THEME.arrowLineWidth;
+    ctx.lineWidth = VISUAL_LINE_WIDTH * widthScale;
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
     ctx.beginPath();
     const first = pts[0] as [number, number];
-    ctx.moveTo(first[0], first[1]);
-    for (let i = 1; i < pts.length; i++) {
+    ctx.moveTo(first[0] + shiftX, first[1] + shiftY);
+    for (let i = 1; i < pts.length - 1; i++) {
       const p = pts[i] as [number, number];
-      ctx.lineTo(p[0], p[1]);
+      const q = pts[i + 1] as [number, number];
+      ctx.quadraticCurveTo(
+        p[0] + shiftX,
+        p[1] + shiftY,
+        (p[0] + q[0]) / 2 + shiftX,
+        (p[1] + q[1]) / 2 + shiftY,
+      );
     }
+    const last = pts[pts.length - 1] as [number, number];
+    ctx.lineTo(last[0] + shiftX, last[1] + shiftY);
     ctx.stroke();
-    const head = pts[pts.length - 1] as [number, number];
-    const [dx, dy] = arrow.dir;
-    const len = THEME.arrowHeadLength;
-    const backPt: [number, number] = [head[0] - dx * len, head[1] - dy * len];
-    const perp: [number, number] = [-dy, dx];
-    const half = len * 0.45;
+    const [tx, ty] = visual.tangent;
+    const len = VISUAL_HEAD_LENGTH;
+    const tip: [number, number] = [
+      last[0] + shiftX + tx * len * 0.35,
+      last[1] + shiftY + ty * len * 0.35,
+    ];
+    const base: [number, number] = [
+      last[0] + shiftX - tx * len * 0.75,
+      last[1] + shiftY - ty * len * 0.75,
+    ];
+    const perp: [number, number] = [-ty, tx];
+    const half = len * 0.52;
     ctx.beginPath();
-    ctx.moveTo(head[0] + dx * 2, head[1] + dy * 2);
-    ctx.lineTo(backPt[0] + perp[0] * half, backPt[1] + perp[1] * half);
-    ctx.lineTo(backPt[0] - perp[0] * half, backPt[1] - perp[1] * half);
+    ctx.moveTo(tip[0], tip[1]);
+    ctx.lineTo(base[0] + perp[0] * half, base[1] + perp[1] * half);
+    ctx.lineTo(base[0] - perp[0] * half, base[1] - perp[1] * half);
     ctx.closePath();
     ctx.fill();
   }
@@ -337,28 +426,32 @@ export function startStrokePrototype(app: HTMLElement): void {
     }
   }
 
+  /**
+   * Hit testing runs against the same continuous paths that are
+   * drawn (what you see is what you tap); the session then applies
+   * the grid rules (blocking, lives) to the chosen arrow.
+   */
   function hitArrow(
     boardX: number,
     boardY: number,
     tol: number,
   ): Arrow | undefined {
     if (session === null || result === null) return undefined;
-    const { cell } = result.level.grid;
     let best: Arrow | undefined;
     let bestDist = Number.POSITIVE_INFINITY;
     for (const arrow of result.level.arrows) {
       if (!session.state.alive.has(arrow.id)) continue;
-      for (let i = 0; i < arrow.cells.length; i++) {
-        const c = arrow.cells[i] as [number, number];
-        const cx = (c[0] + 0.5) * cell;
-        const cy = (c[1] + 0.5) * cell;
-        const next = arrow.cells[i + 1];
+      const visual = visuals.get(arrow.id);
+      if (visual === undefined) continue;
+      const pts = visual.pts;
+      for (let i = 0; i < pts.length; i++) {
+        const [cx, cy] = pts[i] as [number, number];
+        const next = pts[i + 1];
         let d: number;
         if (next === undefined) {
           d = Math.hypot(boardX - cx, boardY - cy);
         } else {
-          const nx = (next[0] + 0.5) * cell;
-          const ny = (next[1] + 0.5) * cell;
+          const [nx, ny] = next;
           const vx = nx - cx;
           const vy = ny - cy;
           const lenSq = vx * vx + vy * vy;
@@ -398,8 +491,7 @@ export function startStrokePrototype(app: HTMLElement): void {
     const dotsBefore = [...session.dots];
     const outcome = clickArrow(session, arrow.id);
     if (outcome === "cleared") {
-      const path = flyPaths.get(arrow.id);
-      const exit = path?.exitDistance ?? 0;
+      const exit = visuals.get(arrow.id)?.exitDistance ?? 0;
       const duration = Math.max(250, Math.min(900, (exit / 900) * 1000));
       runAnim({
         kind: "fly",

@@ -24,6 +24,15 @@ import type { Arrow, Cell, Dir, Level } from "./types";
  * faithfully, generation returns null — the caller must report the
  * character as unmapped rather than substitute a non-stroke level.
  *
+ * Two layers, one source: the grid cells above are the LOGIC layer
+ * (blocking / solver / validation need discrete cells), while
+ * strokeVisualPath exposes the same stroke as a continuous
+ * board-space polyline — the VISUAL layer. Grid quantization cannot
+ * represent diagonals (they become staircases), curves, or a hook's
+ * retrace (loop erasure removes it), and an arrow's `dir` is one of
+ * four cardinal directions; renderers must therefore draw the visual
+ * path and take arrowhead directions from pathEndTangent.
+ *
  * A level is returned only after validateLevel(level, mask) passes
  * AND the solver finds a clearing order (which validateLevel then
  * replays).
@@ -63,6 +72,94 @@ export interface StrokeLevelResult {
   metrics: StrokeLevelMetrics;
   /** Per-arrow stroke metadata, aligned with level.arrows. */
   strokeArrows: StrokeArrowInfo[];
+  /**
+   * Continuous board-space path of each stroke, aligned with
+   * level.arrows (cell units, floats). This is the VISUAL truth: the
+   * stroke's real trajectory — diagonals, curves, folds and the hook
+   * retrace included — mapped with the same transform the quantizer
+   * uses. The grid cells in level.arrows remain the LOGIC truth
+   * (blocking, solver, validation); renderers should draw
+   * visualPaths and derive arrowheads from pathEndTangent, never
+   * from the axis-aligned grid steps.
+   */
+  visualPaths: Array<Array<[number, number]>>;
+}
+
+/** Max spacing between consecutive visual-path points, in cells. */
+export const VISUAL_MAX_GAP = 0.3;
+
+/**
+ * Map one stroke's design-space samples to a continuous board-space
+ * polyline (cell units). Unlike quantizeStroke this does NOT snap to
+ * cells, erase loops or trim the tail: the full trajectory survives,
+ * so a 撇 stays a true diagonal, a curve stays a curve, and a hook's
+ * retrace stays visible. Points are densified by linear interpolation
+ * so consecutive points are at most VISUAL_MAX_GAP cells apart —
+ * dense enough that connecting them renders as a smooth curve, not a
+ * visible polyline staircase.
+ */
+export function strokeVisualPath(
+  points: ReadonlyArray<readonly [number, number]>,
+  transform: StrokeTransform,
+): Array<[number, number]> {
+  const { scale, offX, offY } = transform;
+  const mapped = points.map(
+    ([x, y]) => [offX + x * scale, offY + y * scale] as [number, number],
+  );
+  const out: Array<[number, number]> = [];
+  for (let i = 0; i < mapped.length; i++) {
+    const cur = mapped[i] as [number, number];
+    if (i === 0) {
+      out.push(cur);
+      continue;
+    }
+    const prev = mapped[i - 1] as [number, number];
+    const dist = Math.hypot(cur[0] - prev[0], cur[1] - prev[1]);
+    const inserts = Math.floor(dist / VISUAL_MAX_GAP);
+    for (let k = 1; k <= inserts; k++) {
+      const t = k / (inserts + 1);
+      out.push([
+        prev[0] + (cur[0] - prev[0]) * t,
+        prev[1] + (cur[1] - prev[1]) * t,
+      ]);
+    }
+    out.push(cur);
+  }
+  return out;
+}
+
+/**
+ * Unit tangent of a continuous path at its end: the direction from
+ * the point `windowCells` of arc length before the end to the end
+ * itself. This is the direction the stroke was moving when the brush
+ * stopped — arrowheads and fly-out motion follow it, so a 撇's head
+ * points down-left and a hook's head points back up-left, instead of
+ * being forced onto a cardinal direction. Returns null for a
+ * degenerate (zero-length) path.
+ */
+export function pathEndTangent(
+  points: ReadonlyArray<readonly [number, number]>,
+  windowCells = 1.25,
+): [number, number] | null {
+  if (points.length < 2) return null;
+  const end = points[points.length - 1] as readonly [number, number];
+  let acc = 0;
+  let anchor: readonly [number, number] = points[0] as readonly [
+    number,
+    number,
+  ];
+  for (let i = points.length - 1; i > 0; i--) {
+    const a = points[i] as readonly [number, number];
+    const b = points[i - 1] as readonly [number, number];
+    acc += Math.hypot(a[0] - b[0], a[1] - b[1]);
+    anchor = b;
+    if (acc >= windowCells) break;
+  }
+  const dx = end[0] - anchor[0];
+  const dy = end[1] - anchor[1];
+  const len = Math.hypot(dx, dy);
+  if (len === 0) return null;
+  return [dx / len, dy / len];
 }
 
 /** Longest chain in the blocking graph of a (solvable) level. */
@@ -369,11 +466,16 @@ export function generateStrokeLevel(
   const occupied = new Set<string>();
   const arrows: Arrow[] = [];
   const strokeArrows: StrokeArrowInfo[] = [];
+  const visualPaths: Array<Array<[number, number]>> = [];
 
   for (let si = 0; si < input.strokes.length; si++) {
     const stroke = input.strokes[si] as StrokeInput;
     const path = quantizeStroke(stroke.points, input.mask, transform);
     if (path === null) return null;
+    // The visual path is the stroke's full continuous trajectory; it
+    // is deliberately NOT trimmed at crossings (the ink is continuous
+    // there even though the grid cells belong to the earlier stroke).
+    visualPaths.push(strokeVisualPath(stroke.points, transform));
 
     // The crossing cells belong to the earlier stroke: trim any
     // leading/trailing run of already-occupied cells.
@@ -481,5 +583,6 @@ export function generateStrokeLevel(
       detourCells: strokeArrows.reduce((sum, s) => sum + s.detourCells, 0),
     },
     strokeArrows,
+    visualPaths,
   };
 }
