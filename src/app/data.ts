@@ -151,6 +151,12 @@ export function loadLevels(wordId: string): Promise<Level[]> {
     return (await res.json()) as Level[];
   })();
   levelsCache.set(wordId, promise);
+  // A failed load must not poison the cache: evict this promise on
+  // rejection (only if it is still the cached one) so a later call
+  // retries the fetch instead of failing forever.
+  void promise.catch(() => {
+    if (levelsCache.get(wordId) === promise) levelsCache.delete(wordId);
+  });
   return promise;
 }
 
@@ -180,5 +186,9 @@ export function loadMask(wordId: string): Promise<boolean[][]> {
     return parseMaskFile(await res.json());
   })();
   maskCache.set(wordId, promise);
+  // Same eviction-on-rejection rule as loadLevels (see above).
+  void promise.catch(() => {
+    if (maskCache.get(wordId) === promise) maskCache.delete(wordId);
+  });
   return promise;
 }
