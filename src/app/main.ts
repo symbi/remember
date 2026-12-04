@@ -8,6 +8,16 @@ import {
 } from "../core/session";
 import type { Arrow, Level, Word } from "../core/types";
 import { BoardRenderer } from "../render/canvas-web";
+import {
+  contactTimeFraction,
+  kanaHalfWidth,
+  kanaLabelSpot,
+  kanaLabelVisual,
+  KANA_FADE_MS,
+  KANA_HALF_HEIGHT,
+  KANA_HOLD_MS,
+  type KanaLabelSpot,
+} from "../render/kana-label";
 import { computeRayPreview } from "../render/ray-preview";
 import { computeBoardCssWidth } from "./board-size";
 import { PressMachine } from "./press";
@@ -181,6 +191,18 @@ let inspectedArrowId: number | null = null;
 /** Arrow under the mouse cursor (desktop hover preview). */
 let hoverArrowId: number | null = null;
 
+/* ---- Kana fly-through labels (visual prototype; rendering only) ---- */
+interface ActiveKanaLabel {
+  text: string;
+  spot: KanaLabelSpot;
+  bornAt: number;
+  contactAt: number;
+  goneAt: number;
+}
+let kanaLabels: ActiveKanaLabel[] = [];
+let kanaFrameId: number | null = null;
+const MAX_KANA_LABELS = 3;
+
 /**
  * Guards every animation frame and timer in this file. Leaving the game
  * view or (re)starting a level invalidates it, so callbacks scheduled by a
@@ -197,6 +219,11 @@ function resetTransientState(): void {
   press.reset();
   inspectedArrowId = null;
   hoverArrowId = null;
+  kanaLabels = [];
+  if (kanaFrameId !== null) {
+    cancelAnimationFrame(kanaFrameId);
+    kanaFrameId = null;
+  }
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -1329,11 +1356,109 @@ function currentRayPreview():
   return { arrow, cells: preview.cells, blockedBy: preview.blockedBy };
 }
 
+/** Draw parameters for the kana labels alive at `now`. */
+function currentKanaLabels(now: number): Array<{
+  text: string;
+  x: number;
+  y: number;
+  opacity: number;
+  scale: number;
+  flash: boolean;
+}> {
+  const out: Array<{
+    text: string;
+    x: number;
+    y: number;
+    opacity: number;
+    scale: number;
+    flash: boolean;
+  }> = [];
+  for (const label of kanaLabels) {
+    const visual = kanaLabelVisual(
+      now,
+      label.bornAt,
+      label.contactAt,
+      label.goneAt,
+    );
+    if (visual !== null) {
+      out.push({
+        text: label.text,
+        x: label.spot.x,
+        y: label.spot.y,
+        ...visual,
+      });
+    }
+  }
+  return out;
+}
+
+/**
+ * Spawn the kana label for a cleared arrow. The reading comes from
+ * the word's stored data (the same string the topbar shows); an
+ * empty reading spawns nothing rather than a guessed one. Purely
+ * visual: it never touches the session, the rules or the save data.
+ */
+function spawnKanaLabel(
+  arrow: Arrow,
+  path: import("../render/arrow-path").FlyPath,
+  durationMs: number,
+  reading: string,
+): void {
+  if (session === null || reading === "") return;
+  const now = performance.now();
+  const spot = kanaLabelSpot(
+    path,
+    session.level.grid,
+    kanaHalfWidth(reading),
+    KANA_HALF_HEIGHT,
+  );
+  if (spot === null) return; // head too close to the exit edge: no label
+  const contactAt =
+    now +
+    contactTimeFraction(spot.contactAdvance, path.exitDistance) * durationMs;
+  kanaLabels.push({
+    text: reading,
+    spot,
+    bornAt: now,
+    contactAt,
+    goneAt: now + durationMs + KANA_HOLD_MS + KANA_FADE_MS,
+  });
+  if (kanaLabels.length > MAX_KANA_LABELS) {
+    kanaLabels.splice(0, kanaLabels.length - MAX_KANA_LABELS);
+  }
+  ensureKanaLoop();
+}
+
+/**
+ * Labels outlive the flight animation, so they get their own light
+ * rAF loop (the shared AnimationLifecycle runs only one animation
+ * at a time and must stay reserved for flights/shakes). The loop
+ * stops by itself once every label has expired or the view changed.
+ */
+function ensureKanaLoop(): void {
+  if (kanaFrameId !== null) return;
+  const ownSession = session;
+  const step = (): void => {
+    kanaFrameId = null;
+    if (session !== ownSession) return;
+    const now = performance.now();
+    kanaLabels = kanaLabels.filter((l) => l.goneAt > now);
+    if (kanaLabels.length === 0) {
+      draw();
+      return;
+    }
+    draw();
+    kanaFrameId = requestAnimationFrame(step);
+  };
+  kanaFrameId = requestAnimationFrame(step);
+}
+
 function draw(): void {
   if (session === null || renderer === null) return;
   renderer.draw(session.level, session.state.alive, session.dots, {
     highlightId,
     rayPreview: currentRayPreview(),
+    kanaLabels: currentKanaLabels(performance.now()),
   });
 }
 
@@ -1592,6 +1717,9 @@ function handleArrowClick(arrow: Arrow): void {
       250,
       Math.min(900, (exit / FLY_SPEED_PX_PER_SEC) * 1000),
     );
+    // Kana prototype: the reading label appears ahead of the arrow,
+    // in step with the pronunciation audio played above.
+    if (path !== undefined) spawnKanaLabel(arrow, path, duration, word.reading);
     animating = true;
     lifecycle.runAnimation(
       duration,
@@ -1603,7 +1731,10 @@ function handleArrowClick(arrow: Arrow): void {
           ownSession.level,
           ownSession.state.alive,
           ownSession.dots.slice(0, dotsBeforeFlight),
-          { flying: { arrow, tailAdvance: exit * eased } },
+          {
+            flying: { arrow, tailAdvance: exit * eased },
+            kanaLabels: currentKanaLabels(performance.now()),
+          },
         );
       },
       () => {
@@ -1652,6 +1783,7 @@ function handleArrowClick(arrow: Arrow): void {
                     cells: preview.cells,
                     blockedBy: preview.blockedBy,
                   },
+            kanaLabels: currentKanaLabels(performance.now()),
           },
         );
       },

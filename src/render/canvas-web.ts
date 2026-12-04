@@ -1,5 +1,6 @@
 import type { Arrow, Level } from "../core/types";
 import { bodyPolyline, buildFlyPath, type FlyPath } from "./arrow-path";
+import { KANA_FONT_PX, KANA_HALF_HEIGHT } from "./kana-label";
 import { THEME } from "./theme";
 
 /**
@@ -26,6 +27,21 @@ export interface DrawOptions {
         cells: ReadonlyArray<readonly [number, number]>;
         blockedBy: number | null;
       }
+    | undefined;
+  /**
+   * Kana fly-through labels (prototype): pills drawn on top of the
+   * board at board-px centres, with per-frame opacity/scale/flash
+   * computed by the app (see render/kana-label.ts).
+   */
+  kanaLabels?:
+    | ReadonlyArray<{
+        text: string;
+        x: number;
+        y: number;
+        opacity: number;
+        scale: number;
+        flash: boolean;
+      }>
     | undefined;
 }
 
@@ -188,6 +204,31 @@ export class BoardRenderer {
           ],
       );
       this.strokePolyline(pts, arrow, color);
+    }
+
+    // Kana fly-through labels, on top of everything else.
+    for (const label of options.kanaLabels ?? []) {
+      const fontPx = KANA_FONT_PX * label.scale;
+      ctx.save();
+      ctx.globalAlpha = label.opacity * 0.94;
+      ctx.font = `700 ${fontPx}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const halfW = (ctx.measureText(label.text).width / 2 + 8) * label.scale;
+      const halfH = KANA_HALF_HEIGHT * label.scale;
+      ctx.fillStyle = label.flash ? THEME.alert : "rgba(36, 16, 66, 0.88)";
+      ctx.beginPath();
+      ctx.roundRect(
+        label.x - halfW,
+        label.y - halfH,
+        halfW * 2,
+        halfH * 2,
+        halfH,
+      );
+      ctx.fill();
+      ctx.fillStyle = "#FFF7E6";
+      ctx.fillText(label.text, label.x, label.y + 0.5);
+      ctx.restore();
     }
   }
 
