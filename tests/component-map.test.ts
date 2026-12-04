@@ -3,6 +3,8 @@ import type { Arrow, Level } from "../src/core/types";
 import {
   assignArrowsToComponents,
   completedComponentCells,
+  completedComponentIndices,
+  extendPartition,
   inkCellsOf,
   parseComponentsFile,
   type WordComponent,
@@ -139,5 +141,36 @@ describe("inkCellsOf", () => {
         [false, true],
       ]),
     ).toEqual([0, 3]);
+  });
+});
+
+describe("completedComponentIndices", () => {
+  it("mirrors the completed-cells result as indices", () => {
+    const components = [comp("left", [0, 1]), comp("right", [2, 3])];
+    const arrows = [arrow(1, [[0, 0]]), arrow(2, [[2, 0]])];
+    const assignment = new Map([
+      [1, 0],
+      [2, 1],
+    ]);
+    expect(
+      completedComponentIndices(components, assignment, arrows, new Set([2])),
+    ).toEqual([0]);
+  });
+});
+
+describe("extendPartition", () => {
+  it("covers every board cell exactly once and keeps the seeds", () => {
+    // 4x3 board; component A owns the left ink, B the right ink.
+    const components = [comp("a", [0, 4]), comp("b", [3, 7])];
+    const regions = extendPartition(components, 4, 3);
+    const all = regions.flat().sort((x, y) => x - y);
+    expect(all).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    expect(regions[0]).toContain(0);
+    expect(regions[0]).toContain(4);
+    expect(regions[1]).toContain(3);
+    expect(regions[1]).toContain(7);
+    // The middle column boundary: cell 1 is nearer A, cell 2 nearer B.
+    expect(regions[0]).toContain(1);
+    expect(regions[1]).toContain(2);
   });
 });

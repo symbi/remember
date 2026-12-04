@@ -29,11 +29,20 @@ export interface DrawOptions {
       }
     | undefined;
   /**
-   * Cells of completed character components (flat indices), filled
-   * with the completion colour over the glyph. See
-   * render/component-map.ts.
+   * Completed character components to recolour: extended board
+   * regions (flat cell indices) whose glyph pixels are redrawn in
+   * the completion colour, covering the glyph completely — no
+   * purple fringe. `signature` identifies the completed set so the
+   * renderer can cache the recoloured layer; the signature "ALL"
+   * recolours the whole glyph (fallback for words without
+   * component data). See render/component-map.ts.
    */
-  completedCells?: ReadonlyArray<number> | undefined;
+  completedRegions?:
+    | {
+        signature: string;
+        regions: ReadonlyArray<ReadonlyArray<number>>;
+      }
+    | undefined;
   /**
    * Kana fly-through labels (prototype): pills drawn on top of the
    * board at board-px centres, with per-frame opacity/scale/flash
@@ -55,6 +64,13 @@ export class BoardRenderer {
   private readonly canvas: HTMLCanvasElement;
   private readonly ctx: CanvasRenderingContext2D;
   private glyph: HTMLImageElement | null = null;
+  /** The glyph silhouette recoloured to the completion colour. */
+  private silhouette: HTMLCanvasElement | null = null;
+  /** Cached recoloured layer for one completed-set signature. */
+  private completedLayer: {
+    signature: string;
+    canvas: HTMLCanvasElement;
+  } | null = null;
   private paths = new Map<number, FlyPath>();
   /** CSS pixel width of the canvas element (set by resize). */
   cssWidth = 0;
@@ -72,6 +88,8 @@ export class BoardRenderer {
       const img = new Image();
       img.onload = () => {
         this.glyph = img;
+        this.silhouette = null;
+        this.completedLayer = null;
         resolve();
       };
       img.onerror = () => {
@@ -117,21 +135,21 @@ export class BoardRenderer {
       ctx.drawImage(this.glyph, 0, 0, boardW, boardH);
     }
 
-    // Completed character components light up over the glyph
-    // (under the arrows and dots, so play state stays readable).
+    // Completed character components are recoloured over the
+    // glyph (under the arrows and dots, so play state stays
+    // readable): the glyph silhouette in the completion colour,
+    // clipped to each completed component's extended region, so
+    // the whole glyph part changes colour with no purple left.
     if (
-      options.completedCells !== undefined &&
-      options.completedCells.length > 0
+      options.completedRegions !== undefined &&
+      (options.completedRegions.signature === "ALL" ||
+        options.completedRegions.regions.length > 0)
     ) {
-      ctx.save();
-      ctx.globalAlpha = 0.92;
-      ctx.fillStyle = THEME.complete;
-      for (const f of options.completedCells) {
-        const x = f % cols;
-        const y = Math.floor(f / cols);
-        ctx.fillRect(x * cell + 0.5, y * cell + 0.5, cell - 1, cell - 1);
-      }
-      ctx.restore();
+      const layer = this.ensureCompletedLayer(
+        options.completedRegions,
+        level.grid,
+      );
+      if (layer !== null) ctx.drawImage(layer, 0, 0, boardW, boardH);
     }
 
     // Dots left behind by cleared arrows.
@@ -253,6 +271,75 @@ export class BoardRenderer {
       ctx.fillText(label.text, label.x, label.y + 0.5);
       ctx.restore();
     }
+  }
+
+  /**
+   * Build (and cache) the completion-colour layer: the glyph
+   * silhouette tinted with THEME.complete, kept only inside the
+   * completed components' extended regions. Rebuilt only when the
+   * completed set (signature) changes. All layer canvases live at
+   * the glyph image's natural resolution and are drawn scaled to
+   * the board like the glyph itself.
+   */
+  private ensureCompletedLayer(
+    completed: {
+      signature: string;
+      regions: ReadonlyArray<ReadonlyArray<number>>;
+    },
+    grid: { cols: number; rows: number },
+  ): HTMLCanvasElement | null {
+    if (this.glyph === null) return null;
+    if (this.completedLayer?.signature === completed.signature) {
+      return this.completedLayer.canvas;
+    }
+    if (this.silhouette === null) {
+      const sil = document.createElement("canvas");
+      sil.width = this.glyph.naturalWidth;
+      sil.height = this.glyph.naturalHeight;
+      const sctx = sil.getContext("2d");
+      if (sctx === null) return null;
+      sctx.drawImage(this.glyph, 0, 0);
+      sctx.globalCompositeOperation = "source-in";
+      sctx.fillStyle = THEME.complete;
+      sctx.fillRect(0, 0, sil.width, sil.height);
+      this.silhouette = sil;
+    }
+    const layer = document.createElement("canvas");
+    layer.width = this.silhouette.width;
+    layer.height = this.silhouette.height;
+    const lctx = layer.getContext("2d");
+    if (lctx === null) return null;
+    if (completed.signature === "ALL") {
+      lctx.drawImage(this.silhouette, 0, 0);
+    } else {
+      const cellW = layer.width / grid.cols;
+      const cellH = layer.height / grid.rows;
+      for (const region of completed.regions) {
+        const mask = document.createElement("canvas");
+        mask.width = layer.width;
+        mask.height = layer.height;
+        const mctx = mask.getContext("2d");
+        if (mctx === null) return null;
+        mctx.fillStyle = "#FFFFFF";
+        for (const f of region) {
+          const x = f % grid.cols;
+          const y = Math.floor(f / grid.cols);
+          // +1 so neighbouring cells tile without hairline gaps.
+          mctx.fillRect(x * cellW, y * cellH, cellW + 1, cellH + 1);
+        }
+        const tmp = document.createElement("canvas");
+        tmp.width = layer.width;
+        tmp.height = layer.height;
+        const tctx = tmp.getContext("2d");
+        if (tctx === null) return null;
+        tctx.drawImage(this.silhouette, 0, 0);
+        tctx.globalCompositeOperation = "destination-in";
+        tctx.drawImage(mask, 0, 0);
+        lctx.drawImage(tmp, 0, 0);
+      }
+    }
+    this.completedLayer = { signature: completed.signature, canvas: layer };
+    return layer;
   }
 
   private strokePolyline(

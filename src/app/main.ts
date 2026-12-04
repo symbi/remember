@@ -21,8 +21,8 @@ import {
 import { computeRayPreview } from "../render/ray-preview";
 import {
   assignArrowsToComponents,
-  completedComponentCells,
-  inkCellsOf,
+  completedComponentIndices,
+  extendPartition,
   type WordComponents,
 } from "../render/component-map";
 import { computeBoardCssWidth } from "./board-size";
@@ -198,6 +198,8 @@ let gameStartRecorded = false;
 /** Components of the current run's word + its arrow assignment. */
 let runComponents: WordComponents | null = null;
 let runAssignment: ReadonlyMap<number, number> = new Map();
+/** Per-component extended board regions for the recolour layer. */
+let runRegions: number[][] = [];
 let difficultyButtonEls: HTMLButtonElement[] = [];
 let difficultyCountEl: HTMLElement | null = null;
 let boardNoteEl: HTMLElement | null = null;
@@ -303,6 +305,7 @@ function clearView(): void {
   gameOnStart = null;
   runComponents = null;
   runAssignment = new Map();
+  runRegions = [];
   difficultyButtonEls = [];
   difficultyCountEl = null;
   boardNoteEl = null;
@@ -670,6 +673,14 @@ function beginSession(level: Level, fallback: boolean): void {
     runComponents === null
       ? new Map()
       : assignArrowsToComponents(runComponents.components, level);
+  runRegions =
+    runComponents === null
+      ? []
+      : extendPartition(
+          runComponents.components,
+          level.grid.cols,
+          level.grid.rows,
+        );
   session = createSession(level);
   sessionToken = newSessionToken();
   if (!gameStartRecorded) {
@@ -1400,27 +1411,36 @@ function draw(): void {
     highlightId,
     rayPreview: currentRayPreview(),
     kanaLabels: currentKanaLabels(performance.now()),
-    completedCells: currentCompletedCells(),
+    completedRegions: currentCompletedRegions(),
   });
 }
 
 /**
- * Cells to light up as completed right now: the cells of every
- * fully-cleared component for words with component data; for
- * other words, the whole glyph once the last arrow is gone.
+ * Glyph regions to recolour as completed right now: the extended
+ * region of every fully-cleared component for words with
+ * component data; for other words, the whole glyph ("ALL") once
+ * the last arrow is gone.
  */
-function currentCompletedCells(): number[] | undefined {
+function currentCompletedRegions():
+  { signature: string; regions: number[][] } | undefined {
   if (session === null) return undefined;
   if (runComponents !== null) {
-    return completedComponentCells(
+    const indices = completedComponentIndices(
       runComponents.components,
       runAssignment,
       session.level.arrows,
       session.state.alive,
     );
+    if (indices.length === 0) return undefined;
+    return {
+      signature: indices.join(","),
+      regions: indices
+        .map((index) => runRegions[index])
+        .filter((region): region is number[] => region !== undefined),
+    };
   }
-  if (session.state.alive.size === 0 && gameLoadData !== null) {
-    return inkCellsOf(gameLoadData.mask);
+  if (session.state.alive.size === 0) {
+    return { signature: "ALL", regions: [] };
   }
   return undefined;
 }

@@ -102,12 +102,12 @@ export function assignArrowsToComponents(
 }
 
 /**
- * Flat indices of the cells whose component is complete: it has at
+ * Indices of the components that are complete: a component has at
  * least one assigned arrow and none of its arrows are still alive.
  * Derived purely from the alive set, so retries, difficulty
  * switches and new games can never inherit a stale completion.
  */
-export function completedComponentCells(
+export function completedComponentIndices(
   components: readonly WordComponent[],
   assignment: ReadonlyMap<number, number>,
   arrows: readonly Arrow[],
@@ -122,12 +122,79 @@ export function completedComponentCells(
     if (alive.has(arrow.id)) remaining[index] = (remaining[index] ?? 0) + 1;
   }
   const out: number[] = [];
-  components.forEach((component, index) => {
+  components.forEach((_, index) => {
     if ((assigned[index] ?? 0) > 0 && (remaining[index] ?? 0) === 0) {
-      out.push(...component.cells);
+      out.push(index);
     }
   });
   return out;
+}
+
+/** Flat indices of every completed component's own ink cells. */
+export function completedComponentCells(
+  components: readonly WordComponent[],
+  assignment: ReadonlyMap<number, number>,
+  arrows: readonly Arrow[],
+  alive: ReadonlySet<number>,
+): number[] {
+  return completedComponentIndices(
+    components,
+    assignment,
+    arrows,
+    alive,
+  ).flatMap((index) => components[index]?.cells ?? []);
+}
+
+/**
+ * Extend the ink partition to the WHOLE board: every board cell is
+ * assigned to its nearest component (multi-source BFS from the ink
+ * cells, 8-way). The renderer colours the glyph through these
+ * regions so a completed component's glyph strokes are covered
+ * completely — the mask only samples the glyph's core, and colouring
+ * just the ink cells left a purple fringe of glyph edges. Region
+ * boundaries fall midway between components, i.e. in the blank
+ * space between strokes wherever the strokes do not touch.
+ */
+export function extendPartition(
+  components: readonly WordComponent[],
+  cols: number,
+  rows: number,
+): number[][] {
+  const owner = new Int32Array(cols * rows).fill(-1);
+  const queue: number[] = [];
+  components.forEach((component, index) => {
+    for (const f of component.cells) {
+      if (f >= 0 && f < owner.length && owner[f] === -1) {
+        owner[f] = index;
+        queue.push(f);
+      }
+    }
+  });
+  for (let qi = 0; qi < queue.length; qi++) {
+    const f = queue[qi] as number;
+    const index = owner[f] as number;
+    const x = f % cols;
+    const y = Math.floor(f / cols);
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (dx === 0 && dy === 0) continue;
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+        const nf = ny * cols + nx;
+        if (owner[nf] === -1) {
+          owner[nf] = index;
+          queue.push(nf);
+        }
+      }
+    }
+  }
+  const regions: number[][] = components.map(() => []);
+  for (let f = 0; f < owner.length; f++) {
+    const index = owner[f] as number;
+    if (index >= 0) (regions[index] as number[]).push(f);
+  }
+  return regions;
 }
 
 /** All ink cells of a mask, as flat indices (whole-word fallback). */
