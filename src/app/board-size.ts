@@ -6,12 +6,18 @@
  * unaffected (hit-testing maps through the canvas bounding rect).
  *
  * Strategy:
- * - Auto-fit: the board's height targets ~50% of the viewport height;
- *   the width follows from the grid aspect ratio, capped by the
- *   container width and an absolute maximum.
- * - A user zoom multiplier (settings.boardScale) scales the auto-fit
- *   size, but the result is always capped so the board never overflows
- *   horizontally and never takes more than ~82% of the viewport height.
+ * - Auto-fit (userScale null): the board's height targets ~50% of the
+ *   viewport height; the width follows from the grid aspect ratio,
+ *   capped by the container width and an absolute maximum. The board
+ *   never overflows in auto mode.
+ * - Zoomed (userScale set): the auto-fit width is multiplied by the
+ *   user's scale. The result MAY exceed the container width — that
+ *   is the point of zooming in. (The original implementation capped
+ *   the scaled width back at the container width, which made Zoom In
+ *   a dead button on phones, where auto-fit already saturates the
+ *   container: the label changed, the board did not.) The board wrap
+ *   scrolls horizontally when the board is wider than it, and the
+ *   only remaining caps are a floor and an absolute ceiling.
  */
 
 export interface BoardSizeInput {
@@ -28,6 +34,8 @@ export interface BoardSizeInput {
 const HEIGHT_TARGET_RATIO = 0.5;
 const HEIGHT_HARD_RATIO = 0.82;
 const ABSOLUTE_MAX_WIDTH = 880;
+/** Zoomed boards may grow to this many CSS px wide at most. */
+const ZOOMED_MAX_WIDTH = 1760;
 const MIN_WIDTH = 200;
 
 export function computeBoardCssWidth(input: BoardSizeInput): number {
@@ -39,8 +47,12 @@ export function computeBoardCssWidth(input: BoardSizeInput): number {
   const widthForTargetHeight =
     input.viewportHeight * HEIGHT_TARGET_RATIO * aspect;
   const base = Math.min(availW, widthForTargetHeight, ABSOLUTE_MAX_WIDTH);
-  const scaled = base * (input.userScale ?? 1);
-  const heightCap = input.viewportHeight * HEIGHT_HARD_RATIO * aspect;
-  const capped = Math.min(scaled, availW, heightCap);
-  return Math.round(Math.max(Math.min(MIN_WIDTH, availW), capped));
+  const floor = Math.min(MIN_WIDTH, availW);
+  if (input.userScale === null) {
+    const heightCap = input.viewportHeight * HEIGHT_HARD_RATIO * aspect;
+    const capped = Math.min(base, availW, heightCap);
+    return Math.round(Math.max(floor, capped));
+  }
+  const scaled = base * input.userScale;
+  return Math.round(Math.max(floor, Math.min(scaled, ZOOMED_MAX_WIDTH)));
 }

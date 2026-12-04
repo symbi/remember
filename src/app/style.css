@@ -165,6 +165,10 @@ button {
   width: 100%;
   margin: 6px auto 0;
   text-align: center;
+  /* A zoomed board is wider than the wrap: scroll it sideways. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
 }
 
 .board-frame {
@@ -175,6 +179,12 @@ button {
 canvas#board {
   display: block;
   border-radius: 8px;
+}
+
+/* While zoomed in, let touch drags pan the board sideways instead of
+ * tapping through; a pan cancels any press, so it cannot fire arrows. */
+.board-wrap.pannable canvas#board {
+  touch-action: pan-x pan-y;
 }
 
 /* ---------- overlay ---------- */
@@ -259,17 +269,24 @@ canvas#board {
   color: var(--ink);
 }
 
-/* M4a: English meaning + board zoom controls */
+/* M4a: English meaning + board zoom controls.
+ * Readability tiers (UX pass): tier 1 = the word's English meaning,
+ * read while playing — large and full-strength. Tier 2 = body
+ * explanations — at least 14px in the strong body colour. Tier 3 =
+ * secondary metadata — at least 12.5px, never below ~60% contrast
+ * colours. Do not shrink text to fit a container; let it wrap. */
 .topbar .level-meaning {
-  font-size: 12px;
-  color: var(--ink);
-  opacity: 0.75;
+  font-size: 15px;
+  font-weight: 600;
+  color: #4a3826;
+  line-height: 1.45;
 }
 
 .overlay .meaning {
-  font-size: 14px;
-  opacity: 0.8;
+  font-size: 16px;
+  color: #4a3826;
   margin-top: 2px;
+  line-height: 1.5;
 }
 
 .zoom-row {
@@ -385,7 +402,7 @@ canvas#board {
 
 .level-state {
   font-size: 14px;
-  color: #8a7a5c;
+  color: #6b5a41;
 }
 
 .level-detail {
@@ -418,9 +435,9 @@ canvas#board {
 .source-note {
   max-width: 880px;
   margin: 12px auto 0;
-  font-size: 12px;
-  color: #8a7a5c;
-  line-height: 1.5;
+  font-size: 14px;
+  color: #5b4a2f;
+  line-height: 1.6;
   text-align: left;
 }
 
@@ -469,8 +486,8 @@ canvas#board {
 .library-count {
   max-width: 880px;
   margin: 10px auto 0;
-  font-size: 13px;
-  color: #8a7a5c;
+  font-size: 13.5px;
+  color: #6b5a41;
   text-align: left;
 }
 
@@ -512,8 +529,9 @@ canvas#board {
 }
 
 .library-meaning {
-  font-size: 13px;
+  font-size: 14px;
   color: #5b4a2f;
+  line-height: 1.45;
 }
 
 .library-badges {
@@ -552,8 +570,8 @@ canvas#board {
 }
 
 .library-counts {
-  font-size: 12px;
-  color: #8a7a5c;
+  font-size: 12.5px;
+  color: #6b5a41;
   margin-top: 4px;
 }
 
@@ -629,8 +647,8 @@ canvas#board {
 }
 
 .size-label {
-  font-size: 13px;
-  opacity: 0.75;
+  font-size: 13.5px;
+  opacity: 0.9;
 }
 
 .size-pill {
@@ -690,8 +708,8 @@ canvas#board {
 }
 
 .entry-detail {
-  font-size: 13px;
-  opacity: 0.8;
+  font-size: 13.5px;
+  opacity: 0.9;
 }
 
 .section-title {
@@ -791,13 +809,14 @@ canvas#board {
 }
 
 .word-meaning {
-  font-size: 12.5px;
-  opacity: 0.85;
+  font-size: 13.5px;
+  color: #4a3826;
+  line-height: 1.45;
 }
 
 .word-counts {
-  font-size: 11.5px;
-  opacity: 0.65;
+  font-size: 12.5px;
+  color: #6b5a41;
   margin-top: 4px;
 }
 
@@ -818,8 +837,9 @@ canvas#board {
 }
 
 .empty-note {
-  opacity: 0.7;
-  font-size: 14px;
+  opacity: 0.85;
+  font-size: 14.5px;
+  line-height: 1.55;
   margin: 6px 0;
 }
 
@@ -905,8 +925,9 @@ canvas#board {
 .setup-word-meaning,
 .setup-word-level {
   margin-top: 4px;
-  color: #8a7a5f;
-  font-size: 13px;
+  color: #5b4a2f;
+  font-size: 14.5px;
+  line-height: 1.5;
 }
 .setup-board-wrap {
   display: flex;
@@ -960,8 +981,8 @@ canvas#board {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  color: #806f5d;
-  font-size: 12px;
+  color: #6b5a41;
+  font-size: 12.5px;
   font-weight: 700;
 }
 .difficulty-labels span:nth-child(2) {
@@ -971,9 +992,9 @@ canvas#board {
   min-height: 22px;
   margin: 0 auto;
   text-align: center;
-  color: #806f5d;
-  font-size: 13px;
-  line-height: 1.5;
+  color: #5b4a2f;
+  font-size: 14px;
+  line-height: 1.55;
 }
 .setup-start {
   width: min(100%, 320px);
@@ -998,9 +1019,9 @@ canvas#board {
 }
 .settings-description {
   margin: 0;
-  color: #806f5d;
-  font-size: 13px;
-  line-height: 1.55;
+  color: #5b4a2f;
+  font-size: 14.5px;
+  line-height: 1.6;
 }
 @media (max-width: 480px) {
   .setup-panel {
