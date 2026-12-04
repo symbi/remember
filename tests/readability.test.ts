@@ -30,10 +30,7 @@ describe("English text readability floors", () => {
   it("tier 2: body explanations are at least 14px", () => {
     expect(fontSizeOf(".source-note")).toBeGreaterThanOrEqual(14);
     expect(fontSizeOf(".settings-description")).toBeGreaterThanOrEqual(14);
-    expect(fontSizeOf(".setup-status")).toBeGreaterThanOrEqual(14);
-    expect(
-      fontSizeOf(".setup-word-meaning,\n.setup-word-level"),
-    ).toBeGreaterThanOrEqual(14);
+    expect(fontSizeOf(".board-note")).toBeGreaterThanOrEqual(14);
     expect(fontSizeOf(".empty-note")).toBeGreaterThanOrEqual(14);
   });
 
@@ -51,7 +48,6 @@ describe("English text readability floors", () => {
     const offenders = [
       ".source-note",
       ".settings-description",
-      ".setup-status",
       ".library-count",
     ];
     for (const selector of offenders) {

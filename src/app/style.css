@@ -144,7 +144,9 @@ button {
 
 .lives {
   font-size: 22px;
-  letter-spacing: 4px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .lives .spent {
@@ -907,49 +909,13 @@ canvas#board {
   }
 }
 
-/* ---------- Issue #18: pre-game setup and global difficulty ---------- */
-.setup-panel,
+/* ---------- Difficulty: settings panel + in-game tier buttons ---------- */
 .settings-panel {
   width: min(100%, 720px);
   margin: 8px auto 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-.setup-word {
-  text-align: center;
-  padding: 8px 12px 0;
-}
-.setup-word-text {
-  font-size: clamp(34px, 7vw, 54px);
-  line-height: 1.15;
-  font-weight: 800;
-  color: var(--ink);
-}
-.setup-word-reading {
-  margin-top: 5px;
-  color: var(--subtitle);
-  font-size: 16px;
-}
-.setup-word-meaning,
-.setup-word-level {
-  margin-top: 4px;
-  color: #5b4a2f;
-  font-size: 14.5px;
-  line-height: 1.5;
-}
-.setup-board-wrap {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  min-height: 0;
-  overflow: hidden;
-}
-.setup-board {
-  display: block;
-  max-width: 100%;
-  border-radius: 8px;
 }
 .difficulty-panel {
   width: min(100%, 560px);
@@ -997,23 +963,48 @@ canvas#board {
 .difficulty-labels span:nth-child(2) {
   color: var(--subtitle);
 }
-.setup-status {
-  min-height: 22px;
-  margin: 0 auto;
-  text-align: center;
-  color: #5b4a2f;
-  font-size: 14px;
-  line-height: 1.55;
-}
-.setup-start {
-  width: min(100%, 320px);
-  min-height: 50px;
-  margin: 0 auto;
+
+/* In-game difficulty tiers: three direct buttons in the status
+   row, so entering a game needs no setup screen and no Start. */
+.difficulty-seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: #fffdf7;
+  border: 1.5px solid #e4d5b8;
   border-radius: 999px;
 }
-.setup-start:disabled {
-  cursor: wait;
-  opacity: 0.55;
+.difficulty-seg-btn {
+  border: none;
+  background: transparent;
+  color: #6b5a41;
+  border-radius: 999px;
+  min-width: 64px;
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.difficulty-seg-btn.selected {
+  background: var(--subtitle);
+  color: #fff7e6;
+}
+.board-note {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px;
+  color: #5b4a2f;
+  font-size: 14.5px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.board-note[hidden] {
+  display: none;
 }
 .settings-panel {
   max-width: 560px;
@@ -1033,9 +1024,6 @@ canvas#board {
   line-height: 1.6;
 }
 @media (max-width: 480px) {
-  .setup-panel {
-    gap: 12px;
-  }
   .difficulty-panel {
     padding: 14px 14px 10px;
   }

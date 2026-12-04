@@ -2,7 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   anchorsFromArrowCounts,
+  DIFFICULTY_TIERS,
   difficultySeed,
+  nearestDifficultyTier,
   paramsForDifficulty,
   pickFallbackVariantIndex,
   targetArrowsFor,
@@ -223,5 +225,28 @@ describe("verified generation (real masks)", () => {
         anchors,
       }),
     ).toBeNull();
+  });
+});
+
+describe("difficulty tiers (game entry simplification)", () => {
+  it("are exactly the existing scale's three labeled anchor points", () => {
+    expect(DIFFICULTY_TIERS.map((t) => [t.id, t.label, t.value])).toEqual([
+      ["easy", "Easy", 0],
+      ["medium", "Medium", 50],
+      ["hard", "Hard", 100],
+    ]);
+  });
+
+  it("nearestDifficultyTier snaps stored defaults to a tier", () => {
+    expect(nearestDifficultyTier(50).id).toBe("medium");
+    expect(nearestDifficultyTier(0).id).toBe("easy");
+    expect(nearestDifficultyTier(100).id).toBe("hard");
+    expect(nearestDifficultyTier(10).id).toBe("easy");
+    expect(nearestDifficultyTier(90).id).toBe("hard");
+    expect(nearestDifficultyTier(30).id).toBe("medium");
+    expect(nearestDifficultyTier(70).id).toBe("medium");
+    // Ties resolve toward Medium, the default.
+    expect(nearestDifficultyTier(25).id).toBe("medium");
+    expect(nearestDifficultyTier(75).id).toBe("medium");
   });
 });

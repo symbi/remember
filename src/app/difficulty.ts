@@ -29,6 +29,44 @@ export const MAX_TARGET_ARROWS = 130;
 /** Generation attempt budget cap (bounds worst-case generation time). */
 export const MAX_GENERATION_ATTEMPTS = 20_000;
 
+/**
+ * The three difficulty tiers offered as buttons in the game. They
+ * are not new balance values: each tier IS one of the existing
+ * scale's labeled anchor points (see the module doc above) —
+ * Easy is the scale's low end, Medium its Default, Hard its top.
+ */
+export interface DifficultyTier {
+  id: "easy" | "medium" | "hard";
+  label: string;
+  value: number;
+}
+
+export const DIFFICULTY_TIERS: readonly DifficultyTier[] = [
+  { id: "easy", label: "Easy", value: 0 },
+  { id: "medium", label: "Medium", value: 50 },
+  { id: "hard", label: "Hard", value: 100 },
+];
+
+/** The tier nearest to an arbitrary stored difficulty value. */
+export function nearestDifficultyTier(value: number): DifficultyTier {
+  const d = clampDifficulty(value);
+  let best = DIFFICULTY_TIERS[1] as DifficultyTier; // Medium
+  let bestDiff = Number.POSITIVE_INFINITY;
+  for (const tier of DIFFICULTY_TIERS) {
+    const diff = Math.abs(tier.value - d);
+    // Ties resolve toward Medium, the default.
+    if (
+      diff < bestDiff ||
+      (diff === bestDiff &&
+        Math.abs(tier.value - 50) < Math.abs(best.value - 50))
+    ) {
+      best = tier;
+      bestDiff = diff;
+    }
+  }
+  return best;
+}
+
 /** Anchors from a word's variant arrow counts (any order, >= 1 value). */
 export function anchorsFromArrowCounts(counts: number[]): DifficultyAnchors {
   const sorted = [...counts].sort((a, b) => a - b);
