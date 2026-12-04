@@ -175,6 +175,11 @@ button {
 canvas#board {
   display: block;
   border-radius: 8px;
+  /* The browser keeps vertical panning and pinch zoom on the board;
+   * taps are recognised by the app (TapTracker), so a pinch can
+   * never be mistaken for an arrow tap. Never use `none` here: it
+   * would disable the user's native page zoom over the board. */
+  touch-action: pan-y pinch-zoom;
 }
 
 /* ---------- overlay ---------- */

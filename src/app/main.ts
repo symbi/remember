@@ -73,6 +73,7 @@ import {
 } from "./settings";
 import { AnimationLifecycle } from "./lifecycle";
 import { VariantPicker } from "./seed-pick";
+import { TapTracker } from "./tap-gesture";
 import "./style.css";
 
 /**
@@ -1264,7 +1265,9 @@ async function startGame(
   renderer = new BoardRenderer(canvas);
   updateZoomLabel();
   fitBoard();
-  canvas.addEventListener("pointerdown", onPointerDown);
+  canvas.addEventListener("pointerdown", onBoardPointerDown);
+  canvas.addEventListener("pointerup", onBoardPointerUp);
+  canvas.addEventListener("pointercancel", onBoardPointerCancel);
   updateLives();
   void renderer.loadGlyph(word.id).then(() => draw());
   draw();
@@ -1417,7 +1420,34 @@ function hitArrow(
   return best;
 }
 
-function onPointerDown(event: PointerEvent): void {
+/**
+ * Board taps go through TapTracker: the tap fires on pointerup, and a
+ * second finger (pinch zoom) cancels it, so zooming the page can never
+ * trigger an arrow. Single quick taps behave exactly as before.
+ */
+const boardTap = new TapTracker();
+
+function onBoardPointerDown(event: PointerEvent): void {
+  boardTap.pointerDown(
+    event.pointerId,
+    event.clientX,
+    event.clientY,
+    event.timeStamp,
+  );
+}
+
+function onBoardPointerCancel(event: PointerEvent): void {
+  boardTap.pointerCancel(event.pointerId);
+}
+
+function onBoardPointerUp(event: PointerEvent): void {
+  const tap = boardTap.pointerUp(
+    event.pointerId,
+    event.clientX,
+    event.clientY,
+    event.timeStamp,
+  );
+  if (tap === null) return;
   if (session === null || renderer === null || animating) return;
   if (session.status !== "playing") return;
   const canvas = event.currentTarget as HTMLCanvasElement;
@@ -1425,8 +1455,8 @@ function onPointerDown(event: PointerEvent): void {
   const { cols, rows, cell } = session.level.grid;
   const boardW = cols * cell;
   const boardH = rows * cell;
-  const boardX = ((event.clientX - rect.left) / rect.width) * boardW;
-  const boardY = ((event.clientY - rect.top) / rect.height) * boardH;
+  const boardX = ((tap.x - rect.left) / rect.width) * boardW;
+  const boardY = ((tap.y - rect.top) / rect.height) * boardH;
   const tol = (HIT_TOLERANCE_CSS_PX / rect.width) * boardW;
   const arrow = hitArrow(boardX, boardY, tol);
   if (arrow === undefined) return;
@@ -1539,7 +1569,16 @@ window.addEventListener("resize", onViewportChange);
 window.addEventListener("orientationchange", onViewportChange);
 window.visualViewport?.addEventListener("resize", onViewportChange);
 
-if (window.location.hash === "#about") {
+if (new URLSearchParams(window.location.search).has("proto")) {
+  // Stroke-following arrows prototype (feature/stroke-following-arrows):
+  // an isolated page that never touches the game's saves or flows.
+  void import("../proto/main")
+    .then((m) => m.startStrokePrototype(app))
+    .catch((error: unknown) => {
+      console.error("[proto] failed to start", error);
+      showHome();
+    });
+} else if (window.location.hash === "#about") {
   showAbout();
 } else {
   showHome();
