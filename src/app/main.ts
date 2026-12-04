@@ -21,7 +21,9 @@ import {
 import { computeRayPreview } from "../render/ray-preview";
 import {
   assignArrowsToComponents,
-  completedComponentIndices,
+  completedUnitIndices,
+  unitWatchers,
+  unitsOf,
   extendPartition,
   type WordComponents,
 } from "../render/component-map";
@@ -197,7 +199,11 @@ let gameOnStart: (() => void) | null = null;
 let gameStartRecorded = false;
 /** Components of the current run's word + its arrow assignment. */
 let runComponents: WordComponents | null = null;
+/** Completion units of the current run (strokes; see unitsOf). */
+let runUnits: ReadonlyArray<{ cells: number[] }> = [];
 let runAssignment: ReadonlyMap<number, number> = new Map();
+/** Arrows overlapping each unit (for units owning no arrow). */
+let runWatchers: Array<ReadonlySet<number>> = [];
 /** Per-component extended board regions for the recolour layer. */
 let runRegions: number[][] = [];
 let difficultyButtonEls: HTMLButtonElement[] = [];
@@ -304,7 +310,9 @@ function clearView(): void {
   gameLoadData = null;
   gameOnStart = null;
   runComponents = null;
+  runUnits = [];
   runAssignment = new Map();
+  runWatchers = [];
   runRegions = [];
   difficultyButtonEls = [];
   difficultyCountEl = null;
@@ -669,18 +677,16 @@ function beginSession(level: Level, fallback: boolean): void {
   currentRunLevel = level;
   currentRunDifficulty = gameDifficulty;
   runComponents = gameLoadData?.components ?? null;
+  runUnits = runComponents === null ? [] : unitsOf(runComponents);
   runAssignment =
     runComponents === null
       ? new Map()
-      : assignArrowsToComponents(runComponents.components, level);
+      : assignArrowsToComponents(runUnits, level);
+  runWatchers = runComponents === null ? [] : unitWatchers(runUnits, level);
   runRegions =
     runComponents === null
       ? []
-      : extendPartition(
-          runComponents.components,
-          level.grid.cols,
-          level.grid.rows,
-        );
+      : extendPartition(runUnits, level.grid.cols, level.grid.rows);
   session = createSession(level);
   sessionToken = newSessionToken();
   if (!gameStartRecorded) {
@@ -1425,9 +1431,10 @@ function currentCompletedRegions():
   { signature: string; regions: number[][] } | undefined {
   if (session === null) return undefined;
   if (runComponents !== null) {
-    const indices = completedComponentIndices(
-      runComponents.components,
+    const indices = completedUnitIndices(
+      runUnits,
       runAssignment,
+      runWatchers,
       session.level.arrows,
       session.state.alive,
     );

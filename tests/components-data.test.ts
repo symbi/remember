@@ -54,5 +54,30 @@ describe("shipped component data", () => {
       }
       expect(owned.size).toBe(ink.size);
     });
+
+    it(`${wordId}: strokes partition the mask ink exactly`, () => {
+      const dataJson = readFileSync(`data/components/${wordId}.json`, "utf8");
+      const parsed = parseComponentsFile(JSON.parse(dataJson));
+      expect(parsed.strokes.length).toBeGreaterThanOrEqual(13);
+      const mask = parseMaskFile(
+        JSON.parse(readFileSync(`data/masks/${wordId}.json`, "utf8")),
+      );
+      const ink = new Set<number>();
+      mask.forEach((row, y) =>
+        row.forEach((v, x) => {
+          if (v) ink.add(y * row.length + x);
+        }),
+      );
+      const seen = new Set<number>();
+      for (const stroke of parsed.strokes) {
+        expect(stroke.cells.length).toBeGreaterThan(0);
+        for (const f of stroke.cells) {
+          expect(ink.has(f)).toBe(true);
+          expect(seen.has(f)).toBe(false);
+          seen.add(f);
+        }
+      }
+      expect(seen.size).toBe(ink.size);
+    });
   }
 });

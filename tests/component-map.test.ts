@@ -4,7 +4,10 @@ import {
   assignArrowsToComponents,
   completedComponentCells,
   completedComponentIndices,
+  completedUnitIndices,
   extendPartition,
+  unitWatchers,
+  unitsOf,
   inkCellsOf,
   parseComponentsFile,
   type WordComponent,
@@ -172,5 +175,72 @@ describe("extendPartition", () => {
     // The middle column boundary: cell 1 is nearer A, cell 2 nearer B.
     expect(regions[0]).toContain(1);
     expect(regions[1]).toContain(2);
+  });
+});
+
+describe("stroke units", () => {
+  const units = [{ cells: [0, 1] }, { cells: [2] }, { cells: [3] }];
+  const level = {
+    grid: { cols: 4, rows: 1, cell: 9 },
+    arrows: [
+      {
+        id: 1,
+        cells: [
+          [0, 0],
+          [1, 0],
+        ] as [number, number][],
+      },
+      {
+        id: 2,
+        cells: [
+          [2, 0],
+          [3, 0],
+        ] as [number, number][],
+      },
+    ],
+  } as unknown as Level;
+
+  it("unitsOf prefers strokes over components", () => {
+    const file = {
+      wordId: "w",
+      text: "x",
+      components: [{ char: "x", label: "x", cells: [0] }],
+      strokes: [{ char: "x", cells: [0, 1] }],
+    };
+    expect(unitsOf(file)).toBe(file.strokes);
+    expect(unitsOf({ ...file, strokes: [] })).toBe(file.components);
+  });
+
+  it("watchers list every arrow overlapping a unit", () => {
+    const watchers = unitWatchers(units, level);
+    expect(watchers[0]).toEqual(new Set([1]));
+    expect(watchers[1]).toEqual(new Set([2]));
+    expect(watchers[2]).toEqual(new Set([2]));
+  });
+
+  it("a unit owning no arrow completes when its overlappers clear", () => {
+    // Arrow 1 owns unit 0 (majority), arrow 2 owns unit 1; unit 2
+    // owns nothing but is overlapped by arrow 2 only.
+    const assignment = new Map([
+      [1, 0],
+      [2, 1],
+    ]);
+    const watchers = unitWatchers(units, level);
+    const arrows = level.arrows as unknown as Arrow[];
+    expect(
+      completedUnitIndices(
+        units,
+        assignment,
+        watchers,
+        arrows,
+        new Set([1, 2]),
+      ),
+    ).toEqual([]);
+    expect(
+      completedUnitIndices(units, assignment, watchers, arrows, new Set([1])),
+    ).toEqual([1, 2]);
+    expect(
+      completedUnitIndices(units, assignment, watchers, arrows, new Set()),
+    ).toEqual([0, 1, 2]);
   });
 });

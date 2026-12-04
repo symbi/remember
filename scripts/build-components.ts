@@ -323,11 +323,20 @@ interface WordComponentOut {
   cells: number[];
 }
 
-function buildWordComponents(text: string): WordComponentOut[] {
+interface WordStrokeOut {
+  char: string;
+  cells: number[];
+}
+
+function buildWordComponents(text: string): {
+  components: WordComponentOut[];
+  strokes: WordStrokeOut[];
+} {
   const mask = buildMask(text);
   const chars = [...text];
   const boardW = cols * cell;
   const out: WordComponentOut[] = [];
+  const strokesOut: WordStrokeOut[] = [];
 
   chars.forEach((ch, charIndex) => {
     const code = (ch.codePointAt(0) ?? 0).toString(16).padStart(5, "0");
@@ -384,7 +393,9 @@ function buildWordComponents(text: string): WordComponentOut[] {
       return [Math.floor(bx / cell), Math.floor(by / cell)];
     };
 
-    // Claim ink cells near each stroke's samples, in stroke order.
+    // Claim ink cells near each stroke's samples, in stroke order
+    // (component partition; the stroke partition is computed
+    // separately below).
     const owner = new Map<number, string>();
     for (const s of kvg.strokes) {
       for (const p of s.points) {
@@ -420,6 +431,50 @@ function buildWordComponents(text: string): WordComponentOut[] {
         `${ch}: partition incomplete (${owner.size}/${ink.size} cells)`,
       );
     }
+    // STROKE partition: first-come claiming starves late strokes
+    // whose cells earlier strokes already swept (e.g. the bottom
+    // stroke of 口). Instead, every ink cell belongs to the stroke
+    // whose CENTRELINE passes nearest (sample points in board px).
+    const toBoard = (p: Pt): Pt => [
+      ix0 + ((p[0] - kx0) / (kx1 - kx0)) * (ix1 - ix0),
+      iy0 + ((p[1] - ky0) / (ky1 - ky0)) * (iy1 - iy0),
+    ];
+    const strokePts = kvg.strokes.map((s) => s.points.map(toBoard));
+    const nearest = new Map<number, number>();
+    for (const f of ink) {
+      const cx = (f % cols) * cell + cell / 2;
+      const cy = Math.floor(f / cols) * cell + cell / 2;
+      let best = -1;
+      let bestD = Infinity;
+      strokePts.forEach((pts, si) => {
+        for (const [px, py] of pts) {
+          const d = (px - cx) ** 2 + (py - cy) ** 2;
+          if (d < bestD) {
+            bestD = d;
+            best = si;
+          }
+        }
+      });
+      nearest.set(f, best);
+    }
+    const charStrokeCells: number[][] = kvg.strokes.map(() => []);
+    for (const [f, si] of nearest) {
+      (charStrokeCells[si] as number[]).push(f);
+    }
+    // A stroke can still end up with no cells when the coarse
+    // grid cannot separate it from a neighbour (its ink is then
+    // owned by the nearest stroke's unit, which is exactly the
+    // area that will light up with that neighbour). Log it and
+    // emit only the non-empty units.
+    charStrokeCells.forEach((cells, si) => {
+      if (cells.length === 0) {
+        console.warn(
+          `  ! ${ch}: stroke ${si + 1} inseparable on the grid; its ink joins the nearest stroke unit`,
+        );
+        return;
+      }
+      strokesOut.push({ char: ch, cells: cells.sort((a, b) => a - b) });
+    });
     const byComp = new Map<string, number[]>();
     for (const [f, key] of owner) {
       const list = byComp.get(key) ?? [];
@@ -439,10 +494,10 @@ function buildWordComponents(text: string): WordComponentOut[] {
     console.log(
       `  ${ch}: ${byComp.size} component(s): ${[...byComp.entries()]
         .map(([k, v]) => `${kvg.labels.get(k)}=${v.length}`)
-        .join(", ")} (ink ${ink.size})`,
+        .join(", ")} (ink ${ink.size}); ${kvg.strokes.length} strokes`,
     );
   });
-  return out;
+  return { components: out, strokes: strokesOut };
 }
 
 /* ---- main ---- */
@@ -462,19 +517,20 @@ for (const { wordId, text } of TARGETS) {
     );
   }
   console.log(`${wordId} ${text}:`);
-  const components = buildWordComponents(text);
+  const { components, strokes } = buildWordComponents(text);
   const payload = {
     wordId,
     text,
     source:
-      "KanjiVG r20250816 (CC BY-SA 3.0); components are the top-level kvg:element groups of each character",
+      "KanjiVG r20250816 (CC BY-SA 3.0); components are the top-level kvg:element groups of each character; strokes are the individual KanjiVG stroke paths in order",
     components,
+    strokes,
   };
   const json = `${JSON.stringify(payload)}\n`;
   writeFileSync(`data/components/${wordId}.json`, json);
   writeFileSync(`public/components/${wordId}.json`, json);
   console.log(
-    `  -> ${components.length} components, ${components.reduce((n, c) => n + c.cells.length, 0)} cells total`,
+    `  -> ${components.length} components, ${strokes.length} strokes, ${components.reduce((n, c) => n + c.cells.length, 0)} cells total`,
   );
 }
 console.log("done");

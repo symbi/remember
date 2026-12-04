@@ -23,10 +23,29 @@ export interface WordComponent {
   cells: number[];
 }
 
+export interface WordStroke {
+  char: string;
+  /** Flat cell indices (y * cols + x) into the word's board grid. */
+  cells: number[];
+}
+
 export interface WordComponents {
   wordId: string;
   text: string;
   components: WordComponent[];
+  /** Individual KanjiVG strokes, in order (the completion units). */
+  strokes: WordStroke[];
+}
+
+/**
+ * The completion units of a word: its individual strokes when the
+ * data carries them, else its components. A unit lights up as soon
+ * as ITS arrows are cleared — stroke by stroke, not all at once.
+ */
+export function unitsOf(
+  file: WordComponents,
+): ReadonlyArray<{ cells: number[] }> {
+  return file.strokes.length > 0 ? file.strokes : file.components;
 }
 
 /** Validate + normalize a components JSON file. Throws on bad data. */
@@ -35,6 +54,7 @@ export function parseComponentsFile(json: unknown): WordComponents {
     wordId?: unknown;
     text?: unknown;
     components?: unknown;
+    strokes?: unknown;
   };
   if (
     typeof root?.wordId !== "string" ||
@@ -62,7 +82,23 @@ export function parseComponentsFile(json: unknown): WordComponents {
   if (components.length === 0) {
     throw new Error("components file: no components");
   }
-  return { wordId: root.wordId, text: root.text, components };
+  const strokes: WordStroke[] = Array.isArray(root.strokes)
+    ? root.strokes.map((raw) => {
+        const st = raw as { char?: unknown; cells?: unknown };
+        if (
+          typeof st?.char !== "string" ||
+          !Array.isArray(st?.cells) ||
+          !st.cells.every((n) => Number.isInteger(n) && (n as number) >= 0)
+        ) {
+          throw new Error("components file: bad stroke");
+        }
+        return {
+          char: st.char,
+          cells: [...(st.cells as number[])].sort((a, b) => a - b),
+        };
+      })
+    : [];
+  return { wordId: root.wordId, text: root.text, components, strokes };
 }
 
 /**
@@ -73,7 +109,7 @@ export function parseComponentsFile(json: unknown): WordComponents {
  * unassigned and block nothing.
  */
 export function assignArrowsToComponents(
-  components: readonly WordComponent[],
+  components: readonly { cells: number[] }[],
   level: Level,
 ): Map<number, number> {
   const owner = new Map<number, number>();
@@ -108,7 +144,7 @@ export function assignArrowsToComponents(
  * switches and new games can never inherit a stale completion.
  */
 export function completedComponentIndices(
-  components: readonly WordComponent[],
+  components: readonly { cells: number[] }[],
   assignment: ReadonlyMap<number, number>,
   arrows: readonly Arrow[],
   alive: ReadonlySet<number>,
@@ -132,7 +168,7 @@ export function completedComponentIndices(
 
 /** Flat indices of every completed component's own ink cells. */
 export function completedComponentCells(
-  components: readonly WordComponent[],
+  components: readonly { cells: number[] }[],
   assignment: ReadonlyMap<number, number>,
   arrows: readonly Arrow[],
   alive: ReadonlySet<number>,
@@ -156,7 +192,7 @@ export function completedComponentCells(
  * space between strokes wherever the strokes do not touch.
  */
 export function extendPartition(
-  components: readonly WordComponent[],
+  components: readonly { cells: number[] }[],
   cols: number,
   rows: number,
 ): number[][] {
@@ -204,6 +240,71 @@ export function inkCellsOf(mask: readonly (readonly boolean[])[]): number[] {
     row.forEach((cellOn, x) => {
       if (cellOn) out.push(y * row.length + x);
     });
+  });
+  return out;
+}
+
+/**
+ * For every unit, the arrows whose body cells overlap the unit at
+ * all. Used for units that own no arrow outright (possible for
+ * tiny strokes): such a unit completes when every overlapping
+ * arrow has been cleared — its neighbourhood is gone, so the
+ * stroke itself is fully exposed.
+ */
+export function unitWatchers(
+  units: readonly { cells: number[] }[],
+  level: Level,
+): Array<ReadonlySet<number>> {
+  const cellUnit = new Map<number, number>();
+  units.forEach((unit, index) => {
+    for (const f of unit.cells) cellUnit.set(f, index);
+  });
+  const watchers = units.map(() => new Set<number>());
+  for (const arrow of level.arrows) {
+    const seen = new Set<number>();
+    for (const [x, y] of arrow.cells) {
+      const index = cellUnit.get(y * level.grid.cols + x);
+      if (index !== undefined) seen.add(index);
+    }
+    for (const index of seen) watchers[index]?.add(arrow.id);
+  }
+  return watchers;
+}
+
+/**
+ * Indices of the completed units (strokes): a unit with owned
+ * arrows completes when all of them are cleared; a unit with no
+ * owned arrows completes when every arrow overlapping it is
+ * cleared. Derived purely from the alive set — retries and new
+ * games never inherit a completion.
+ */
+export function completedUnitIndices(
+  units: readonly { cells: number[] }[],
+  assignment: ReadonlyMap<number, number>,
+  watchers: readonly ReadonlySet<number>[],
+  arrows: readonly Arrow[],
+  alive: ReadonlySet<number>,
+): number[] {
+  const owned = units.map(() => 0);
+  const remaining = units.map(() => 0);
+  for (const arrow of arrows) {
+    const index = assignment.get(arrow.id);
+    if (index === undefined) continue;
+    owned[index] = (owned[index] ?? 0) + 1;
+    if (alive.has(arrow.id)) remaining[index] = (remaining[index] ?? 0) + 1;
+  }
+  const out: number[] = [];
+  units.forEach((_, index) => {
+    if ((owned[index] ?? 0) > 0) {
+      if ((remaining[index] ?? 0) === 0) out.push(index);
+      return;
+    }
+    const watch = watchers[index];
+    if (watch === undefined || watch.size === 0) return;
+    for (const id of watch) {
+      if (alive.has(id)) return;
+    }
+    out.push(index);
   });
   return out;
 }
