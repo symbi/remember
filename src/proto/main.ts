@@ -108,6 +108,17 @@ function dirGlyph([tx, ty]: [number, number]): string {
 }
 
 export function startStrokePrototype(app: HTMLElement): void {
+  // /?proto=dirs is the stroke-DIRECTION demo (original game, only
+  // arrow directions follow the strokes); anything else keeps the
+  // stroke-path page below.
+  if (new URLSearchParams(window.location.search).get("proto") === "dirs") {
+    void import("./dirs")
+      .then((m) => m.startDirsDemo(app))
+      .catch((error: unknown) => {
+        console.error("[proto] dirs demo failed to start", error);
+      });
+    return;
+  }
   const style = document.createElement("style");
   style.textContent = `
     .proto-wrap { max-width: 460px; margin: 0 auto; }
