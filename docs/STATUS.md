@@ -2,7 +2,7 @@
 
 > 谁最后动手，谁更新这个文件。保持简短、保持最新。
 
-**最后更新**：2026-12-03（M7 已执行并交付 PR 待审查：审计全量通过、seed 轮换已修复、生产包身份已核验；真机音频与生产部署 SHA 仍待产品负责人核验）
+**最后更新**：2026-12-03（M7 已合并 PR #19 / main `c2897a2`；I18 Issue #18 在独立分支实施中；生产部署 SHA 与 Android / iOS 真机音频仍按 M7 RESULTS 待产品负责人核验）
 
 ## 当前阶段
 
@@ -25,12 +25,15 @@ M0–M4c 均已完成并合并。历史实现细节保留在对应任务文件�
 - 视觉方向明亮、友好、有游戏感；世界地图与冒险路线留待 M8。
 - 不改箭头解谜核心规则，不以地图等装饰性工作阻塞核心交付。
 
-**M7 已交付（PR 待审查，2026-12-03）**：结果全文见 `docs/M7-RESULTS.md`。要点：525 词 / 1,575 关卡 / 音频映射独立复算与仓库清单完全一致，异常 0；修复 seed 有放回随机（新增 `src/app/seed-pick.ts`，同词相邻两次必不同版式且剩余候选均匀随机，仅页面会话内记忆，不改存档 schema）；补音频 `play()` reject 测试；regenerate 抽样扩展覆盖 compact 参数路径；桌面 + 360/390/430 移动端浏览器全流程回归通过；生产站点经包哈希核验确认为 M6 构建（`index-DmXXD9hq.js`）；M7 分支 Preview 已对最终 head 实测通过（首页 + N5 开局 + 无控制台错误）。遗留：生产部署 commit SHA 待产品负责人在 Cloudflare Dashboard 核验；Android Chrome / iOS Safari 真机音频仍 Pending（自 M3 挂账）。
+**I18 已完成待审查（GitHub Issue #18，分支 `feature/adjustable-arrow-difficulty`）**：连续难度映射、确定性 seed、generate → validate → replay 生成管线、Web Worker / inline transport、缓存 / latest-only / debounce、显式 fallback（fallback variant 同样复验）、settings.defaultDifficulty=50 兼容迁移、setup / preview / Start UI、全局 Settings 页面、Retry 锁定同一关卡均已实现。Vitest 177 项全过，typecheck / lint / build 通过；浏览器实测全流程通过（默认难度继承、Start 前不记开局、Retry 布局签名一致、360/390/430 无溢出）；生成耗时实测：大 mask d=50 p50 276 ms / p95 353 ms（Node 直测，运行时在 Worker 中不阻塞 UI）。KanjiVG 独立审计 `docs/kanjivg-audit.md` 已完成（CC BY-SA 3.0、覆盖 539/539），但 40×36 路径映射与顺序教学尚未验证，未集成、绝不宣称真实笔顺。任务文件 `tasks/I18-adjustable-arrow-difficulty.md` §9。
+
+**M7 已交付并合并（PR #19，2026-12-03，Squash merge，main `c2897a2`）**：结果全文见 `docs/M7-RESULTS.md`。要点：525 词 / 1,575 关卡 / 音频映射独立复算与仓库清单完全一致，异常 0；修复 seed 有放回随机（新增 `src/app/seed-pick.ts`，同词相邻两次必不同版式且剩余候选均匀随机，仅页面会话内记忆，不改存档 schema）；补音频 `play()` reject 测试；regenerate 抽样扩展覆盖 compact 参数路径；桌面 + 360/390/430 移动端浏览器全流程回归通过；生产站点经包哈希核验确认为 M6 构建（`index-DmXXD9hq.js`）；M7 分支 Preview 已对最终 head 实测通过（首页 + N5 开局 + 无控制台错误）。遗留：生产部署 commit SHA 待产品负责人在 Cloudflare Dashboard 核验；Android Chrome / iOS Safari 真机音频仍 Pending（自 M3 挂账）。
 
 ## 下一步（按顺序）
 
-1. **M7 审查与遗留核验**：产品负责人审查 M7 PR；在 Cloudflare Dashboard 核验生产部署 commit；按 `docs/M7-RESULTS.md` 清单完成真机音频验收。
-2. **M8 — Game World Visual Redesign**：后续探索世界地图、N5–N1 区域、冒险路线、奖励与庆祝反馈。暂不开发，先完成 M7，再做原型和产品确认。
+1. **I18 审查与合并**：独立 PR 已创建，等待产品负责人审查；合并与 Production 部署由产品负责人决定。
+2. **KanjiVG 子阶段**：已完成来源和当前词库字符覆盖审计；后续只有在独立映射原型、几何验证和顺序教学门禁通过后，才考虑真实笔顺集成。
+3. **M8 — Game World Visual Redesign**：I18 完成后再设计世界地图、N5–N1 区域、冒险路线、奖励与庆祝反馈。
 
 ## 发布验收遗留事项
 
@@ -46,3 +49,16 @@ M0–M4c 均已完成并合并。历史实现细节保留在对应任务文件�
 - M7 任务：`tasks/M7-core-gameplay-release-readiness.md`
 - 产品体验：`docs/PRODUCT-EXPERIENCE.md`
 - 核心设计：`docs/DESIGN.md`
+
+
+## 已记录的后续产品计划
+
+长期想法与排序已归档至 `docs/PRODUCT-IDEAS.md`，总体路线同步见 `docs/ROADMAP.md`。这些都不混入 I18：
+
+1. I18 完成后，优先做词汇信息可读性：英文释义放大并强化层级；日语读音/振假名清楚呈现；增加 Romaji。
+2. 再做 Custom Vocabulary：支持导入用户自己的词表，先定义 CSV/JSON 格式；与 JLPT 标准词库、现有 progress v2 隔离。
+3. 研究动态词义图片 API：先核实授权、署名、配额、费用、缓存规则和稳定性，不先接入、不默认永久保存 URL。
+4. M8 探索世界地图与 N5–N1 冒险区域。
+5. 保留未来 Farming Mode 想法：按真实笔顺逐笔种植/生长蔬菜，并在动作中播放词语发音。必须先通过真实笔顺数据映射与严格顺序交互验证；目前 KanjiVG 审计尚未证明 40×36 映射可行，不能把普通箭头关卡称作真实笔顺。
+
+当前执行顺序仍是先完成 I18；以上均为独立后续任务，不得扩大当前分支范围。

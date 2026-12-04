@@ -151,5 +151,44 @@ export function loadLevels(wordId: string): Promise<Level[]> {
     return (await res.json()) as Level[];
   })();
   levelsCache.set(wordId, promise);
+  // A failed load must not poison the cache: evict this promise on
+  // rejection (only if it is still the cached one) so a later call
+  // retries the fetch instead of failing forever.
+  void promise.catch(() => {
+    if (levelsCache.get(wordId) === promise) levelsCache.delete(wordId);
+  });
+  return promise;
+}
+
+const maskCache = new Map<string, Promise<boolean[][]>>();
+
+/** Parse a mask file ({ mask: string[] of "0"/"1" rows }) to booleans. */
+export function parseMaskFile(data: unknown): boolean[][] {
+  const rows = (data as { mask?: unknown } | null)?.mask;
+  if (!Array.isArray(rows)) throw new Error("mask file has no rows");
+  return rows.map((row) => {
+    if (typeof row !== "string") throw new Error("mask row is not a string");
+    return [...row].map((ch) => ch === "1");
+  });
+}
+
+/**
+ * Load one word's glyph mask on demand from /masks/<wordId>.json
+ * (a static copy of data/masks/<wordId>.json; a test keeps the two in
+ * sync). Needed by the runtime difficulty generator (Issue #18).
+ */
+export function loadMask(wordId: string): Promise<boolean[][]> {
+  const cached = maskCache.get(wordId);
+  if (cached !== undefined) return cached;
+  const promise = (async (): Promise<boolean[][]> => {
+    const res = await fetch(`masks/${wordId}.json`);
+    if (!res.ok) throw new Error(`mask fetch ${res.status} for ${wordId}`);
+    return parseMaskFile(await res.json());
+  })();
+  maskCache.set(wordId, promise);
+  // Same eviction-on-rejection rule as loadLevels (see above).
+  void promise.catch(() => {
+    if (maskCache.get(wordId) === promise) maskCache.delete(wordId);
+  });
   return promise;
 }
