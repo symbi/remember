@@ -163,7 +163,7 @@ button {
 .board-wrap {
   position: relative;
   width: 100%;
-  margin: 6px auto 0;
+  margin: 10px auto 0;
   text-align: center;
   /* A zoomed board is wider than the wrap: scroll it sideways. */
   overflow-x: auto;
@@ -178,7 +178,8 @@ button {
 
 canvas#board {
   display: block;
-  border-radius: 8px;
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(36, 16, 66, 0.14);
 }
 
 /* While zoomed in, let touch drags pan the board sideways instead of
@@ -294,13 +295,19 @@ canvas#board {
   align-items: center;
   justify-content: center;
   gap: 10px;
+  width: fit-content;
   max-width: 880px;
-  margin: 2px auto 0;
+  margin: 4px auto 0;
   min-height: 32px;
+  padding: 4px 12px;
+  background: #fffdf7;
+  border: 1.5px solid #e4d5b8;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(36, 16, 66, 0.05);
 }
 
 .zoom-btn {
-  border: 1px solid var(--subtitle);
+  border: none;
   background: transparent;
   color: var(--subtitle);
   border-radius: 999px;
@@ -308,6 +315,7 @@ canvas#board {
   height: 28px;
   padding: 0 10px;
   font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -384,6 +392,7 @@ canvas#board {
   background: #fffaf0;
   border: 1px solid #e4d5b8;
   border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(36, 16, 66, 0.05);
   cursor: pointer;
   text-align: left;
   font: inherit;
