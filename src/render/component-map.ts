@@ -28,6 +28,14 @@ export interface WordStroke {
   char: string;
   /** Flat cell indices (y * cols + x) into the word's board grid. */
   cells: number[];
+  /**
+   * KanjiVG centreline samples for this stroke, flattened
+   * [x0, y0, x1, y1, ...] in board cell units (floats), when the
+   * data carries them. The renderer seeds per-pixel colour
+   * ownership from the centreline so stroke bands split at
+   * corners and junctions along the strokes themselves.
+   */
+  samples?: number[];
 }
 
 export interface WordComponents {
@@ -45,7 +53,7 @@ export interface WordComponents {
  */
 export function unitsOf(
   file: WordComponents,
-): ReadonlyArray<{ char: string; cells: number[] }> {
+): ReadonlyArray<{ char: string; cells: number[]; samples?: number[] }> {
   return file.strokes.length > 0 ? file.strokes : file.components;
 }
 
@@ -85,7 +93,11 @@ export function parseComponentsFile(json: unknown): WordComponents {
   }
   const strokes: WordStroke[] = Array.isArray(root.strokes)
     ? root.strokes.map((raw) => {
-        const st = raw as { char?: unknown; cells?: unknown };
+        const st = raw as {
+          char?: unknown;
+          cells?: unknown;
+          samples?: unknown;
+        };
         if (
           typeof st?.char !== "string" ||
           !Array.isArray(st?.cells) ||
@@ -93,10 +105,20 @@ export function parseComponentsFile(json: unknown): WordComponents {
         ) {
           throw new Error("components file: bad stroke");
         }
-        return {
-          char: st.char,
-          cells: [...(st.cells as number[])].sort((a, b) => a - b),
-        };
+        {
+          const samples =
+            Array.isArray(st.samples) &&
+            st.samples.length >= 4 &&
+            st.samples.length % 2 === 0 &&
+            st.samples.every((n) => typeof n === "number" && Number.isFinite(n))
+              ? [...(st.samples as number[])]
+              : undefined;
+          return {
+            char: st.char,
+            cells: [...(st.cells as number[])].sort((a, b) => a - b),
+            ...(samples !== undefined ? { samples } : {}),
+          };
+        }
       })
     : [];
   return { wordId: root.wordId, text: root.text, components, strokes };

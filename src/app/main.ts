@@ -200,7 +200,11 @@ let gameStartRecorded = false;
 /** Components of the current run's word + its arrow assignment. */
 let runComponents: WordComponents | null = null;
 /** Completion units of the current run (strokes; see unitsOf). */
-let runUnits: ReadonlyArray<{ cells: number[] }> = [];
+let runUnits: ReadonlyArray<{
+  char: string;
+  cells: number[];
+  samples?: number[];
+}> = [];
 let runAssignment: ReadonlyMap<number, number> = new Map();
 /** Arrows overlapping each unit (for units owning no arrow). */
 let runWatchers: Array<ReadonlySet<number>> = [];
@@ -1445,6 +1449,7 @@ function currentCompletedUnits():
       partition: string;
       completed: number[];
       units: number[][];
+      samples: (number[] | undefined)[];
     }
   | undefined {
   if (session === null) return undefined;
@@ -1461,17 +1466,30 @@ function currentCompletedUnits():
     // renderer's per-unit satellite cleanup, so a fully cleared
     // character can never keep a purple speck).
     if (indices.length === runUnits.length) {
-      return { signature: "ALL", partition: "", completed: [], units: [] };
+      return {
+        signature: "ALL",
+        partition: "",
+        completed: [],
+        units: [],
+        samples: [],
+      };
     }
     return {
       signature: indices.join(","),
       partition: session.level.wordId,
       completed: indices,
       units: runUnits.map((unit) => unit.cells),
+      samples: runUnits.map((unit) => unit.samples),
     };
   }
   if (session.state.alive.size === 0) {
-    return { signature: "ALL", partition: "", completed: [], units: [] };
+    return {
+      signature: "ALL",
+      partition: "",
+      completed: [],
+      units: [],
+      samples: [],
+    };
   }
   return undefined;
 }

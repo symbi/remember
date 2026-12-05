@@ -343,6 +343,16 @@ interface WordComponentOut {
 interface WordStrokeOut {
   char: string;
   cells: number[];
+  /**
+   * The stroke's KanjiVG centreline samples, flattened
+   * [x0, y0, x1, y1, ...] in board CELL units (floats). The
+   * renderer seeds per-pixel ownership from these so a stroke's
+   * colour follows its real band — corners and junctions split
+   * along the centrelines, not along cell borders (owner report
+   * on 器's 口, 2026-12-05: a completed 横折 must close the
+   * frame's corner).
+   */
+  samples: number[];
 }
 
 function buildWordComponents(text: string): {
@@ -481,11 +491,132 @@ function buildWordComponents(text: string): {
         `${ch}: partition incomplete (${owner.size}/${ink.size} cells)`,
       );
     }
+    // Junction extension (owner report on 器's 口, 2026-12-05):
+    // KanjiVG paths ABUT at junctions — a stroke's centreline
+    // stops where the next stroke's band begins — but the font
+    // glyph merges the junction into one mass, and the corner
+    // square of a frame (口's bottom-right) must belong to the
+    // stroke that ENDS there (the 横折), not to the bottom
+    // stroke: when the 横折 completes, the frame has to close.
+    // So each stroke's samples are extended past its endpoint,
+    // straight along its terminal direction, while the corridor
+    // stays inside the ink (at most ~4 cells): the extended
+    // centreline claims the junction square for its own stroke
+    // in both the cell partition below and the renderer's
+    // per-pixel ownership.
+    const extendSamples = (pts: Pt[]): Pt[] => {
+      if (pts.length < 2) return pts;
+      const end = pts[pts.length - 1] as Pt;
+      let prev: Pt | null = null;
+      for (let i = pts.length - 2; i >= 0; i--) {
+        const p = pts[i] as Pt;
+        if (Math.hypot(p[0] - end[0], p[1] - end[1]) > 0.5) {
+          prev = p;
+          break;
+        }
+      }
+      if (prev === null) return pts;
+      const len = Math.hypot(end[0] - prev[0], end[1] - prev[1]);
+      let dir: Pt = [(end[0] - prev[0]) / len, (end[1] - prev[1]) / len];
+      // CJK stroke ends are usually axis-aligned in the glyph
+      // even when the KanjiVG path slants a little (a 口's right
+      // side descends ~15° off vertical in the path but renders
+      // straight): snap near-axis directions to the axis so the
+      // extension runs down the band, not diagonally across the
+      // junction.
+      if (Math.abs(dir[0]) < 0.42) dir = [0, Math.sign(dir[1]) || 1];
+      else if (Math.abs(dir[1]) < 0.42) dir = [Math.sign(dir[0]) || 1, 0];
+      const out = [...pts];
+      const step = cell * 0.25;
+      const perp: Pt = [-dir[1], dir[0]];
+      let misses = 0;
+      let sinceAppend = 0;
+      for (let t = 1; t <= 16; t++) {
+        const px = end[0] + dir[0] * step * t;
+        const py = end[1] + dir[1] * step * t;
+        const cx = Math.floor(px / cell);
+        const cy = Math.floor(py / cell);
+        if (!ink.has(cy * cols + cx)) {
+          misses++;
+          if (misses >= 2) break;
+          continue;
+        }
+        misses = 0;
+        sinceAppend += step;
+        if (sinceAppend >= cell * 0.5) {
+          out.push([px, py]);
+          // Fan across the band: the junction square spans the
+          // whole band width, not just the centreline — seed
+          // points sideways (contiguous ink only, up to a cell
+          // each way) so the corner is claimed across its width
+          // and the next stroke's band starts at a clean edge.
+          for (const sgn of [1, -1]) {
+            for (let k = 1; k <= 2; k++) {
+              const qx = px + perp[0] * sgn * k * cell * 0.5;
+              const qy = py + perp[1] * sgn * k * cell * 0.5;
+              const qcx = Math.floor(qx / cell);
+              const qcy = Math.floor(qy / cell);
+              if (!ink.has(qcy * cols + qcx)) break;
+              out.push([qx, qy]);
+            }
+          }
+          sinceAppend = 0;
+        }
+      }
+      return out;
+    };
+
     // STROKE partition: first-come claiming starves late strokes
     // whose cells earlier strokes already swept (e.g. the bottom
     // stroke of 口). Instead, every ink cell belongs to the stroke
     // whose CENTRELINE passes nearest (sample points in board px).
-    const strokePts = kvg.strokes.map((s) => s.points.map(toBoardEarly));
+    // Junction truncation: a stroke that starts or ends ON an
+    // earlier stroke's band does not claim the junction mass —
+    // those pixels belong to the stroke that was already there
+    // (the bottom-right corner of a 口 belongs to the 横折 that
+    // ends there, not to the bottom 横 whose centreline merely
+    // terminates in the same square). So before extending, trim
+    // each stroke's samples at any end that lies within ~0.9
+    // cell of an earlier stroke's centreline (at most 45% of
+    // the stroke from either end, always keeping >= 2 points).
+    const distToSamples = (p: Pt, line: Pt[]): number => {
+      let best = Infinity;
+      for (const q of line) {
+        const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+        if (d < best) best = d;
+      }
+      return best;
+    };
+    const placedLines: Pt[][] = [];
+    const strokePts = kvg.strokes.map((s) => {
+      let pts = s.points.map(toBoardEarly);
+      const nearEarlier = (p: Pt): boolean =>
+        placedLines.some((line) => distToSamples(p, line) < cell * 0.9);
+      const maxCut = Math.floor(pts.length * 0.45);
+      let cutStart = 0;
+      while (
+        cutStart < maxCut &&
+        pts.length - cutStart > 2 &&
+        nearEarlier(pts[cutStart] as Pt)
+      ) {
+        cutStart++;
+      }
+      let cutEnd = 0;
+      while (
+        cutEnd < maxCut &&
+        pts.length - cutStart - cutEnd > 2 &&
+        nearEarlier(pts[pts.length - 1 - cutEnd] as Pt)
+      ) {
+        cutEnd++;
+      }
+      pts = pts.slice(cutStart, pts.length - cutEnd);
+      // A truncated end terminates AT a junction — extending it
+      // would march straight back into the earlier stroke's
+      // square and fight for it. Only free ends extend.
+      const ext = cutEnd > 0 ? pts : extendSamples(pts);
+      placedLines.push(ext);
+      return ext;
+    });
     const nearest = new Map<number, number>();
     for (const f of ink) {
       const cx = (f % cols) * cell + cell / 2;
@@ -541,9 +672,20 @@ function buildWordComponents(text: string): {
       cells.push(bestF);
       nearest.set(bestF, si);
     });
-    charStrokeCells.forEach((cells) => {
+    charStrokeCells.forEach((cells, si) => {
       if (cells.length === 0) return;
-      strokesOut.push({ char: ch, cells: cells.sort((a, b) => a - b) });
+      const samples: number[] = [];
+      for (const [px, py] of strokePts[si] as Pt[]) {
+        samples.push(
+          Math.round((px / cell) * 100) / 100,
+          Math.round((py / cell) * 100) / 100,
+        );
+      }
+      strokesOut.push({
+        char: ch,
+        cells: cells.sort((a, b) => a - b),
+        samples,
+      });
     });
     const byComp = new Map<string, number[]>();
     for (const [f, key] of owner) {

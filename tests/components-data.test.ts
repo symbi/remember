@@ -173,6 +173,27 @@ describe("full-catalog stroke data (525 playable words)", () => {
       expectExactPartition(parsed.strokes, ink, `${wordId} strokes`);
       expectExactPartition(parsed.components, ink, `${wordId} components`);
 
+      // Every stroke carries its KanjiVG centreline samples
+      // (the renderer's colour-ownership seeds): a flat, even
+      // list of finite coordinates inside the board.
+      const maskFile = JSON.parse(
+        readFileSync(`public/masks/${wordId}.json`, "utf8"),
+      ) as { cols: number; rows: number };
+      for (const s of parsed.strokes) {
+        expect(s.samples, `${wordId}: stroke samples present`).toBeDefined();
+        if (s.samples === undefined) continue;
+        expect(s.samples.length % 2).toBe(0);
+        expect(s.samples.length).toBeGreaterThanOrEqual(4);
+        for (let p = 0; p + 1 < s.samples.length; p += 2) {
+          const x = s.samples[p] as number;
+          const y = s.samples[p + 1] as number;
+          expect(x).toBeGreaterThanOrEqual(-1);
+          expect(x).toBeLessThanOrEqual(maskFile.cols + 1);
+          expect(y).toBeGreaterThanOrEqual(-1);
+          expect(y).toBeLessThanOrEqual(maskFile.rows + 1);
+        }
+      }
+
       // Every character is represented, with one unit per
       // KanjiVG stroke, modulo continuation merges (see
       // kanjiVgUnitCount).

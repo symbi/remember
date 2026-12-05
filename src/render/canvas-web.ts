@@ -47,6 +47,8 @@ export interface DrawOptions {
         partition: string;
         completed: readonly number[];
         units: ReadonlyArray<ReadonlyArray<number>>;
+        /** Per-unit KanjiVG centreline samples (cell units). */
+        samples?: ReadonlyArray<readonly number[] | undefined>;
       }
     | undefined;
   /**
@@ -398,6 +400,7 @@ export class BoardRenderer {
     completed: {
       partition: string;
       units: ReadonlyArray<ReadonlyArray<number>>;
+      samples?: ReadonlyArray<readonly number[] | undefined>;
     },
     grid: { cols: number; rows: number },
   ): Int32Array | null {
@@ -418,9 +421,64 @@ export class BoardRenderer {
     completed.units.forEach((cells, unit) => {
       for (const f of cells) cellUnit.set(f, unit);
     });
-    // Interior cells per unit (fallback: all of the unit's cells).
-    const seedCells = new Set<number>();
+    const cellW = width / grid.cols;
+    const cellH = height / grid.rows;
+    const ink = new Uint8Array(width * height);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = y * width + x;
+        if ((data[i * 4 + 3] as number) >= 32) ink[i] = 1;
+      }
+    }
+    const seeds = new Int32Array(width * height).fill(-1);
+    // Primary seeds: the strokes' KanjiVG centrelines. Seeding
+    // along the real stroke paths makes ownership follow each
+    // stroke's band — at a corner (the bottom-right of a 口) the
+    // pixels split along the two centrelines, so a completed
+    // 横折 paints the frame's side and corner, not a cell-cut
+    // rectangle (owner reports on 器, 2026-12-05). A sample may
+    // land a few pixels off the font's ink, so each sample seeds
+    // the nearest ink pixel within a small radius.
+    const seededUnits = new Set<number>();
+    if (completed.samples !== undefined) {
+      const radius = Math.max(2, Math.round(Math.min(cellW, cellH) / 5));
+      completed.samples.forEach((samples, unit) => {
+        if (samples === undefined) return;
+        for (let p = 0; p + 1 < samples.length; p += 2) {
+          const cx = Math.round(((samples[p] as number) / grid.cols) * width);
+          const cy = Math.round(
+            ((samples[p + 1] as number) / grid.rows) * height,
+          );
+          let best = -1;
+          let bestD = Infinity;
+          for (let dy = -radius; dy <= radius; dy++) {
+            const yy = cy + dy;
+            if (yy < 0 || yy >= height) continue;
+            for (let dx = -radius; dx <= radius; dx++) {
+              const xx = cx + dx;
+              if (xx < 0 || xx >= width) continue;
+              const i = yy * width + xx;
+              if (ink[i] !== 1) continue;
+              const d = dx * dx + dy * dy;
+              if (d < bestD) {
+                bestD = d;
+                best = i;
+              }
+            }
+          }
+          if (best >= 0 && seeds[best] === -1) {
+            seeds[best] = unit;
+            seededUnits.add(unit);
+          }
+        }
+      });
+    }
+    // Fallback for units without centreline seeds: their
+    // interior cells (cells whose four neighbours are the same
+    // unit), or all their cells when they have no interior.
+    const seedCells = new Map<number, number>();
     completed.units.forEach((cells, unit) => {
+      if (seededUnits.has(unit)) return;
       const interior = cells.filter((f) => {
         const x = f % grid.cols;
         const y = Math.floor(f / grid.cols);
@@ -436,23 +494,17 @@ export class BoardRenderer {
         );
       });
       for (const f of interior.length > 0 ? interior : cells) {
-        seedCells.add(f);
+        seedCells.set(f, unit);
       }
     });
-    const cellW = width / grid.cols;
-    const cellH = height / grid.rows;
-    const ink = new Uint8Array(width * height);
-    const seeds = new Int32Array(width * height).fill(-1);
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const i = y * width + x;
-        if ((data[i * 4 + 3] as number) < 32) continue;
-        ink[i] = 1;
-        const cellX = Math.min(grid.cols - 1, Math.floor(x / cellW));
-        const cellY = Math.min(grid.rows - 1, Math.floor(y / cellH));
-        const f = cellY * grid.cols + cellX;
-        if (seedCells.has(f)) {
-          const unit = cellUnit.get(f);
+    if (seedCells.size > 0) {
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const i = y * width + x;
+          if (ink[i] !== 1 || seeds[i] !== -1) continue;
+          const cellX = Math.min(grid.cols - 1, Math.floor(x / cellW));
+          const cellY = Math.min(grid.rows - 1, Math.floor(y / cellH));
+          const unit = seedCells.get(cellY * grid.cols + cellX);
           if (unit !== undefined) seeds[i] = unit;
         }
       }
