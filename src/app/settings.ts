@@ -23,7 +23,14 @@ export interface DisplaySettings {
   defaultDifficulty: number;
 }
 
-export const DEFAULT_DIFFICULTY = 50;
+/**
+ * The default difficulty for new players. Was 50 while 50 was
+ * the Medium anchor; the tiers were retuned on 2026-12-05
+ * (Medium is now 25), and loadDisplaySettings migrates a stored
+ * 50 — the old default — to 25 so existing players keep opening
+ * on Medium instead of landing on the new Hard.
+ */
+export const DEFAULT_DIFFICULTY = 25;
 export const MIN_DIFFICULTY = 0;
 export const MAX_DIFFICULTY = 100;
 
@@ -56,11 +63,19 @@ export function parseSettings(raw: string | null): DisplaySettings {
     const data = JSON.parse(raw) as unknown;
     if (typeof data !== "object" || data === null) return { ...FALLBACK };
     const record = data as Record<string, unknown>;
-    if (record.v !== 1) return { ...FALLBACK };
+    if (record.v !== 1 && record.v !== 2) return { ...FALLBACK };
     // defaultDifficulty migrates in automatically: settings written
-    // before Issue #18 have no such field and get the default 50,
+    // before Issue #18 have no such field and get the default,
     // while their boardScale is preserved exactly.
-    const defaultDifficulty = normalizeDifficulty(record.defaultDifficulty);
+    let defaultDifficulty = normalizeDifficulty(record.defaultDifficulty);
+    // One-time migration (2026-12-05 tier retune): v1 settings
+    // carrying 50 hold the OLD Medium anchor (also the old
+    // default); under the retuned tiers 50 is the new Hard, so a
+    // v1 50 becomes 25 to keep those players on Medium. v2
+    // settings are post-retune and pass through untouched.
+    if (record.v === 1 && defaultDifficulty === 50) {
+      defaultDifficulty = DEFAULT_DIFFICULTY;
+    }
     const scale = record.boardScale;
     if (scale === null || scale === undefined) {
       return { boardScale: null, defaultDifficulty };
@@ -106,7 +121,7 @@ export function saveSettings(
     const defaultDifficulty = normalizeDifficulty(settings.defaultDifficulty);
     storage.setItem(
       SETTINGS_KEY,
-      JSON.stringify({ v: 1, boardScale, defaultDifficulty }),
+      JSON.stringify({ v: 2, boardScale, defaultDifficulty }),
     );
   } catch {
     // Storage can be unavailable (private mode, quota); settings are a

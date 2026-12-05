@@ -8,7 +8,25 @@ import {
 } from "../core/session";
 import type { Arrow, Level, Word } from "../core/types";
 import { BoardRenderer } from "../render/canvas-web";
+import {
+  contactTimeFraction,
+  kanaHalfWidth,
+  kanaLabelSpot,
+  sensesOf,
+  kanaLabelVisual,
+  KANA_FADE_MS,
+  KANA_HALF_HEIGHT,
+  KANA_HOLD_MS,
+  type KanaLabelSpot,
+} from "../render/kana-label";
 import { computeRayPreview } from "../render/ray-preview";
+import {
+  assignArrowsToComponents,
+  completedUnitIndices,
+  unitWatchers,
+  unitsOf,
+  type WordComponents,
+} from "../render/component-map";
 import { computeBoardCssWidth } from "./board-size";
 import { PressMachine } from "./press";
 import {
@@ -17,6 +35,7 @@ import {
   MVP_WORD_IDS,
   PLAYABLE_COUNTS,
   allPlayableWords,
+  loadComponents,
   loadLevels,
   loadMask,
   playableWordById,
@@ -24,9 +43,12 @@ import {
   toWord,
   type PlayableWord,
 } from "./data";
-import { anchorsFromArrowCounts } from "./difficulty";
 import {
-  createDebouncer,
+  anchorsFromArrowCounts,
+  DIFFICULTY_TIERS,
+  nearestDifficultyTier,
+} from "./difficulty";
+import {
   FallbackTransport,
   InlineTransport,
   PreviewController,
@@ -74,7 +96,6 @@ import {
   type DisplaySettings,
 } from "./settings";
 import { AnimationLifecycle } from "./lifecycle";
-import { VariantPicker } from "./seed-pick";
 import "./style.css";
 
 /**
@@ -95,6 +116,26 @@ const HIT_TOLERANCE_CSS_PX = 12;
 const appEl = document.querySelector<HTMLDivElement>("#app");
 if (appEl === null) throw new Error("#app missing");
 const app: HTMLDivElement = appEl;
+
+/**
+ * Button feedback + audio warmth (delegated, so every current and
+ * future button is covered): any pointerdown re-unlocks the audio
+ * context inside a real gesture — mobile browsers suspend contexts
+ * aggressively, and a context resumed only at page entry is the
+ * classic "sometimes no sound" bug. Button taps also play the
+ * short "click" tick; Listen buttons are exempt because their tap
+ * already plays the word's pronunciation.
+ */
+app.addEventListener("pointerdown", () => audioPlayer.unlock(), {
+  passive: true,
+});
+app.addEventListener("click", (event) => {
+  const target = event.target as HTMLElement | null;
+  const button = target?.closest("button");
+  if (button === null || button === undefined) return;
+  if (button.textContent?.includes("Listen")) return;
+  audioPlayer.playSfx("click");
+});
 
 /** Display settings (M4a): board zoom persisted in localStorage. */
 let displaySettings: DisplaySettings = loadSettings();
@@ -121,8 +162,6 @@ function reloadStore(): void {
 
 /** Active session token; clear counting is bound to it (game-store). */
 let sessionToken = "";
-/** Last variant served per word this page session (M7 seed rotation). */
-const variantPicker = new VariantPicker();
 const previewController = new PreviewController(
   new FallbackTransport(
     new WorkerTransport(
@@ -136,30 +175,43 @@ const previewController = new PreviewController(
     new InlineTransport(),
   ),
 );
-const schedulePreview = createDebouncer(180);
-
-interface SetupState {
-  id: number;
-  pool: PlayableWord[];
-  wordIndex: number;
-  origin: GameOrigin;
-  context: GameContext;
-  playable: PlayableWord;
+/**
+ * Direct-start game flow state. Entering a game builds the game
+ * screen immediately and generates the board in place at the
+ * current difficulty tier; there is no setup screen and no Start
+ * button. `gameLoadSequence` stale-outs superseded generations
+ * (difficulty switches, view changes).
+ */
+interface GameLoadData {
+  wordId: string;
   variants: Level[];
   mask: boolean[][];
   anchors: ReturnType<typeof anchorsFromArrowCounts>;
-  difficulty: number;
-  level: Level | null;
-  fallback: boolean;
-  onStart?: () => void;
+  /** Component partition for the completion colour, or null (fallback). */
+  components: WordComponents | null;
 }
 
-let setupSequence = 0;
-let pendingSetup: SetupState | null = null;
-let setupRenderer: BoardRenderer | null = null;
-let setupPreviewWrapEl: HTMLDivElement | null = null;
-let setupStatusEl: HTMLParagraphElement | null = null;
-let setupStartButton: HTMLButtonElement | null = null;
+let gameLoadSequence = 0;
+let gameLoadData: GameLoadData | null = null;
+/** The difficulty tier value the open game is currently generating/playing at. */
+let gameDifficulty = DEFAULT_DIFFICULTY;
+let gameOnStart: (() => void) | null = null;
+let gameStartRecorded = false;
+/** Components of the current run's word + its arrow assignment. */
+let runComponents: WordComponents | null = null;
+/** Completion units of the current run (strokes; see unitsOf). */
+let runUnits: ReadonlyArray<{
+  char: string;
+  cells: number[];
+  samples?: number[];
+}> = [];
+let runAssignment: ReadonlyMap<number, number> = new Map();
+/** Arrows overlapping each unit (for units owning no arrow). */
+let runWatchers: Array<ReadonlySet<number>> = [];
+/** Per-component extended board regions for the recolour layer. */
+let difficultyButtonEls: HTMLButtonElement[] = [];
+let difficultyCountEl: HTMLElement | null = null;
+let boardNoteEl: HTMLElement | null = null;
 let currentRunLevel: Level | null = null;
 let currentRunDifficulty = DEFAULT_DIFFICULTY;
 let boardWrapEl: HTMLDivElement | null = null;
@@ -181,6 +233,20 @@ let inspectedArrowId: number | null = null;
 /** Arrow under the mouse cursor (desktop hover preview). */
 let hoverArrowId: number | null = null;
 
+/* ---- Kana fly-through labels (visual prototype; rendering only) ---- */
+interface ActiveKanaLabel {
+  text: string;
+  spot: KanaLabelSpot;
+  bornAt: number;
+  contactAt: number;
+  goneAt: number;
+}
+let kanaLabels: ActiveKanaLabel[] = [];
+/** Rotation cursor for the fly-through label's meaning senses. */
+let meaningCursor = 0;
+let kanaFrameId: number | null = null;
+const MAX_KANA_LABELS = 3;
+
 /**
  * Guards every animation frame and timer in this file. Leaving the game
  * view or (re)starting a level invalidates it, so callbacks scheduled by a
@@ -197,6 +263,11 @@ function resetTransientState(): void {
   press.reset();
   inspectedArrowId = null;
   hoverArrowId = null;
+  kanaLabels = [];
+  if (kanaFrameId !== null) {
+    cancelAnimationFrame(kanaFrameId);
+    kanaFrameId = null;
+  }
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -240,12 +311,16 @@ function returnToOrigin(): void {
 }
 
 function clearView(): void {
-  setupSequence++;
-  pendingSetup = null;
-  setupRenderer = null;
-  setupPreviewWrapEl = null;
-  setupStatusEl = null;
-  setupStartButton = null;
+  gameLoadSequence++;
+  gameLoadData = null;
+  gameOnStart = null;
+  runComponents = null;
+  runUnits = [];
+  runAssignment = new Map();
+  runWatchers = [];
+  difficultyButtonEls = [];
+  difficultyCountEl = null;
+  boardNoteEl = null;
   resetTransientState();
   session = null;
   renderer = null;
@@ -398,248 +473,285 @@ function showHome(): void {
 /* ---------------- starting games ---------------- */
 
 /**
- * Open a pre-game setup view. This phase loads data and generates a
- * verified preview only; it never creates a Session or records a game
- * start. The Start button is the only path into startGame().
+ * Enter a game directly: the game screen is built immediately and
+ * the board is generated in place at the current difficulty tier —
+ * the tier nearest the stored default (Medium for the out-of-box
+ * default of 50). There is no setup screen and no Start button.
+ * `onStart` fires when the first session actually begins (the old
+ * Start button's side effect, e.g. auto-adding a word to the pool).
  */
-async function openSetup(
+function openGame(
   pool: PlayableWord[],
   wordIndex: number,
   origin: GameOrigin,
   context: GameContext,
   onStart?: () => void,
-): Promise<void> {
+): void {
   gameOrigin = origin;
   gameContext = context;
   clearView();
-  const id = setupSequence;
   currentPool = pool;
   currentWordIndex = wordIndex;
   const playable = pool[wordIndex];
   if (playable === undefined) return;
+  gameOnStart = onStart ?? null;
+  gameStartRecorded = false;
+  gameDifficulty = nearestDifficultyTier(
+    displaySettings.defaultDifficulty,
+  ).value;
+  currentRunLevel = null;
+  audioPlayer.unlock();
+  buildGameScreen(playable);
+  void loadGameLevel();
+}
+
+/** Build the game screen DOM; the board itself arrives asynchronously. */
+function buildGameScreen(playable: PlayableWord): void {
   const word = toWord(playable);
+  app.replaceChildren();
 
-  app.append(pageHeader("Ready to play", () => returnToOrigin()));
-  const panel = el("section", "setup-panel");
-  const wordBlock = el("div", "setup-word");
-  wordBlock.append(
-    el("div", "setup-word-text", playable.text),
-    el("div", "setup-word-reading", playable.reading),
-    el("div", "setup-word-meaning", playable.meaningEn),
-    el("div", "setup-word-level", "JLPT " + playable.level),
+  const topbar = el("div", "topbar");
+  const back = el("button", "icon-btn", "‹");
+  back.setAttribute("aria-label", "back");
+  back.addEventListener("click", () => returnToOrigin());
+  const titles = el("div", "titles");
+  // Word identity first: the kanji is the hero, the reading sits
+  // right beside it at near-display size, the meaning gets its own
+  // full-width line underneath. (The old layout squeezed kanji and
+  // reading into one 13px line.)
+  const wordMain = el("div", "game-word-main");
+  wordMain.append(
+    el("span", "game-word-kanji", word.text),
+    el("span", "game-word-reading", word.reading),
+    el("span", "level-badge", playable.level),
   );
+  titles.append(wordMain);
+  if (word.meaning_en !== undefined && word.meaning_en !== "") {
+    titles.append(el("div", "level-meaning", word.meaning_en));
+  }
+  difficultyCountEl = el("div", "level-state", "");
+  titles.append(difficultyCountEl);
+  const palette = el("button", "icon-btn", "🎨");
+  palette.setAttribute("aria-label", "colour scheme (coming soon)");
+  const settings = el("button", "icon-btn", "⚙");
+  settings.setAttribute("aria-label", "settings (open from home)");
+  topbar.append(back, titles, palette, settings);
 
-  const previewWrap = el("div", "setup-board-wrap");
-  const previewCanvas = el("canvas", "setup-board");
-  previewCanvas.setAttribute("aria-label", "Read-only board preview");
-  previewWrap.append(previewCanvas);
+  const divider = el("hr", "divider");
 
-  const difficulty = el("section", "difficulty-panel");
-  const difficultyHeading = el("div", "difficulty-heading");
-  difficultyHeading.append(
-    el("strong", "difficulty-title", "Arrow difficulty"),
-    el("span", "difficulty-value", String(displaySettings.defaultDifficulty)),
-  );
-  const slider = document.createElement("input");
-  slider.className = "difficulty-slider";
-  slider.type = "range";
-  slider.min = "0";
-  slider.max = "100";
-  slider.step = "1";
-  slider.value = String(displaySettings.defaultDifficulty);
-  slider.setAttribute("aria-label", "Arrow difficulty");
-  slider.setAttribute(
-    "aria-valuetext",
-    String(displaySettings.defaultDifficulty),
-  );
-  const labels = el("div", "difficulty-labels");
-  labels.append(
-    el("span", undefined, "Easy"),
-    el("span", undefined, "Default"),
-    el("span", undefined, "Hard"),
-  );
-  difficulty.append(difficultyHeading, slider, labels);
-
-  const status = el(
-    "p",
-    "setup-status",
-    "Loading level data…",
-  ) as HTMLParagraphElement;
-  const start = el(
-    "button",
-    "primary-btn setup-start",
-    "Start",
-  ) as HTMLButtonElement;
-  start.disabled = true;
-  panel.append(wordBlock, previewWrap, difficulty, status, start);
-  app.append(panel);
-
-  const setup: SetupState = {
-    id,
-    pool,
-    wordIndex,
-    origin,
-    context,
-    playable,
-    variants: [],
-    mask: [],
-    anchors: { lo: 30, mid: 30, hi: 30 },
-    difficulty: displaySettings.defaultDifficulty,
-    level: null,
-    fallback: false,
-    ...(onStart === undefined ? {} : { onStart }),
-  };
-  pendingSetup = setup;
-  setupRenderer = new BoardRenderer(previewCanvas);
-  setupPreviewWrapEl = previewWrap;
-  setupStatusEl = status;
-  setupStartButton = start;
-
-  const valueLabel =
-    difficultyHeading.querySelector<HTMLSpanElement>(".difficulty-value");
-  slider.addEventListener("input", () => {
-    setup.difficulty = Number(slider.value);
-    slider.setAttribute("aria-valuetext", String(setup.difficulty));
-    if (valueLabel !== null) valueLabel.textContent = String(setup.difficulty);
-    setup.level = null;
-    setup.fallback = false;
-    previewWrap.hidden = true;
-    status.textContent = "Generating preview…";
-    start.disabled = true;
-    schedulePreview(() => {
-      if (pendingSetup === setup && setup.id === setupSequence) {
-        void generateSetupPreview(setup);
-      }
-    });
+  const statusRow = el("div", "status-row");
+  const lives = el("div", "lives");
+  lives.id = "lives";
+  const seg = el("div", "difficulty-seg");
+  seg.setAttribute("role", "group");
+  seg.setAttribute("aria-label", "Difficulty");
+  difficultyButtonEls = DIFFICULTY_TIERS.map((tier) => {
+    const button = el("button", "difficulty-seg-btn", tier.label);
+    button.dataset.value = String(tier.value);
+    const selected = tier.value === gameDifficulty;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+    button.addEventListener("click", () => switchDifficulty(tier.value));
+    seg.append(button);
+    return button;
   });
+  const hint = el("button", "hint-btn", "💡");
+  hint.setAttribute("aria-label", "hint");
+  hint.addEventListener("click", onHint);
+  statusRow.append(lives, seg, hint);
 
-  start.addEventListener("click", () => {
-    if (pendingSetup !== setup || setup.level === null || start.disabled)
-      return;
-    const lockedLevel = setup.level;
-    currentRunLevel = lockedLevel;
-    currentRunDifficulty = setup.difficulty;
-    setup.onStart?.();
-    audioPlayer.unlock();
-    void startGame(
-      setup.pool,
-      setup.wordIndex,
-      setup.origin,
-      setup.context,
-      lockedLevel,
-      setup.difficulty,
-    );
-  });
+  const zoomRow = el("div", "zoom-row");
+  const zoomOut = el("button", "zoom-btn", "−");
+  zoomOut.setAttribute("aria-label", "zoom out board");
+  zoomOut.addEventListener("click", () =>
+    setBoardScale((displaySettings.boardScale ?? 1) - 0.1),
+  );
+  const zoomLabel = el("span", "zoom-label");
+  zoomLabel.id = "zoom-label";
+  const zoomIn = el("button", "zoom-btn", "+");
+  zoomIn.setAttribute("aria-label", "zoom in board");
+  zoomIn.addEventListener("click", () =>
+    setBoardScale((displaySettings.boardScale ?? 1) + 0.1),
+  );
+  const zoomReset = el("button", "zoom-btn zoom-reset", "Reset");
+  zoomReset.setAttribute("aria-label", "reset board size to auto");
+  zoomReset.addEventListener("click", () => setBoardScale(null));
+  zoomRow.append(zoomOut, zoomLabel, zoomIn, zoomReset);
 
+  const wrap = el("div", "board-wrap");
+  boardWrapEl = wrap;
+  const frame = el("div", "board-frame");
+  boardFrameEl = frame;
+  const canvas = el("canvas");
+  canvas.id = "board";
+  boardCanvasEl = canvas;
+  const overlay = el("div", "overlay");
+  overlay.id = "overlay";
+  overlay.hidden = true;
+  frame.append(canvas, overlay);
+  boardNoteEl = el("div", "board-note", "Preparing board…");
+  wrap.append(frame, boardNoteEl);
+
+  app.append(topbar, divider, statusRow, zoomRow, wrap);
+
+  renderer = new BoardRenderer(canvas);
+  updateZoomLabel();
+  canvas.addEventListener("pointerdown", onPointerDown);
+  canvas.addEventListener("pointermove", onPointerMove);
+  canvas.addEventListener("pointerup", onPointerUp);
+  canvas.addEventListener("pointercancel", onPointerCancel);
+  canvas.addEventListener("pointerleave", onPointerLeave);
+  updateLives();
+  void renderer.loadGlyph(word.id).then(() => draw());
+}
+
+function showBoardNote(text: string): void {
+  if (boardNoteEl !== null) {
+    boardNoteEl.textContent = text;
+    boardNoteEl.hidden = false;
+  }
+}
+
+function hideBoardNote(): void {
+  if (boardNoteEl !== null) boardNoteEl.hidden = true;
+}
+
+/**
+ * Generate (or regenerate) the current word's board at the current
+ * difficulty tier, through the same verified pipeline the setup
+ * preview used: a level reaches the board only as `generated` or as
+ * the explicit closest-variant `fallback`. Superseded loads (a
+ * newer difficulty switch, a view change) return stale and drop.
+ */
+async function loadGameLevel(): Promise<void> {
+  const seq = ++gameLoadSequence;
+  const playable = currentPool[currentWordIndex];
+  if (playable === undefined) return;
+  showBoardNote("Preparing board…");
   try {
-    const [variants, mask] = await Promise.all([
-      loadLevels(playable.id),
-      loadMask(playable.id),
-    ]);
-    if (pendingSetup !== setup || setup.id !== setupSequence) return;
-    if (variants.length === 0)
-      throw new Error("no pre-generated fallback variants");
-    setup.variants = variants;
-    setup.mask = mask;
-    setup.anchors = anchorsFromArrowCounts(
-      variants.map((v) => v.arrows.length),
-    );
-    void setupRenderer.loadGlyph(word.id).then(() => {
-      if (pendingSetup === setup && setup.level !== null) {
-        fitSetupPreview(setup);
-      }
+    if (gameLoadData === null || gameLoadData.wordId !== playable.id) {
+      const [variants, mask, components] = await Promise.all([
+        loadLevels(playable.id),
+        loadMask(playable.id),
+        loadComponents(playable.id),
+      ]);
+      if (seq !== gameLoadSequence) return;
+      if (variants.length === 0)
+        throw new Error("no pre-generated fallback variants");
+      gameLoadData = {
+        wordId: playable.id,
+        variants,
+        mask,
+        anchors: anchorsFromArrowCounts(variants.map((v) => v.arrows.length)),
+        components,
+      };
+    }
+    const data = gameLoadData;
+    const outcome = await previewController.request({
+      wordId: playable.id,
+      mask: data.mask,
+      difficulty: gameDifficulty,
+      attempt: 0,
+      anchors: data.anchors,
+      variants: data.variants,
+      units:
+        data.components === null
+          ? undefined
+          : unitsOf(data.components).map((u) => ({
+              char: u.char,
+              cells: [...u.cells],
+            })),
     });
-    await generateSetupPreview(setup);
+    if (seq !== gameLoadSequence || outcome.status === "stale") return;
+    if (outcome.status === "generated") {
+      beginSession(outcome.result.level, false);
+    } else if (outcome.status === "fallback") {
+      beginSession(outcome.level, true);
+    } else {
+      showBoardNote(
+        "No board could be generated for this difficulty. Try another difficulty.",
+      );
+    }
   } catch (error) {
-    if (pendingSetup !== setup || setup.id !== setupSequence) return;
-    status.textContent =
-      "Unable to prepare this level. Please go back and try another word.";
-    start.disabled = true;
-    console.error("setup preparation failed", error);
+    if (seq !== gameLoadSequence) return;
+    console.error("game level load failed", error);
+    showBoardNote("Could not load this word's board. Try another difficulty.");
   }
 }
 
-/** Generate one debounced preview; only the current setup/value may render. */
-async function generateSetupPreview(setup: SetupState): Promise<void> {
-  const difficulty = setup.difficulty;
-  const outcome = await previewController.request({
-    wordId: setup.playable.id,
-    mask: setup.mask,
-    difficulty,
-    attempt: 0,
-    anchors: setup.anchors,
-    variants: setup.variants,
-  });
-  if (
-    pendingSetup !== setup ||
-    setup.id !== setupSequence ||
-    setup.difficulty !== difficulty ||
-    outcome.status === "stale"
-  ) {
-    return;
+/** Create the session for a verified level and put it on the board. */
+function beginSession(level: Level, fallback: boolean): void {
+  const playable = currentPool[currentWordIndex];
+  if (playable === undefined || renderer === null) return;
+  const word = toWord(playable);
+  resetTransientState();
+  currentRunLevel = level;
+  currentRunDifficulty = gameDifficulty;
+  runComponents = gameLoadData?.components ?? null;
+  runUnits = runComponents === null ? [] : unitsOf(runComponents);
+  runAssignment =
+    runComponents === null
+      ? new Map()
+      : assignArrowsToComponents(runUnits, level);
+  runWatchers = runComponents === null ? [] : unitWatchers(runUnits, level);
+  meaningCursor = 0;
+  session = createSession(level);
+  sessionToken = newSessionToken();
+  if (!gameStartRecorded) {
+    gameStartRecorded = true;
+    gameOnStart?.();
   }
-  if (outcome.status === "generated") {
-    setup.level = outcome.result.level;
-    setup.fallback = false;
-    if (setupStatusEl !== null) {
-      setupStatusEl.textContent =
-        outcome.result.arrows +
-        " arrows · difficulty " +
-        difficulty +
-        (outcome.fromCache ? " · cached preview" : "");
-    }
-  } else if (outcome.status === "fallback") {
-    setup.level = outcome.level;
-    setup.fallback = true;
-    if (setupStatusEl !== null) {
-      setupStatusEl.textContent =
-        "Fallback preview · " +
-        outcome.arrows +
-        " arrows (target " +
-        outcome.targetArrows +
-        "). The requested difficulty could not be generated.";
-    }
-  } else {
-    setup.level = null;
-    if (setupPreviewWrapEl !== null) setupPreviewWrapEl.hidden = true;
-    if (setupStatusEl !== null) {
-      setupStatusEl.textContent =
-        "No verified preview is available for this difficulty. Please try another value.";
-    }
-    if (setupStartButton !== null) setupStartButton.disabled = true;
-    return;
+  store = recordGameStart(store, word.id, Date.now(), sessionToken);
+  persist();
+  audioPlayer.preload([word.id]);
+  hideBoardNote();
+  if (difficultyCountEl !== null) {
+    difficultyCountEl.textContent =
+      `${level.arrows.length} arrows` +
+      (fallback ? " · closest available board" : "");
   }
-  if (setupPreviewWrapEl !== null) setupPreviewWrapEl.hidden = false;
-  if (setupStartButton !== null)
-    setupStartButton.disabled = setup.level === null;
-  fitSetupPreview(setup);
+  fitBoard();
+  updateLives();
+  draw();
+  void renderer.loadGlyph(word.id).then(() => draw());
 }
 
-/** Draw a validated preview without creating a gameplay session. */
-function fitSetupPreview(setup: SetupState): void {
-  if (
-    setup.level === null ||
-    setupRenderer === null ||
-    setupPreviewWrapEl === null ||
-    pendingSetup !== setup
-  ) {
-    return;
+/**
+ * Switch difficulty mid-game: the current run is discarded and a
+ * new board is generated for the same word at the new tier, ready
+ * to play as soon as it lands. Per-run only — the persisted default
+ * still belongs to the Settings screen.
+ */
+function switchDifficulty(value: number): void {
+  if (value === gameDifficulty) return;
+  gameDifficulty = value;
+  for (const button of difficultyButtonEls) {
+    const selected = Number(button.dataset.value) === value;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
   }
-  const { cols, rows } = setup.level.grid;
-  const width = computeBoardCssWidth({
-    viewportWidth: window.innerWidth,
-    viewportHeight: window.innerHeight,
-    containerWidth: setupPreviewWrapEl.clientWidth,
-    cols,
-    rows,
-    userScale: displaySettings.boardScale,
-  });
-  setupRenderer.resize(width, setup.level);
-  setupRenderer.draw(
-    setup.level,
-    new Set(setup.level.arrows.map((arrow) => arrow.id)),
-    [],
-  );
+  audioPlayer.unlock();
+  resetTransientState();
+  session = null;
+  // The old board must not linger: clear its arrows immediately,
+  // leaving the bare glyph under the "Preparing board…" note.
+  if (renderer !== null && currentRunLevel !== null) {
+    renderer.draw(currentRunLevel, new Set(), []);
+  }
+  if (difficultyCountEl !== null) difficultyCountEl.textContent = "";
+  updateLives();
+  void loadGameLevel();
+}
+
+/** Retry after a loss: replay the locked level (no regeneration). */
+function restartCurrentRun(): void {
+  const playable = currentPool[currentWordIndex];
+  if (playable === undefined || currentRunLevel === null) return;
+  gameLoadSequence++;
+  resetTransientState();
+  gameDifficulty = currentRunDifficulty;
+  buildGameScreen(playable);
+  beginSession(currentRunLevel, false);
 }
 
 /** Start today's challenge at its first uncompleted word. */
@@ -660,7 +772,7 @@ function startDailyGame(): void {
     0,
     pool.findIndex((w) => w.id === nextId),
   );
-  void openSetup(pool, index, "daily", { kind: "daily" });
+  openGame(pool, index, "daily", { kind: "daily" });
 }
 
 /** Random game from one level's playable words (auto-adds to pool). */
@@ -675,7 +787,7 @@ function startLevelRandomGame(level: string): void {
   ] as PlayableWord;
   const pool = playableWordsForLevel(level);
   const index = pool.findIndex((w) => w.id === pick.id);
-  void openSetup(pool, index, "home", { kind: "level", level }, () => {
+  openGame(pool, index, "home", { kind: "level", level }, () => {
     reloadStore();
     if (!isInPool(store, pick.id)) {
       addToPool(store, [pick.id], Date.now());
@@ -691,7 +803,7 @@ function startPoolRandomGame(): void {
   if (pick === null) return;
   const pool = ALL_PLAYABLE.filter((w) => isInPool(store, w.id));
   const index = pool.findIndex((w) => w.id === pick.id);
-  void openSetup(pool, index, "library", { kind: "pool" });
+  openGame(pool, index, "library", { kind: "pool" });
 }
 
 /** Play one specific pool word (from the game library page). */
@@ -700,7 +812,7 @@ function startPoolWord(wordId: string): void {
   const pool = ALL_PLAYABLE.filter((w) => isInPool(store, w.id));
   const index = pool.findIndex((w) => w.id === wordId);
   if (index < 0) return;
-  void openSetup(pool, index, "library", { kind: "pool" });
+  openGame(pool, index, "library", { kind: "pool" });
 }
 
 /** The follow-up game for "Keep practicing" / after archiving. */
@@ -1025,6 +1137,11 @@ function showAbout(): void {
       "https://creativecommons.org/licenses/by-sa/4.0/",
     ],
     ["Kanji glyphs", "Noto Sans JP (SIL Open Font License 1.1)"],
+    [
+      "Kanji parts",
+      "Stroke data for every word (each stroke lights up green once its arrows are cleared) comes from KanjiVG by Ulrich Apel (CC BY-SA 3.0).",
+      "https://creativecommons.org/licenses/by-sa/3.0/",
+    ],
     ["Sound effects", "Synthesized in-app with Web Audio."],
     [
       "Your data",
@@ -1177,130 +1294,6 @@ function updateZoomLabel(): void {
       : `${Math.round(displaySettings.boardScale * 100)}%`;
 }
 
-async function startGame(
-  pool: PlayableWord[],
-  wordIndex: number,
-  origin?: GameOrigin,
-  context?: GameContext,
-  selectedLevel?: Level,
-  difficulty = DEFAULT_DIFFICULTY,
-): Promise<void> {
-  setupSequence++;
-  pendingSetup = null;
-  setupRenderer = null;
-  setupPreviewWrapEl = null;
-  setupStatusEl = null;
-  setupStartButton = null;
-  if (origin !== undefined) gameOrigin = origin;
-  if (context !== undefined) gameContext = context;
-  // Kill any animation/timer still pending from the previous level first,
-  // so its callbacks cannot fire against the new session.
-  resetTransientState();
-  currentPool = pool;
-  currentWordIndex = wordIndex;
-  const playable = pool[wordIndex] as PlayableWord;
-  const word = toWord(playable);
-  // Start receives the already-verified, locked preview. Retry passes the
-  // exact same Level object; the legacy variant path remains defensive.
-  let level = selectedLevel;
-  if (level === undefined) {
-    const variants = await loadLevels(playable.id);
-    if (variants.length === 0) throw new Error("no levels for " + playable.id);
-    level = variants[
-      variantPicker.pick(playable.id, variants.length, Math.random)
-    ] as Level;
-  }
-  currentRunLevel = level;
-  currentRunDifficulty = difficulty;
-  session = createSession(level);
-  sessionToken = newSessionToken();
-  store = recordGameStart(store, word.id, Date.now(), sessionToken);
-  persist();
-  audioPlayer.preload([word.id]);
-
-  app.replaceChildren();
-
-  const topbar = el("div", "topbar");
-  const back = el("button", "icon-btn", "‹");
-  back.setAttribute("aria-label", "back");
-  back.addEventListener("click", () => returnToOrigin());
-  const titles = el("div", "titles");
-  titles.append(
-    el("div", "level-name", playable.level),
-    el("div", "level-reading", `${word.text} · ${word.reading}`),
-  );
-  if (word.meaning_en !== undefined && word.meaning_en !== "") {
-    titles.append(el("div", "level-meaning", word.meaning_en));
-  }
-  titles.append(
-    el(
-      "div",
-      "level-meaning",
-      `Difficulty ${difficulty} · ${level.arrows.length} arrows`,
-    ),
-  );
-  const palette = el("button", "icon-btn", "🎨");
-  palette.setAttribute("aria-label", "colour scheme (coming soon)");
-  const settings = el("button", "icon-btn", "⚙");
-  settings.setAttribute("aria-label", "settings (open from home)");
-  topbar.append(back, titles, palette, settings);
-
-  const divider = el("hr", "divider");
-
-  const statusRow = el("div", "status-row");
-  const lives = el("div", "lives");
-  lives.id = "lives";
-  const hint = el("button", "hint-btn", "💡");
-  hint.setAttribute("aria-label", "hint");
-  hint.addEventListener("click", onHint);
-  statusRow.append(lives, hint);
-
-  const zoomRow = el("div", "zoom-row");
-  const zoomOut = el("button", "zoom-btn", "−");
-  zoomOut.setAttribute("aria-label", "zoom out board");
-  zoomOut.addEventListener("click", () =>
-    setBoardScale((displaySettings.boardScale ?? 1) - 0.1),
-  );
-  const zoomLabel = el("span", "zoom-label");
-  zoomLabel.id = "zoom-label";
-  const zoomIn = el("button", "zoom-btn", "+");
-  zoomIn.setAttribute("aria-label", "zoom in board");
-  zoomIn.addEventListener("click", () =>
-    setBoardScale((displaySettings.boardScale ?? 1) + 0.1),
-  );
-  const zoomReset = el("button", "zoom-btn zoom-reset", "Reset");
-  zoomReset.setAttribute("aria-label", "reset board size to auto");
-  zoomReset.addEventListener("click", () => setBoardScale(null));
-  zoomRow.append(zoomOut, zoomLabel, zoomIn, zoomReset);
-
-  const wrap = el("div", "board-wrap");
-  boardWrapEl = wrap;
-  const frame = el("div", "board-frame");
-  boardFrameEl = frame;
-  const canvas = el("canvas");
-  canvas.id = "board";
-  boardCanvasEl = canvas;
-  const overlay = el("div", "overlay");
-  overlay.id = "overlay";
-  overlay.hidden = true;
-  frame.append(canvas, overlay);
-  wrap.append(frame);
-
-  app.append(topbar, divider, statusRow, zoomRow, wrap);
-
-  renderer = new BoardRenderer(canvas);
-  updateZoomLabel();
-  fitBoard();
-  canvas.addEventListener("pointerdown", onPointerDown);
-  canvas.addEventListener("pointermove", onPointerMove);
-  canvas.addEventListener("pointerup", onPointerUp);
-  canvas.addEventListener("pointercancel", onPointerCancel);
-  canvas.addEventListener("pointerleave", onPointerLeave);
-  updateLives();
-  void renderer.loadGlyph(word.id).then(() => draw());
-  draw();
-}
-
 function currentWord(): Word {
   return toWord(currentPool[currentWordIndex] as PlayableWord);
 }
@@ -1329,12 +1322,176 @@ function currentRayPreview():
   return { arrow, cells: preview.cells, blockedBy: preview.blockedBy };
 }
 
+/** Draw parameters for the kana labels alive at `now`. */
+function currentKanaLabels(now: number): Array<{
+  text: string;
+  x: number;
+  y: number;
+  opacity: number;
+  scale: number;
+  flash: boolean;
+}> {
+  const out: Array<{
+    text: string;
+    x: number;
+    y: number;
+    opacity: number;
+    scale: number;
+    flash: boolean;
+  }> = [];
+  for (const label of kanaLabels) {
+    const visual = kanaLabelVisual(
+      now,
+      label.bornAt,
+      label.contactAt,
+      label.goneAt,
+    );
+    if (visual !== null) {
+      out.push({
+        text: label.text,
+        x: label.spot.x,
+        y: label.spot.y,
+        ...visual,
+      });
+    }
+  }
+  return out;
+}
+
+/**
+ * Spawn the fly-through label for a cleared arrow: the word's
+ * English meaning, one sense per clear, cycling through all
+ * senses in order (owner decision, 2026-12-05 — the label used
+ * to show the kana reading). The meaning comes from the word's
+ * stored data (the same string the topbar shows); a word with
+ * no sense spawns nothing rather than a guessed one. Purely
+ * visual: it never touches the session, the rules or the save
+ * data.
+ */
+function spawnMeaningLabel(
+  arrow: Arrow,
+  path: import("../render/arrow-path").FlyPath,
+  durationMs: number,
+  meaning: string,
+): void {
+  if (session === null) return;
+  const senses = sensesOf(meaning);
+  if (senses.length === 0) return;
+  const text = senses[meaningCursor % senses.length] as string;
+  const now = performance.now();
+  const spot = kanaLabelSpot(
+    path,
+    session.level.grid,
+    kanaHalfWidth(text),
+    KANA_HALF_HEIGHT,
+  );
+  if (spot === null) return; // head too close to the exit edge: no label
+  meaningCursor++; // only labels actually shown advance the rotation
+  const contactAt =
+    now +
+    contactTimeFraction(spot.contactAdvance, path.exitDistance) * durationMs;
+  kanaLabels.push({
+    text,
+    spot,
+    bornAt: now,
+    contactAt,
+    goneAt: now + durationMs + KANA_HOLD_MS + KANA_FADE_MS,
+  });
+  if (kanaLabels.length > MAX_KANA_LABELS) {
+    kanaLabels.splice(0, kanaLabels.length - MAX_KANA_LABELS);
+  }
+  ensureKanaLoop();
+}
+
+/**
+ * Labels outlive the flight animation, so they get their own light
+ * rAF loop (the shared AnimationLifecycle runs only one animation
+ * at a time and must stay reserved for flights/shakes). The loop
+ * stops by itself once every label has expired or the view changed.
+ */
+function ensureKanaLoop(): void {
+  if (kanaFrameId !== null) return;
+  const ownSession = session;
+  const step = (): void => {
+    kanaFrameId = null;
+    if (session !== ownSession) return;
+    const now = performance.now();
+    kanaLabels = kanaLabels.filter((l) => l.goneAt > now);
+    if (kanaLabels.length === 0) {
+      draw();
+      return;
+    }
+    draw();
+    kanaFrameId = requestAnimationFrame(step);
+  };
+  kanaFrameId = requestAnimationFrame(step);
+}
+
 function draw(): void {
   if (session === null || renderer === null) return;
   renderer.draw(session.level, session.state.alive, session.dots, {
     highlightId,
     rayPreview: currentRayPreview(),
+    kanaLabels: currentKanaLabels(performance.now()),
+    completedUnits: currentCompletedUnits(),
   });
+}
+
+/**
+ * Stroke units to recolour as completed right now, with the
+ * word's full unit partition so the renderer can assign glyph
+ * pixels to units without overflow; for words without stroke
+ * data, the whole glyph ("ALL") once the last arrow is gone.
+ */
+function currentCompletedUnits():
+  | {
+      signature: string;
+      partition: string;
+      completed: number[];
+      units: number[][];
+      samples: (number[] | undefined)[];
+    }
+  | undefined {
+  if (session === null) return undefined;
+  if (runComponents !== null) {
+    const indices = completedUnitIndices(
+      runUnits,
+      runAssignment,
+      runWatchers,
+      session.level.arrows,
+      session.state.alive,
+    );
+    if (indices.length === 0) return undefined;
+    // Every unit lit: colour the whole glyph (also bypasses the
+    // renderer's per-unit satellite cleanup, so a fully cleared
+    // character can never keep a purple speck).
+    if (indices.length === runUnits.length) {
+      return {
+        signature: "ALL",
+        partition: "",
+        completed: [],
+        units: [],
+        samples: [],
+      };
+    }
+    return {
+      signature: indices.join(","),
+      partition: session.level.wordId,
+      completed: indices,
+      units: runUnits.map((unit) => unit.cells),
+      samples: runUnits.map((unit) => unit.samples),
+    };
+  }
+  if (session.state.alive.size === 0) {
+    return {
+      signature: "ALL",
+      partition: "",
+      completed: [],
+      units: [],
+      samples: [],
+    };
+  }
+  return undefined;
 }
 
 function updateLives(): void {
@@ -1399,16 +1556,7 @@ function showOverlay(kind: "won" | "lost"): void {
     actions.append(keep, remembered, later);
   } else {
     const retry = el("button", "primary-btn", "Try again");
-    retry.addEventListener("click", () =>
-      startGame(
-        currentPool,
-        currentWordIndex,
-        undefined,
-        undefined,
-        currentRunLevel ?? undefined,
-        currentRunDifficulty,
-      ),
-    );
+    retry.addEventListener("click", () => restartCurrentRun());
     const toList = el("button", "ghost-btn", "Back");
     toList.addEventListener("click", () => returnToOrigin());
     actions.append(retry, toList);
@@ -1592,6 +1740,10 @@ function handleArrowClick(arrow: Arrow): void {
       250,
       Math.min(900, (exit / FLY_SPEED_PX_PER_SEC) * 1000),
     );
+    // The meaning label appears ahead of the arrow, in step with
+    // the pronunciation audio played above.
+    if (path !== undefined)
+      spawnMeaningLabel(arrow, path, duration, word.meaning_en ?? "");
     animating = true;
     lifecycle.runAnimation(
       duration,
@@ -1603,7 +1755,10 @@ function handleArrowClick(arrow: Arrow): void {
           ownSession.level,
           ownSession.state.alive,
           ownSession.dots.slice(0, dotsBeforeFlight),
-          { flying: { arrow, tailAdvance: exit * eased } },
+          {
+            flying: { arrow, tailAdvance: exit * eased },
+            kanaLabels: currentKanaLabels(performance.now()),
+          },
         );
       },
       () => {
@@ -1652,6 +1807,7 @@ function handleArrowClick(arrow: Arrow): void {
                     cells: preview.cells,
                     blockedBy: preview.blockedBy,
                   },
+            kanaLabels: currentKanaLabels(performance.now()),
           },
         );
       },
@@ -1682,9 +1838,6 @@ function onHint(): void {
 
 /* Keep the canvas sized to the window (rotation, resize, URL bar show/hide). */
 function onViewportChange(): void {
-  if (pendingSetup !== null && pendingSetup.level !== null) {
-    fitSetupPreview(pendingSetup);
-  }
   if (session === null || renderer === null) return;
   fitBoard();
   draw();

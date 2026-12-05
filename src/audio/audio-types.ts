@@ -2,7 +2,7 @@
  * Audio abstraction (DESIGN 7.3). The game depends only on this
  * interface; M2 ships a null implementation, M3 adds real audio.
  */
-export type SfxName = "fly" | "wrong" | "win";
+export type SfxName = "fly" | "wrong" | "win" | "click";
 
 export interface AudioPlayer {
   /** Call inside the first user gesture so later playback is allowed. */

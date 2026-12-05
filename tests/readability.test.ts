@@ -22,18 +22,19 @@ function fontSizeOf(selector: string): number {
 }
 
 describe("English text readability floors", () => {
-  it("tier 1: the in-game word meaning is at least 15px", () => {
-    expect(fontSizeOf(".topbar .level-meaning")).toBeGreaterThanOrEqual(15);
+  it("tier 1: word identity and meaning dominate the game topbar", () => {
+    expect(fontSizeOf(".game-word-kanji")).toBeGreaterThanOrEqual(28);
+    expect(
+      fontSizeOf(".game-word-main .game-word-reading"),
+    ).toBeGreaterThanOrEqual(17);
+    expect(fontSizeOf(".topbar .level-meaning")).toBeGreaterThanOrEqual(16);
     expect(fontSizeOf(".overlay .meaning")).toBeGreaterThanOrEqual(16);
   });
 
   it("tier 2: body explanations are at least 14px", () => {
     expect(fontSizeOf(".source-note")).toBeGreaterThanOrEqual(14);
     expect(fontSizeOf(".settings-description")).toBeGreaterThanOrEqual(14);
-    expect(fontSizeOf(".setup-status")).toBeGreaterThanOrEqual(14);
-    expect(
-      fontSizeOf(".setup-word-meaning,\n.setup-word-level"),
-    ).toBeGreaterThanOrEqual(14);
+    expect(fontSizeOf(".board-note")).toBeGreaterThanOrEqual(14);
     expect(fontSizeOf(".empty-note")).toBeGreaterThanOrEqual(14);
   });
 
@@ -51,7 +52,6 @@ describe("English text readability floors", () => {
     const offenders = [
       ".source-note",
       ".settings-description",
-      ".setup-status",
       ".library-count",
     ];
     for (const selector of offenders) {
