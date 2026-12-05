@@ -21,42 +21,18 @@
  *  - writes data/components/<wordId>.json and an identical copy to
  *    public/components/<wordId>.json.
  *
- * Words not in TARGETS have no component file: the game falls back
- * to whole-word completion colouring for them.
+ * Targets: EVERY playable word (data/words/playable-index.json) —
+ * the whole catalog gets stroke data; the test suite guards that
+ * no playable word is missing a file. Raw SVG byte sizes are
+ * pinned in data/components/raw-pins.json (integrity check).
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { buildMask, GLYPH_CONFIG } from "./glyph";
 
-/** wordId -> expected text (asserted against playable-index). */
-const TARGETS: Array<{ wordId: string; text: string }> = [
-  { wordId: "n5-0089", text: "英語" },
-  { wordId: "n5-0413", text: "電話" },
-  { wordId: "n5-0412", text: "電車" },
-  { wordId: "n5-0159", text: "学校" },
-  { wordId: "n5-0277", text: "時間" },
-  { wordId: "n5-0142", text: "会社" },
-  { wordId: "n5-0531", text: "病院" },
-  { wordId: "n5-0559", text: "勉強" },
-];
-
 /** Pinned KanjiVG files (integrity: exact byte sizes). */
-const PINNED: Record<string, number> = {
-  "082f1": 3404,
-  "08a9e": 4875,
-  "096fb": 4166,
-  "08a71": 4520,
-  "05b66": 3225,
-  "06821": 3692,
-  "06642": 3788,
-  "09593": 4098,
-  "04f1a": 3043,
-  "0793e": 3157,
-  "075c5": 3860,
-  "09662": 4125,
-  "052c9": 4237,
-  "05f37": 4307,
-  "08eca": 3001,
-};
+const PINNED: Record<string, number> = JSON.parse(
+  readFileSync("data/components/raw-pins.json", "utf8"),
+) as Record<string, number>;
 
 type Pt = [number, number];
 
@@ -300,7 +276,10 @@ function parseKvg(svg: string): KvgChar {
       label = rootElement;
     } else {
       const top = below[0] as Frame;
-      key = top.id;
+      // Groups sharing one element are ONE component: KanjiVG
+      // splits a frame radical like 囗 (固) into two groups
+      // because its closing stroke is drawn last.
+      key = top.element !== null ? `el:${top.element}` : top.id;
       label = top.element ?? top.original ?? rootElement;
     }
     if (!labels.has(key)) labels.set(key, label);
@@ -387,6 +366,10 @@ function buildWordComponents(text: string): {
       ix1 = Math.max(ix1, (x + 1) * cell);
       iy1 = Math.max(iy1, (y + 1) * cell);
     }
+    const toBoardEarly = (p: Pt): Pt => [
+      ix0 + ((p[0] - kx0) / (kx1 - kx0)) * (ix1 - ix0),
+      iy0 + ((p[1] - ky0) / (ky1 - ky0)) * (iy1 - iy0),
+    ];
     const toCell = (p: Pt): [number, number] => {
       const bx = ix0 + ((p[0] - kx0) / (kx1 - kx0)) * (ix1 - ix0);
       const by = iy0 + ((p[1] - ky0) / (ky1 - ky0)) * (iy1 - iy0);
@@ -427,6 +410,35 @@ function buildWordComponents(text: string): {
       }
     }
     if (owner.size !== ink.size) {
+      // Ink islands no stroke sample came near and the BFS cannot
+      // reach (separated by an empty cell) go to the component
+      // whose samples are nearest — the partition must be exact.
+      const compPts = new Map<string, Pt[]>();
+      for (const s of kvg.strokes) {
+        const list = compPts.get(s.componentKey) ?? [];
+        list.push(...s.points.map(toBoardEarly));
+        compPts.set(s.componentKey, list);
+      }
+      for (const f of ink) {
+        if (owner.has(f)) continue;
+        const cx = (f % cols) * cell + cell / 2;
+        const cy = Math.floor(f / cols) * cell + cell / 2;
+        let bestKey: string | null = null;
+        let bestD = Infinity;
+        for (const [key, pts] of compPts) {
+          for (const [px, py] of pts) {
+            const d = (px - cx) ** 2 + (py - cy) ** 2;
+            if (d < bestD) {
+              bestD = d;
+              bestKey = key;
+            }
+          }
+        }
+        if (bestKey === null) throw new Error(`${ch}: no component samples`);
+        owner.set(f, bestKey);
+      }
+    }
+    if (owner.size !== ink.size) {
       throw new Error(
         `${ch}: partition incomplete (${owner.size}/${ink.size} cells)`,
       );
@@ -435,11 +447,7 @@ function buildWordComponents(text: string): {
     // whose cells earlier strokes already swept (e.g. the bottom
     // stroke of 口). Instead, every ink cell belongs to the stroke
     // whose CENTRELINE passes nearest (sample points in board px).
-    const toBoard = (p: Pt): Pt => [
-      ix0 + ((p[0] - kx0) / (kx1 - kx0)) * (ix1 - ix0),
-      iy0 + ((p[1] - ky0) / (ky1 - ky0)) * (iy1 - iy0),
-    ];
-    const strokePts = kvg.strokes.map((s) => s.points.map(toBoard));
+    const strokePts = kvg.strokes.map((s) => s.points.map(toBoardEarly));
     const nearest = new Map<number, number>();
     for (const f of ink) {
       const cx = (f % cols) * cell + cell / 2;
@@ -462,17 +470,41 @@ function buildWordComponents(text: string): {
       (charStrokeCells[si] as number[]).push(f);
     }
     // A stroke can still end up with no cells when the coarse
-    // grid cannot separate it from a neighbour (its ink is then
-    // owned by the nearest stroke's unit, which is exactly the
-    // area that will light up with that neighbour). Log it and
-    // emit only the non-empty units.
+    // grid cannot separate it from a neighbour. It then steals
+    // the ink cell nearest its own centreline from a unit that
+    // can spare one (>1 cell), so EVERY stroke keeps an
+    // independent region and its own completion state.
     charStrokeCells.forEach((cells, si) => {
-      if (cells.length === 0) {
+      if (cells.length > 0) return;
+      let bestF = -1;
+      let bestD = Infinity;
+      let donor = -1;
+      for (const [f, oi] of nearest) {
+        if ((charStrokeCells[oi] as number[]).length <= 1) continue;
+        const cx = (f % cols) * cell + cell / 2;
+        const cy = Math.floor(f / cols) * cell + cell / 2;
+        for (const [px, py] of strokePts[si] as Pt[]) {
+          const d = (px - cx) ** 2 + (py - cy) ** 2;
+          if (d < bestD) {
+            bestD = d;
+            bestF = f;
+            donor = oi;
+          }
+        }
+      }
+      if (bestF < 0 || donor < 0) {
         console.warn(
-          `  ! ${ch}: stroke ${si + 1} inseparable on the grid; its ink joins the nearest stroke unit`,
+          `  ! ${ch}: stroke ${si + 1} could not claim any cell; left merged`,
         );
         return;
       }
+      const donorCells = charStrokeCells[donor] as number[];
+      donorCells.splice(donorCells.indexOf(bestF), 1);
+      cells.push(bestF);
+      nearest.set(bestF, si);
+    });
+    charStrokeCells.forEach((cells) => {
+      if (cells.length === 0) return;
       strokesOut.push({ char: ch, cells: cells.sort((a, b) => a - b) });
     });
     const byComp = new Map<string, number[]>();
@@ -491,11 +523,7 @@ function buildWordComponents(text: string): {
       }
       out.push({ char: ch, label, cells });
     }
-    console.log(
-      `  ${ch}: ${byComp.size} component(s): ${[...byComp.entries()]
-        .map(([k, v]) => `${kvg.labels.get(k)}=${v.length}`)
-        .join(", ")} (ink ${ink.size}); ${kvg.strokes.length} strokes`,
-    );
+    void byComp;
   });
   return { components: out, strokes: strokesOut };
 }
@@ -505,32 +533,40 @@ function buildWordComponents(text: string): {
 const index = JSON.parse(
   readFileSync("data/words/playable-index.json", "utf8"),
 ) as { words: Array<[string, string, string, string, string, string]> };
-const textById = new Map(index.words.map((w) => [w[0], w[2]]));
+const TARGETS = index.words.map((w) => ({ wordId: w[0], text: w[2] }));
 
 mkdirSync("data/components", { recursive: true });
 mkdirSync("public/components", { recursive: true });
 
+let totalStrokes = 0;
+let totalComponents = 0;
+const failures: string[] = [];
 for (const { wordId, text } of TARGETS) {
-  if (textById.get(wordId) !== text) {
-    throw new Error(
-      `${wordId}: playable-index text is ${textById.get(wordId)}, expected ${text}`,
-    );
+  try {
+    const { components, strokes } = buildWordComponents(text);
+    const payload = {
+      wordId,
+      text,
+      source:
+        "KanjiVG r20250816 (CC BY-SA 3.0); components are the top-level kvg:element groups of each character; strokes are the individual KanjiVG stroke paths in order",
+      components,
+      strokes,
+    };
+    const json = `${JSON.stringify(payload)}\n`;
+    writeFileSync(`data/components/${wordId}.json`, json);
+    writeFileSync(`public/components/${wordId}.json`, json);
+    totalStrokes += strokes.length;
+    totalComponents += components.length;
+  } catch (error) {
+    failures.push(`${wordId} ${text}: ${(error as Error).message}`);
   }
-  console.log(`${wordId} ${text}:`);
-  const { components, strokes } = buildWordComponents(text);
-  const payload = {
-    wordId,
-    text,
-    source:
-      "KanjiVG r20250816 (CC BY-SA 3.0); components are the top-level kvg:element groups of each character; strokes are the individual KanjiVG stroke paths in order",
-    components,
-    strokes,
-  };
-  const json = `${JSON.stringify(payload)}\n`;
-  writeFileSync(`data/components/${wordId}.json`, json);
-  writeFileSync(`public/components/${wordId}.json`, json);
-  console.log(
-    `  -> ${components.length} components, ${strokes.length} strokes, ${components.reduce((n, c) => n + c.cells.length, 0)} cells total`,
-  );
+}
+console.log(
+  `built ${TARGETS.length - failures.length}/${TARGETS.length} words: ${totalComponents} components, ${totalStrokes} strokes`,
+);
+if (failures.length > 0) {
+  console.error(`FAILURES (${failures.length}):`);
+  for (const f of failures) console.error(`  ${f}`);
+  process.exit(1);
 }
 console.log("done");

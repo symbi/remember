@@ -1131,7 +1131,7 @@ function showAbout(): void {
     ["Kanji glyphs", "Noto Sans JP (SIL Open Font License 1.1)"],
     [
       "Kanji parts",
-      "Component groupings for a few words (the parts that light up when finished) come from KanjiVG by Ulrich Apel (CC BY-SA 3.0).",
+      "Stroke data for every word (each stroke lights up green once its arrows are cleared) comes from KanjiVG by Ulrich Apel (CC BY-SA 3.0).",
       "https://creativecommons.org/licenses/by-sa/3.0/",
     ],
     ["Sound effects", "Synthesized in-app with Web Audio."],
