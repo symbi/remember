@@ -181,60 +181,8 @@ export function completedComponentCells(
   ).flatMap((index) => components[index]?.cells ?? []);
 }
 
-/**
- * Extend the ink partition to the WHOLE board: every board cell is
- * assigned to its nearest component (multi-source BFS from the ink
- * cells, 8-way). The renderer colours the glyph through these
- * regions so a completed component's glyph strokes are covered
- * completely — the mask only samples the glyph's core, and colouring
- * just the ink cells left a purple fringe of glyph edges. Region
- * boundaries fall midway between components, i.e. in the blank
- * space between strokes wherever the strokes do not touch.
- */
-export function extendPartition(
-  components: readonly { cells: number[] }[],
-  cols: number,
-  rows: number,
-): number[][] {
-  const owner = new Int32Array(cols * rows).fill(-1);
-  const queue: number[] = [];
-  components.forEach((component, index) => {
-    for (const f of component.cells) {
-      if (f >= 0 && f < owner.length && owner[f] === -1) {
-        owner[f] = index;
-        queue.push(f);
-      }
-    }
-  });
-  for (let qi = 0; qi < queue.length; qi++) {
-    const f = queue[qi] as number;
-    const index = owner[f] as number;
-    const x = f % cols;
-    const y = Math.floor(f / cols);
-    for (let dy = -1; dy <= 1; dy++) {
-      for (let dx = -1; dx <= 1; dx++) {
-        if (dx === 0 && dy === 0) continue;
-        const nx = x + dx;
-        const ny = y + dy;
-        if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
-        const nf = ny * cols + nx;
-        if (owner[nf] === -1) {
-          owner[nf] = index;
-          queue.push(nf);
-        }
-      }
-    }
-  }
-  const regions: number[][] = components.map(() => []);
-  for (let f = 0; f < owner.length; f++) {
-    const index = owner[f] as number;
-    if (index >= 0) (regions[index] as number[]).push(f);
-  }
-  return regions;
-}
-
-/** All ink cells of a mask, as flat indices (whole-word fallback). */
-export function inkCellsOf(mask: readonly (readonly boolean[])[]): number[] {
+/** Flat indices of every ink cell of a boolean mask. */
+export function inkCellsOf(mask: boolean[][]): number[] {
   const out: number[] = [];
   mask.forEach((row, y) => {
     row.forEach((cellOn, x) => {
@@ -242,6 +190,53 @@ export function inkCellsOf(mask: readonly (readonly boolean[])[]): number[] {
     });
   });
   return out;
+}
+
+/**
+ * Assign every ink pixel of a raster to a unit: multi-source BFS
+ * (4-way) that travels ONLY through ink pixels, starting from
+ * seeded pixels. This is the anti-overflow ownership rule used
+ * for completion colouring: a completed stroke's colour can
+ * spread along its own glyph band (including anti-aliased
+ * fringes the cell mask never sampled) but can never cross a
+ * background gap onto a neighbouring stroke, and where two
+ * bands touch, the boundary falls midway between their cores.
+ *
+ * ink: 1 where the raster has glyph ink. seeds: owner unit per
+ * pixel or -1. Returns the owner per pixel (-1 for non-ink and
+ * for ink pixels unreachable from any seed).
+ */
+export function assignInkPixels(
+  width: number,
+  height: number,
+  ink: Uint8Array,
+  seeds: Int32Array,
+): Int32Array {
+  const owners = new Int32Array(width * height).fill(-1);
+  const queue: number[] = [];
+  for (let i = 0; i < width * height; i++) {
+    if (ink[i] === 1 && (seeds[i] ?? -1) >= 0) {
+      owners[i] = seeds[i] as number;
+      queue.push(i);
+    }
+  }
+  for (let qi = 0; qi < queue.length; qi++) {
+    const p = queue[qi] as number;
+    const owner = owners[p] as number;
+    const x = p % width;
+    const y = Math.floor(p / width);
+    const visit = (n: number): void => {
+      if (ink[n] === 1 && owners[n] === -1) {
+        owners[n] = owner;
+        queue.push(n);
+      }
+    };
+    if (x > 0) visit(p - 1);
+    if (x < width - 1) visit(p + 1);
+    if (y > 0) visit(p - width);
+    if (y < height - 1) visit(p + width);
+  }
+  return owners;
 }
 
 /**
@@ -325,4 +320,65 @@ export function completedUnitIndices(
     i = j;
   }
   return out;
+}
+
+/**
+ * Satellite cleanup for completion colouring: a unit's owned
+ * pixels should form essentially ONE mass (its glyph band).
+ * Boundary artifacts can hand a unit a small detached blob
+ * inside a neighbouring stroke's band — e.g. 粋's first stroke
+ * owned a two-cell strip on the vertical stroke's edge, which
+ * lit up as a stray green patch (owner report, 2026-12-05).
+ * Returns a 0/1 mask of the unit's pixels that survive: the
+ * largest 4-connected component, plus any other component at
+ * least `minFraction` of its size (a stroke genuinely split by
+ * a crossing keeps its substantial parts).
+ */
+export function mainComponentMask(
+  width: number,
+  height: number,
+  owners: Int32Array,
+  ink: Uint8Array,
+  unit: number,
+  minFraction: number,
+): Uint8Array {
+  const keep = new Uint8Array(width * height);
+  const seen = new Uint8Array(width * height);
+  const components: number[][] = [];
+  for (let start = 0; start < width * height; start++) {
+    if (seen[start] === 1 || ink[start] !== 1 || owners[start] !== unit) {
+      continue;
+    }
+    const comp: number[] = [];
+    const stack = [start];
+    seen[start] = 1;
+    while (stack.length > 0) {
+      const p = stack.pop() as number;
+      comp.push(p);
+      const x = p % width;
+      const y = Math.floor(p / width);
+      const ns = [
+        x > 0 ? p - 1 : -1,
+        x < width - 1 ? p + 1 : -1,
+        y > 0 ? p - width : -1,
+        y < height - 1 ? p + width : -1,
+      ];
+      for (const n of ns) {
+        if (n >= 0 && seen[n] === 0 && ink[n] === 1 && owners[n] === unit) {
+          seen[n] = 1;
+          stack.push(n);
+        }
+      }
+    }
+    components.push(comp);
+  }
+  let largest = 0;
+  for (const comp of components) largest = Math.max(largest, comp.length);
+  const minSize = largest * minFraction;
+  for (const comp of components) {
+    if (comp.length >= minSize) {
+      for (const p of comp) keep[p] = 1;
+    }
+  }
+  return keep;
 }

@@ -5,7 +5,8 @@ import {
   completedComponentCells,
   completedComponentIndices,
   completedUnitIndices,
-  extendPartition,
+  assignInkPixels,
+  mainComponentMask,
   unitWatchers,
   unitsOf,
   inkCellsOf,
@@ -161,20 +162,52 @@ describe("completedComponentIndices", () => {
   });
 });
 
-describe("extendPartition", () => {
-  it("covers every board cell exactly once and keeps the seeds", () => {
-    // 4x3 board; component A owns the left ink, B the right ink.
-    const components = [comp("a", [0, 4]), comp("b", [3, 7])];
-    const regions = extendPartition(components, 4, 3);
-    const all = regions.flat().sort((x, y) => x - y);
-    expect(all).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
-    expect(regions[0]).toContain(0);
-    expect(regions[0]).toContain(4);
-    expect(regions[1]).toContain(3);
-    expect(regions[1]).toContain(7);
-    // The middle column boundary: cell 1 is nearer A, cell 2 nearer B.
-    expect(regions[0]).toContain(1);
-    expect(regions[1]).toContain(2);
+describe("assignInkPixels (anti-overflow pixel ownership)", () => {
+  const raster = (rows: string[], seeds: Record<string, number>) => {
+    const height = rows.length;
+    const width = rows[0]?.length ?? 0;
+    const ink = new Uint8Array(width * height);
+    const seedArr = new Int32Array(width * height).fill(-1);
+    rows.forEach((row, y) => {
+      [...row].forEach((ch, x) => {
+        if (ch !== ".") ink[y * width + x] = 1;
+      });
+    });
+    for (const [key, unit] of Object.entries(seeds)) {
+      const [x, y] = key.split(",").map(Number) as [number, number];
+      seedArr[y * width + x] = unit;
+    }
+    return { owners: assignInkPixels(width, height, ink, seedArr), width };
+  };
+
+  it("colour never crosses a background gap", () => {
+    // Two ink blobs separated by one background column.
+    const { owners, width } = raster(["XX.YY"], { "0,0": 0, "4,0": 1 });
+    expect(owners[0]).toBe(0);
+    expect(owners[1]).toBe(0);
+    expect(owners[3]).toBe(1);
+    expect(owners[4]).toBe(1);
+    void width;
+  });
+
+  it("touching bands split midway between their cores", () => {
+    const { owners } = raster(["XXXXXX"], { "0,0": 0, "5,0": 1 });
+    expect([...owners]).toEqual([0, 0, 0, 1, 1, 1]);
+  });
+
+  it("fringe pixels join through ink; diagonal contact does not leak", () => {
+    // An orthogonally connected fringe tail joins its stroke; a
+    // speck touching only diagonally does NOT inherit ownership
+    // (4-way travel is the anti-leak rule), and an isolated speck
+    // with no seed stays unowned.
+    const { owners } = raster(["XX...", ".XX..", "..X..", "....Z"], {
+      "0,0": 0,
+    });
+    expect(owners[1 * 5 + 2]).toBe(0);
+    expect(owners[2 * 5 + 2]).toBe(0);
+    expect(owners[3 * 5 + 4]).toBe(-1);
+    const diag = raster(["X..", ".Y."], { "0,0": 0 });
+    expect(diag.owners[1 * 3 + 1]).toBe(-1);
   });
 });
 
@@ -276,5 +309,38 @@ describe("stroke units", () => {
     expect(
       completedUnitIndices(units, assignment, watchers, arrows, new Set()),
     ).toEqual([0, 1, 2]);
+  });
+});
+
+describe("mainComponentMask (satellite cleanup)", () => {
+  const grid = (rows: string[]) => {
+    const height = rows.length;
+    const width = rows[0]?.length ?? 0;
+    const owners = new Int32Array(width * height).fill(-1);
+    const ink = new Uint8Array(width * height);
+    rows.forEach((row, y) => {
+      [...row].forEach((ch, x) => {
+        if (ch !== ".") {
+          ink[y * width + x] = 1;
+          owners[y * width + x] = Number(ch);
+        }
+      });
+    });
+    return { owners, ink, width, height };
+  };
+
+  it("drops a small detached satellite, keeps the main mass", () => {
+    // Unit 0: a 5-cell mass and a 1-cell satellite inside unit 1.
+    const { owners, ink, width, height } = grid(["00011", "00111", "11011"]);
+    const keep = mainComponentMask(width, height, owners, ink, 0, 0.5);
+    expect(keep[0]).toBe(1);
+    expect(keep[2 * width + 2]).toBe(0); // the satellite
+  });
+
+  it("keeps substantial split parts (a crossing stroke)", () => {
+    // Unit 0 split by unit 1's column into 4 + 3 cells.
+    const { owners, ink, width, height } = grid(["00100", "00100"]);
+    const keep = mainComponentMask(width, height, owners, ink, 0, 0.15);
+    expect([...keep].filter((v) => v === 1)).toHaveLength(8);
   });
 });

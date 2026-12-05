@@ -31,9 +31,12 @@ export const MAX_GENERATION_ATTEMPTS = 20_000;
 
 /**
  * The three difficulty tiers offered as buttons in the game. They
- * are not new balance values: each tier IS one of the existing
- * scale's labeled anchor points (see the module doc above) —
- * Easy is the scale's low end, Medium its Default, Hard its top.
+ * are presets on the existing 0-100 scale, not new mechanics.
+ * Retuned 2026-12-05 (owner playtest: the old Hard at 100 was
+ * far too dense for anyone to use, and Medium sat too close to
+ * it): Hard is now the OLD Medium (50), and the new Medium (25)
+ * sits halfway between Easy (0) and Hard. Catalog-average target
+ * arrows: Easy 28 / Medium 40 / Hard 53 (was 28 / 53 / 66).
  */
 export interface DifficultyTier {
   id: "easy" | "medium" | "hard";
@@ -43,8 +46,8 @@ export interface DifficultyTier {
 
 export const DIFFICULTY_TIERS: readonly DifficultyTier[] = [
   { id: "easy", label: "Easy", value: 0 },
-  { id: "medium", label: "Medium", value: 50 },
-  { id: "hard", label: "Hard", value: 100 },
+  { id: "medium", label: "Medium", value: 25 },
+  { id: "hard", label: "Hard", value: 50 },
 ];
 
 /** The tier nearest to an arbitrary stored difficulty value. */

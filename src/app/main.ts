@@ -24,7 +24,6 @@ import {
   completedUnitIndices,
   unitWatchers,
   unitsOf,
-  extendPartition,
   type WordComponents,
 } from "../render/component-map";
 import { computeBoardCssWidth } from "./board-size";
@@ -205,7 +204,6 @@ let runAssignment: ReadonlyMap<number, number> = new Map();
 /** Arrows overlapping each unit (for units owning no arrow). */
 let runWatchers: Array<ReadonlySet<number>> = [];
 /** Per-component extended board regions for the recolour layer. */
-let runRegions: number[][] = [];
 let difficultyButtonEls: HTMLButtonElement[] = [];
 let difficultyCountEl: HTMLElement | null = null;
 let boardNoteEl: HTMLElement | null = null;
@@ -313,7 +311,6 @@ function clearView(): void {
   runUnits = [];
   runAssignment = new Map();
   runWatchers = [];
-  runRegions = [];
   difficultyButtonEls = [];
   difficultyCountEl = null;
   boardNoteEl = null;
@@ -683,10 +680,6 @@ function beginSession(level: Level, fallback: boolean): void {
       ? new Map()
       : assignArrowsToComponents(runUnits, level);
   runWatchers = runComponents === null ? [] : unitWatchers(runUnits, level);
-  runRegions =
-    runComponents === null
-      ? []
-      : extendPartition(runUnits, level.grid.cols, level.grid.rows);
   session = createSession(level);
   sessionToken = newSessionToken();
   if (!gameStartRecorded) {
@@ -1417,18 +1410,24 @@ function draw(): void {
     highlightId,
     rayPreview: currentRayPreview(),
     kanaLabels: currentKanaLabels(performance.now()),
-    completedRegions: currentCompletedRegions(),
+    completedUnits: currentCompletedUnits(),
   });
 }
 
 /**
- * Glyph regions to recolour as completed right now: the extended
- * region of every fully-cleared component for words with
- * component data; for other words, the whole glyph ("ALL") once
- * the last arrow is gone.
+ * Stroke units to recolour as completed right now, with the
+ * word's full unit partition so the renderer can assign glyph
+ * pixels to units without overflow; for words without stroke
+ * data, the whole glyph ("ALL") once the last arrow is gone.
  */
-function currentCompletedRegions():
-  { signature: string; regions: number[][] } | undefined {
+function currentCompletedUnits():
+  | {
+      signature: string;
+      partition: string;
+      completed: number[];
+      units: number[][];
+    }
+  | undefined {
   if (session === null) return undefined;
   if (runComponents !== null) {
     const indices = completedUnitIndices(
@@ -1439,15 +1438,21 @@ function currentCompletedRegions():
       session.state.alive,
     );
     if (indices.length === 0) return undefined;
+    // Every unit lit: colour the whole glyph (also bypasses the
+    // renderer's per-unit satellite cleanup, so a fully cleared
+    // character can never keep a purple speck).
+    if (indices.length === runUnits.length) {
+      return { signature: "ALL", partition: "", completed: [], units: [] };
+    }
     return {
       signature: indices.join(","),
-      regions: indices
-        .map((index) => runRegions[index])
-        .filter((region): region is number[] => region !== undefined),
+      partition: session.level.wordId,
+      completed: indices,
+      units: runUnits.map((unit) => unit.cells),
     };
   }
   if (session.state.alive.size === 0) {
-    return { signature: "ALL", regions: [] };
+    return { signature: "ALL", partition: "", completed: [], units: [] };
   }
   return undefined;
 }

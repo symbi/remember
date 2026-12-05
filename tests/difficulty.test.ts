@@ -229,24 +229,25 @@ describe("verified generation (real masks)", () => {
 });
 
 describe("difficulty tiers (game entry simplification)", () => {
-  it("are exactly the existing scale's three labeled anchor points", () => {
+  it("are presets on the existing scale (Hard = old Medium)", () => {
     expect(DIFFICULTY_TIERS.map((t) => [t.id, t.label, t.value])).toEqual([
       ["easy", "Easy", 0],
-      ["medium", "Medium", 50],
-      ["hard", "Hard", 100],
+      ["medium", "Medium", 25],
+      ["hard", "Hard", 50],
     ]);
   });
 
   it("nearestDifficultyTier snaps stored defaults to a tier", () => {
-    expect(nearestDifficultyTier(50).id).toBe("medium");
+    expect(nearestDifficultyTier(25).id).toBe("medium");
     expect(nearestDifficultyTier(0).id).toBe("easy");
+    expect(nearestDifficultyTier(50).id).toBe("hard");
     expect(nearestDifficultyTier(100).id).toBe("hard");
     expect(nearestDifficultyTier(10).id).toBe("easy");
     expect(nearestDifficultyTier(90).id).toBe("hard");
     expect(nearestDifficultyTier(30).id).toBe("medium");
-    expect(nearestDifficultyTier(70).id).toBe("medium");
-    // Ties resolve toward Medium, the default.
-    expect(nearestDifficultyTier(25).id).toBe("medium");
-    expect(nearestDifficultyTier(75).id).toBe("medium");
+    expect(nearestDifficultyTier(37).id).toBe("medium");
+    expect(nearestDifficultyTier(38).id).toBe("hard");
+    // The (migrated) stored default opens on Medium.
+    expect(nearestDifficultyTier(25).value).toBe(25);
   });
 });
