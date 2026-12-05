@@ -218,6 +218,40 @@ describe("stroke units", () => {
     expect(watchers[2]).toEqual(new Set([2]));
   });
 
+  it("stroke-order rule: green is a prefix within each character", () => {
+    // Units 0,1 are the two strokes of 甲; unit 2 is 乙's only
+    // stroke and owns no arrow (watcher-completed via arrow 2).
+    const units2 = [
+      { char: "甲", cells: [0, 1] },
+      { char: "甲", cells: [2] },
+      { char: "乙", cells: [3] },
+    ];
+    const assignment = new Map([
+      [1, 0],
+      [2, 1],
+    ]);
+    const watchers: ReadonlySet<number>[] = [
+      new Set([1]),
+      new Set([2]),
+      new Set([2]),
+    ];
+    const arrows = level.arrows as unknown as Arrow[];
+    // Stroke 2 of 甲 is complete but stroke 1 is not: it must
+    // NOT light. 乙 is a different character, so its completed
+    // stroke lights independently.
+    expect(
+      completedUnitIndices(units2, assignment, watchers, arrows, new Set([1])),
+    ).toEqual([2]);
+    // Stroke 1 complete, stroke 2 not: the prefix stops there.
+    expect(
+      completedUnitIndices(units2, assignment, watchers, arrows, new Set([2])),
+    ).toEqual([0]);
+    // Everything cleared: the full prefix of both characters.
+    expect(
+      completedUnitIndices(units2, assignment, watchers, arrows, new Set()),
+    ).toEqual([0, 1, 2]);
+  });
+
   it("a unit owning no arrow completes when its overlappers clear", () => {
     // Arrow 1 owns unit 0 (majority), arrow 2 owns unit 1; unit 2
     // owns nothing but is overlapped by arrow 2 only.

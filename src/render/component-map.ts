@@ -277,9 +277,17 @@ export function unitWatchers(
  * owned arrows completes when every arrow overlapping it is
  * cleared. Derived purely from the alive set — retries and new
  * games never inherit a completion.
+ *
+ * STROKE-ORDER rule (owner, 2026-12-05): colour also respects
+ * the writing order WITHIN each character. A stroke lights only
+ * when it is complete AND every earlier stroke of the same
+ * character is lit too — the green always forms a prefix of the
+ * character's stroke sequence, so a lower stroke can never light
+ * while an upper one is still purple. Characters are
+ * independent: one character's prefix never gates another's.
  */
 export function completedUnitIndices(
-  units: readonly { cells: number[] }[],
+  units: readonly { cells: number[]; char?: string }[],
   assignment: ReadonlyMap<number, number>,
   watchers: readonly ReadonlySet<number>[],
   arrows: readonly Arrow[],
@@ -293,18 +301,28 @@ export function completedUnitIndices(
     owned[index] = (owned[index] ?? 0) + 1;
     if (alive.has(arrow.id)) remaining[index] = (remaining[index] ?? 0) + 1;
   }
-  const out: number[] = [];
-  units.forEach((_, index) => {
-    if ((owned[index] ?? 0) > 0) {
-      if ((remaining[index] ?? 0) === 0) out.push(index);
-      return;
-    }
+  const complete = units.map((_, index) => {
+    if ((owned[index] ?? 0) > 0) return (remaining[index] ?? 0) === 0;
     const watch = watchers[index];
-    if (watch === undefined || watch.size === 0) return;
+    if (watch === undefined || watch.size === 0) return false;
     for (const id of watch) {
-      if (alive.has(id)) return;
+      if (alive.has(id)) return false;
     }
-    out.push(index);
+    return true;
   });
+  const out: number[] = [];
+  let i = 0;
+  while (i < units.length) {
+    let j = i + 1;
+    const ch = units[i]?.char;
+    if (ch !== undefined) {
+      while (j < units.length && units[j]?.char === ch) j++;
+    }
+    for (let u = i; u < j; u++) {
+      if (!complete[u]) break;
+      out.push(u);
+    }
+    i = j;
+  }
   return out;
 }
