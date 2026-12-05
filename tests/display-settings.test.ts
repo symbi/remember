@@ -30,41 +30,60 @@ class FakeStorage implements StorageLike {
 }
 
 describe("display settings", () => {
-  it("defaults to auto when nothing is stored", () => {
+  it("defaults to auto + Easy when nothing is stored", () => {
     expect(loadSettings(new FakeStorage())).toEqual({
       boardScale: null,
-      defaultDifficulty: 25,
+      defaultDifficulty: 0,
     });
   });
 
-  it("migrates pre-I18 settings: defaultDifficulty 25, boardScale kept", () => {
+  it("migrates pre-I18 settings: defaultDifficulty 0 (Easy), boardScale kept", () => {
     const storage = new FakeStorage();
     storage.setItem(SETTINGS_KEY, JSON.stringify({ v: 1, boardScale: 1.4 }));
     expect(loadSettings(storage)).toEqual({
       boardScale: 1.4,
-      defaultDifficulty: 25,
+      defaultDifficulty: 0,
     });
     // and the migrated value persists on the next save
     saveSettings(loadSettings(storage), storage);
     expect(JSON.parse(storage.getItem(SETTINGS_KEY) ?? "{}")).toEqual({
-      v: 2,
+      v: 3,
       boardScale: 1.4,
-      defaultDifficulty: 25,
+      defaultDifficulty: 0,
     });
   });
 
-  it("migrates a v1 difficulty of 50 (old Medium) to 25, keeps v2 as-is", () => {
+  it("migrates previous defaults to Easy, keeps deliberate choices", () => {
     const storage = new FakeStorage();
+    // v1 50 = the pre-retune default -> Easy.
     storage.setItem(
       SETTINGS_KEY,
       JSON.stringify({ v: 1, boardScale: null, defaultDifficulty: 50 }),
     );
-    expect(loadSettings(storage).defaultDifficulty).toBe(25);
+    expect(loadSettings(storage).defaultDifficulty).toBe(0);
+    // v1/v2 25 = the retuned-Medium default -> Easy.
+    storage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({ v: 1, boardScale: null, defaultDifficulty: 25 }),
+    );
+    expect(loadSettings(storage).defaultDifficulty).toBe(0);
+    storage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({ v: 2, boardScale: null, defaultDifficulty: 25 }),
+    );
+    expect(loadSettings(storage).defaultDifficulty).toBe(0);
+    // v2 50 = a deliberate Hard choice post-retune -> kept.
     storage.setItem(
       SETTINGS_KEY,
       JSON.stringify({ v: 2, boardScale: null, defaultDifficulty: 50 }),
     );
     expect(loadSettings(storage).defaultDifficulty).toBe(50);
+    // v3 values pass through untouched.
+    storage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({ v: 3, boardScale: null, defaultDifficulty: 25 }),
+    );
+    expect(loadSettings(storage).defaultDifficulty).toBe(25);
   });
 
   it("normalizes invalid or out-of-range difficulty values", () => {
@@ -73,9 +92,9 @@ describe("display settings", () => {
       [150, 100],
       [-20, 0],
       [62.6, 63],
-      ["hard", 25],
-      [Number.NaN, 25],
-      [null, 25],
+      ["hard", 0],
+      [Number.NaN, 0],
+      [null, 0],
     ] as const) {
       storage.setItem(
         SETTINGS_KEY,
@@ -90,7 +109,7 @@ describe("display settings", () => {
   it("round-trips a saved scale", () => {
     const storage = new FakeStorage();
     saveSettings({ boardScale: 1.4, defaultDifficulty: 50 }, storage);
-    expect(storage.getItem(SETTINGS_KEY)).toContain('"v":2');
+    expect(storage.getItem(SETTINGS_KEY)).toContain('"v":3');
     expect(loadSettings(storage)).toEqual({
       boardScale: 1.4,
       defaultDifficulty: 50,
@@ -113,7 +132,7 @@ describe("display settings", () => {
     storage.setItem(SETTINGS_KEY, JSON.stringify({ v: 1, boardScale: 99 }));
     expect(loadSettings(storage)).toEqual({
       boardScale: MAX_BOARD_SCALE,
-      defaultDifficulty: 25,
+      defaultDifficulty: 0,
     });
   });
 
@@ -121,19 +140,19 @@ describe("display settings", () => {
     for (const raw of [
       "not json",
       "{}",
-      JSON.stringify({ v: 3, boardScale: 1.2 }),
+      JSON.stringify({ v: 99, boardScale: 1.2 }),
       JSON.stringify({ v: 1, boardScale: "big" }),
       JSON.stringify({ v: 1, boardScale: Number.NaN }),
       JSON.stringify(["array"]),
     ]) {
       expect(parseSettings(raw), raw).toEqual({
         boardScale: null,
-        defaultDifficulty: 25,
+        defaultDifficulty: 0,
       });
     }
     expect(parseSettings(null)).toEqual({
       boardScale: null,
-      defaultDifficulty: 25,
+      defaultDifficulty: 0,
     });
   });
 
@@ -149,7 +168,7 @@ describe("display settings", () => {
     };
     expect(loadSettings(broken)).toEqual({
       boardScale: null,
-      defaultDifficulty: 25,
+      defaultDifficulty: 0,
     });
     expect(() =>
       saveSettings({ boardScale: 1.2, defaultDifficulty: 50 }, broken),

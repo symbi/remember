@@ -89,7 +89,6 @@ import {
   poolCards,
 } from "./library";
 import {
-  clampBoardScale,
   DEFAULT_DIFFICULTY,
   loadSettings,
   saveSettings,
@@ -560,24 +559,6 @@ function buildGameScreen(playable: PlayableWord): void {
   hint.addEventListener("click", onHint);
   statusRow.append(lives, seg, hint);
 
-  const zoomRow = el("div", "zoom-row");
-  const zoomOut = el("button", "zoom-btn", "−");
-  zoomOut.setAttribute("aria-label", "zoom out board");
-  zoomOut.addEventListener("click", () =>
-    setBoardScale((displaySettings.boardScale ?? 1) - 0.1),
-  );
-  const zoomLabel = el("span", "zoom-label");
-  zoomLabel.id = "zoom-label";
-  const zoomIn = el("button", "zoom-btn", "+");
-  zoomIn.setAttribute("aria-label", "zoom in board");
-  zoomIn.addEventListener("click", () =>
-    setBoardScale((displaySettings.boardScale ?? 1) + 0.1),
-  );
-  const zoomReset = el("button", "zoom-btn zoom-reset", "Reset");
-  zoomReset.setAttribute("aria-label", "reset board size to auto");
-  zoomReset.addEventListener("click", () => setBoardScale(null));
-  zoomRow.append(zoomOut, zoomLabel, zoomIn, zoomReset);
-
   const wrap = el("div", "board-wrap");
   boardWrapEl = wrap;
   const frame = el("div", "board-frame");
@@ -592,10 +573,9 @@ function buildGameScreen(playable: PlayableWord): void {
   boardNoteEl = el("div", "board-note", "Preparing board…");
   wrap.append(frame, boardNoteEl);
 
-  app.append(topbar, divider, statusRow, zoomRow, wrap);
+  app.append(topbar, divider, statusRow, wrap);
 
   renderer = new BoardRenderer(canvas);
-  updateZoomLabel();
   canvas.addEventListener("pointerdown", onPointerDown);
   canvas.addEventListener("pointermove", onPointerMove);
   canvas.addEventListener("pointerup", onPointerUp);
@@ -1190,7 +1170,7 @@ function fitBoard(): void {
     containerWidth: boardWrapEl.clientWidth,
     cols,
     rows,
-    userScale: displaySettings.boardScale,
+    userScale: null,
   });
   renderer.resize(cssWidth, session.level);
   // The overlay lives inside the frame, so the frame must track the
@@ -1259,39 +1239,7 @@ function showSettings(): void {
   const valueRow = el("div", "difficulty-heading");
   valueRow.append(el("span", "difficulty-title", "Difficulty"), value);
   panel.append(valueRow, slider, labels);
-  panel.append(
-    el(
-      "p",
-      "settings-description",
-      "Board zoom remains available from the in-game zoom controls.",
-    ),
-  );
   app.append(panel);
-}
-
-function setBoardScale(scale: number | null): void {
-  displaySettings = {
-    ...displaySettings,
-    boardScale: scale === null ? null : clampBoardScale(scale),
-  };
-  saveSettings(displaySettings);
-  updateZoomLabel();
-  fitBoard();
-  // Keep the middle of a zoomed board in view after a zoom change.
-  if (boardWrapEl !== null && boardFrameEl !== null) {
-    const overflow = boardFrameEl.offsetWidth - boardWrapEl.clientWidth;
-    boardWrapEl.scrollLeft = Math.max(0, overflow / 2);
-  }
-  draw();
-}
-
-function updateZoomLabel(): void {
-  const label = document.querySelector<HTMLSpanElement>("#zoom-label");
-  if (label === null) return;
-  label.textContent =
-    displaySettings.boardScale === null
-      ? "Auto"
-      : `${Math.round(displaySettings.boardScale * 100)}%`;
 }
 
 function currentWord(): Word {

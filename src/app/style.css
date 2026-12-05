@@ -314,45 +314,6 @@ canvas#board {
   line-height: 1.5;
 }
 
-.zoom-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: fit-content;
-  max-width: 880px;
-  margin: 4px auto 0;
-  min-height: 32px;
-  padding: 4px 12px;
-  background: #fffdf7;
-  border: 1.5px solid #e4d5b8;
-  border-radius: 999px;
-  box-shadow: 0 2px 8px rgba(36, 16, 66, 0.05);
-}
-
-.zoom-btn {
-  border: none;
-  background: transparent;
-  color: var(--subtitle);
-  border-radius: 999px;
-  min-width: 34px;
-  height: 28px;
-  padding: 0 10px;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.zoom-reset {
-  font-size: 12px;
-}
-
-.zoom-label {
-  font-size: 13px;
-  color: var(--ink);
-  min-width: 44px;
-  text-align: center;
-}
 
 .word-progress {
   font-size: 12px;
