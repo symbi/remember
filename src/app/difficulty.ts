@@ -29,6 +29,47 @@ export const MAX_TARGET_ARROWS = 130;
 /** Generation attempt budget cap (bounds worst-case generation time). */
 export const MAX_GENERATION_ATTEMPTS = 20_000;
 
+/**
+ * The three difficulty tiers offered as buttons in the game. They
+ * are presets on the existing 0-100 scale, not new mechanics.
+ * Retuned 2026-12-05 (owner playtest: the old Hard at 100 was
+ * far too dense for anyone to use, and Medium sat too close to
+ * it): Hard is now the OLD Medium (50), and the new Medium (25)
+ * sits halfway between Easy (0) and Hard. Catalog-average target
+ * arrows: Easy 28 / Medium 40 / Hard 53 (was 28 / 53 / 66).
+ */
+export interface DifficultyTier {
+  id: "easy" | "medium" | "hard";
+  label: string;
+  value: number;
+}
+
+export const DIFFICULTY_TIERS: readonly DifficultyTier[] = [
+  { id: "easy", label: "Easy", value: 0 },
+  { id: "medium", label: "Medium", value: 25 },
+  { id: "hard", label: "Hard", value: 50 },
+];
+
+/** The tier nearest to an arbitrary stored difficulty value. */
+export function nearestDifficultyTier(value: number): DifficultyTier {
+  const d = clampDifficulty(value);
+  let best = DIFFICULTY_TIERS[1] as DifficultyTier; // Medium
+  let bestDiff = Number.POSITIVE_INFINITY;
+  for (const tier of DIFFICULTY_TIERS) {
+    const diff = Math.abs(tier.value - d);
+    // Ties resolve toward Medium, the default.
+    if (
+      diff < bestDiff ||
+      (diff === bestDiff &&
+        Math.abs(tier.value - 50) < Math.abs(best.value - 50))
+    ) {
+      best = tier;
+      bestDiff = diff;
+    }
+  }
+  return best;
+}
+
 /** Anchors from a word's variant arrow counts (any order, >= 1 value). */
 export function anchorsFromArrowCounts(counts: number[]): DifficultyAnchors {
   const sorted = [...counts].sort((a, b) => a - b);

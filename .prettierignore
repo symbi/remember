@@ -9,9 +9,11 @@ tasks
 data/raw
 data/words/*.json
 data/masks
+data/components
 data/levels
 public/glyphs
 public/levels
 public/masks
+public/components
 data/raw/tofugu-tree.json
 *.local.json

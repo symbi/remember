@@ -9,6 +9,8 @@ export const THEME = {
   arrow: "#241042",
   /** Dots left behind by cleared arrows. */
   dot: "#F08A24",
+  /** Fill for a completed character component (lights up the part). */
+  complete: "#2FA84F",
   /** Warning / hint highlight. */
   alert: "#E0245E",
   /** Page background. */

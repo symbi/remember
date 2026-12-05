@@ -16,7 +16,8 @@ import wordsData from "../../data/words/n5.json";
  * as a last-resort fallback when a word has no recorded file at all.
  *
  * Sound effects are synthesized with Web Audio (no files): a short sine
- * sweep for "fly", a low buzz for "wrong", a small arpeggio for "win".
+ * sweep for "fly", a low buzz for "wrong", a small arpeggio for "win",
+ * and a brief triangle tick for UI button "click"s.
  * Word audio and SFX are independent: SFX never stop a reading.
  *
  * The DOM factories are injectable so the behaviour is unit-testable
@@ -218,7 +219,11 @@ export class WebAudioPlayer implements AudioPlayer {
       void Promise.resolve(ctx.resume()).catch(() => undefined);
     }
     const t0 = ctx.currentTime;
-    if (name === "fly") {
+    if (name === "click") {
+      // Short, crisp button tick: quieter and briefer than the game
+      // sounds so it can fire on every tap without grating.
+      this.tone(ctx, 1250, 700, t0, 0.05, 0.07, "triangle");
+    } else if (name === "fly") {
       this.tone(ctx, 520, 880, t0, 0.14, 0.12);
     } else if (name === "wrong") {
       this.tone(ctx, 220, 150, t0, 0.18, 0.1, "square");
