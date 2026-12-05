@@ -1,10 +1,13 @@
 import { pointAt, type FlyPath } from "./arrow-path";
 
 /**
- * Kana fly-through label (visual prototype): when an arrow is
- * cleared, the word's kana reading appears ahead of the arrow, on
- * its exit ray, and the arrow flies through it. This module holds
- * the pure geometry and timing; the renderer only draws what it is
+ * Fly-through label: when an arrow is cleared, a label appears
+ * ahead of the arrow, on its exit ray, and the arrow flies
+ * through it. The label originally showed the word's kana
+ * reading; since 2026-12-05 (owner decision) it shows the
+ * word's English meaning instead, cycling through the senses
+ * (see sensesOf). This module holds the pure geometry, timing
+ * and sense-splitting; the renderer only draws what it is
  * given, and no game state is ever touched.
  *
  * The label anchor sits KANA_FRACTION of the way along the head's
@@ -103,3 +106,16 @@ export function kanaHalfWidth(text: string): number {
 }
 
 export const KANA_HALF_HEIGHT = 10;
+
+/**
+ * The senses of a stored English meaning: the catalog joins
+ * senses with "; " ("gloom; melancholy"). The fly-through
+ * label cycles through them, one sense per cleared arrow, so
+ * repeated clears teach every sense of the word.
+ */
+export function sensesOf(meaning: string): string[] {
+  return meaning
+    .split(";")
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+}

@@ -7,6 +7,7 @@ import {
   kanaLabelVisual,
   KANA_FADE_MS,
   KANA_FRACTION,
+  sensesOf,
 } from "../src/render/kana-label";
 import type { Arrow } from "../src/core/types";
 
@@ -175,5 +176,24 @@ describe("kanaLabelVisual", () => {
     expect(afterFlash?.opacity).toBe(1);
     const fading = kanaLabelVisual(gone - 100, born, contact, gone);
     expect(fading?.opacity).toBeLessThan(0.5);
+  });
+});
+
+describe("sensesOf (fly-through label meanings)", () => {
+  it("splits a multi-sense meaning on semicolons", () => {
+    expect(sensesOf("gloom; melancholy")).toEqual(["gloom", "melancholy"]);
+    expect(sensesOf("chic; style; purity; essence")).toEqual([
+      "chic",
+      "style",
+      "purity",
+      "essence",
+    ]);
+  });
+
+  it("keeps a single sense whole and drops empties", () => {
+    expect(sensesOf("monster")).toEqual(["monster"]);
+    expect(sensesOf("")).toEqual([]);
+    expect(sensesOf(" ; ")).toEqual([]);
+    expect(sensesOf("to eat;")).toEqual(["to eat"]);
   });
 });

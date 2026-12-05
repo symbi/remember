@@ -12,6 +12,7 @@ import {
   contactTimeFraction,
   kanaHalfWidth,
   kanaLabelSpot,
+  sensesOf,
   kanaLabelVisual,
   KANA_FADE_MS,
   KANA_HALF_HEIGHT,
@@ -237,6 +238,8 @@ interface ActiveKanaLabel {
   goneAt: number;
 }
 let kanaLabels: ActiveKanaLabel[] = [];
+/** Rotation cursor for the fly-through label's meaning senses. */
+let meaningCursor = 0;
 let kanaFrameId: number | null = null;
 const MAX_KANA_LABELS = 3;
 
@@ -647,6 +650,13 @@ async function loadGameLevel(): Promise<void> {
       attempt: 0,
       anchors: data.anchors,
       variants: data.variants,
+      units:
+        data.components === null
+          ? undefined
+          : unitsOf(data.components).map((u) => ({
+              char: u.char,
+              cells: [...u.cells],
+            })),
     });
     if (seq !== gameLoadSequence || outcome.status === "stale") return;
     if (outcome.status === "generated") {
@@ -680,6 +690,7 @@ function beginSession(level: Level, fallback: boolean): void {
       ? new Map()
       : assignArrowsToComponents(runUnits, level);
   runWatchers = runComponents === null ? [] : unitWatchers(runUnits, level);
+  meaningCursor = 0;
   session = createSession(level);
   sessionToken = newSessionToken();
   if (!gameStartRecorded) {
@@ -1344,31 +1355,39 @@ function currentKanaLabels(now: number): Array<{
 }
 
 /**
- * Spawn the kana label for a cleared arrow. The reading comes from
- * the word's stored data (the same string the topbar shows); an
- * empty reading spawns nothing rather than a guessed one. Purely
- * visual: it never touches the session, the rules or the save data.
+ * Spawn the fly-through label for a cleared arrow: the word's
+ * English meaning, one sense per clear, cycling through all
+ * senses in order (owner decision, 2026-12-05 — the label used
+ * to show the kana reading). The meaning comes from the word's
+ * stored data (the same string the topbar shows); a word with
+ * no sense spawns nothing rather than a guessed one. Purely
+ * visual: it never touches the session, the rules or the save
+ * data.
  */
-function spawnKanaLabel(
+function spawnMeaningLabel(
   arrow: Arrow,
   path: import("../render/arrow-path").FlyPath,
   durationMs: number,
-  reading: string,
+  meaning: string,
 ): void {
-  if (session === null || reading === "") return;
+  if (session === null) return;
+  const senses = sensesOf(meaning);
+  if (senses.length === 0) return;
+  const text = senses[meaningCursor % senses.length] as string;
   const now = performance.now();
   const spot = kanaLabelSpot(
     path,
     session.level.grid,
-    kanaHalfWidth(reading),
+    kanaHalfWidth(text),
     KANA_HALF_HEIGHT,
   );
   if (spot === null) return; // head too close to the exit edge: no label
+  meaningCursor++; // only labels actually shown advance the rotation
   const contactAt =
     now +
     contactTimeFraction(spot.contactAdvance, path.exitDistance) * durationMs;
   kanaLabels.push({
-    text: reading,
+    text,
     spot,
     bornAt: now,
     contactAt,
@@ -1703,9 +1722,10 @@ function handleArrowClick(arrow: Arrow): void {
       250,
       Math.min(900, (exit / FLY_SPEED_PX_PER_SEC) * 1000),
     );
-    // Kana prototype: the reading label appears ahead of the arrow,
-    // in step with the pronunciation audio played above.
-    if (path !== undefined) spawnKanaLabel(arrow, path, duration, word.reading);
+    // The meaning label appears ahead of the arrow, in step with
+    // the pronunciation audio played above.
+    if (path !== undefined)
+      spawnMeaningLabel(arrow, path, duration, word.meaning_en ?? "");
     animating = true;
     lifecycle.runAnimation(
       duration,

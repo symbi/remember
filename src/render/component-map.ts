@@ -1,3 +1,4 @@
+import { clearArrow, createState, isBlocked } from "../core/rules";
 import type { Arrow, Level } from "../core/types";
 
 /**
@@ -44,7 +45,7 @@ export interface WordComponents {
  */
 export function unitsOf(
   file: WordComponents,
-): ReadonlyArray<{ cells: number[] }> {
+): ReadonlyArray<{ char: string; cells: number[] }> {
   return file.strokes.length > 0 ? file.strokes : file.components;
 }
 
@@ -381,4 +382,58 @@ export function mainComponentMask(
     }
   }
   return keep;
+}
+
+/**
+ * Stroke-order score of a level: the fraction of its arrows the
+ * stroke-order greedy clears before stalling. The greedy plays
+ * only arrows whose stroke unit is unlocked (every earlier unit
+ * of the same character fully cleared); unassigned arrows are
+ * always playable. 1 means the board can be cleared strictly in
+ * stroke order — the property the ordered generator guarantees
+ * and the verified pipeline checks. Pure simulation on the
+ * core rules; used by generation gates and tests.
+ */
+export function strokeOrderScore(
+  units: readonly { char: string; cells: number[] }[],
+  level: Level,
+): number {
+  if (level.arrows.length === 0) return 1;
+  const assignment = assignArrowsToComponents(units, level);
+  const state = createState(level);
+  const aliveInUnit = units.map(() => 0);
+  for (const a of level.arrows) {
+    const u = assignment.get(a.id);
+    if (u !== undefined) aliveInUnit[u] = (aliveInUnit[u] ?? 0) + 1;
+  }
+  const groupStart: number[] = [];
+  units.forEach((u, i) => {
+    if (i === 0 || units[i - 1]?.char !== u.char) groupStart.push(i);
+  });
+  const unlocked = (u: number): boolean => {
+    let start = 0;
+    for (const g of groupStart) if (g <= u) start = g;
+    for (let i = start; i < u; i++) {
+      if ((aliveInUnit[i] ?? 0) > 0) return false;
+    }
+    return true;
+  };
+  let cleared = 0;
+  let remaining = level.arrows.length;
+  while (remaining > 0) {
+    let progressed = false;
+    for (const a of level.arrows) {
+      if (!state.alive.has(a.id)) continue;
+      const u = assignment.get(a.id);
+      if (u !== undefined && !unlocked(u)) continue;
+      if (isBlocked(state, a.id)) continue;
+      clearArrow(state, a.id);
+      if (u !== undefined) aliveInUnit[u] = (aliveInUnit[u] ?? 0) - 1;
+      remaining--;
+      cleared++;
+      progressed = true;
+    }
+    if (!progressed) break;
+  }
+  return cleared / level.arrows.length;
 }
