@@ -26,6 +26,102 @@ function kanjiVgStrokeCount(char: string): number {
   return (svg.match(/id="kvg:[0-9a-f]+-s\d+"/g) ?? []).length;
 }
 
+/**
+ * Expected colouring units for a character: the KanjiVG stroke
+ * count minus continuation merges. A path typed ㇁ (弯) is never
+ * the start of a stroke — when it begins within 1.0 units
+ * (109-space) of the previous path's end it is the same stroke
+ * band (the ear radical's 横折->弯). Recomputed here from the
+ * raw SVG with an independent mini path tracker (absolute
+ * endpoints through relative commands).
+ */
+function kanjiVgUnitCount(char: string): number {
+  const code = (char.codePointAt(0) ?? 0).toString(16).padStart(5, "0");
+  const svg = readFileSync(`data/components/raw/${code}.svg`, "utf8");
+  const paths: { type: string; start: Pt2; end: Pt2 }[] = [];
+  for (const m of svg.matchAll(
+    /<path id="kvg:[0-9a-f]+-s\d+"[^>]*?kvg:type="([^"]*)"[^>]*? d="([^"]*)"|<path id="kvg:[0-9a-f]+-s\d+"[^>]*? d="([^"]*)"/g,
+  )) {
+    const d = (m[2] ?? m[3]) as string;
+    paths.push({ type: m[1] ?? "", ...trackPath(d) });
+  }
+  let units = paths.length;
+  let prevEnd: Pt2 | null = null;
+  for (const p of paths) {
+    if (
+      prevEnd !== null &&
+      p.type === "㇁" &&
+      Math.hypot(p.start[0] - prevEnd[0], p.start[1] - prevEnd[1]) <= 1.0
+    ) {
+      units--;
+    }
+    prevEnd = p.end;
+  }
+  return units;
+}
+
+type Pt2 = readonly [number, number];
+
+/** Start and end points of an SVG path, following relative commands. */
+function trackPath(d: string): { start: Pt2; end: Pt2 } {
+  const tokens = d.match(/[A-Za-z]|-?\d+\.?\d*/g) ?? [];
+  let i = 0;
+  let cmd = "";
+  let cur: [number, number] = [0, 0];
+  let start: [number, number] = [0, 0];
+  const num = (): number => Number(tokens[i++]);
+  const pair = (rel: boolean): [number, number] => {
+    const x = num();
+    const y = num();
+    return rel ? [cur[0] + x, cur[1] + y] : [x, y];
+  };
+  while (i < tokens.length) {
+    const t = tokens[i] as string;
+    if (/[A-Za-z]/.test(t)) {
+      cmd = t;
+      i++;
+      if (cmd === "Z" || cmd === "z") {
+        cur = [...start];
+        continue;
+      }
+      if (cmd === "M" || cmd === "m") {
+        cur = pair(cmd === "m");
+        start = [...cur];
+        cmd = cmd === "m" ? "l" : "L";
+        continue;
+      }
+      if (cmd === "H" || cmd === "h") {
+        cur = [cmd === "h" ? cur[0] + num() : num(), cur[1]];
+        continue;
+      }
+      if (cmd === "V" || cmd === "v") {
+        cur = [cur[0], cmd === "v" ? cur[1] + num() : num()];
+        continue;
+      }
+      continue;
+    }
+    const rel = cmd === cmd.toLowerCase();
+    const group =
+      { c: 6, s: 4, q: 4, t: 2, l: 2, a: 7 }[cmd.toLowerCase()] ?? 2;
+    // Consume one group; the current point lands on the group's
+    // last coordinate pair (for A, the last two of seven).
+    let last: [number, number] = cur;
+    for (let k = 0; k < group; k++) {
+      const v = num();
+      if (cmd.toLowerCase() === "a") {
+        if (k === group - 2) last = rel ? [cur[0] + v, last[1]] : [v, last[1]];
+        if (k === group - 1) last = [last[0], rel ? cur[1] + v : v];
+      } else if (k % 2 === 0) {
+        last = [rel ? cur[0] + v : v, last[1]];
+      } else {
+        last = [last[0], rel ? cur[1] + v : v];
+      }
+    }
+    cur = last;
+  }
+  return { start, end: cur };
+}
+
 function inkOf(wordId: string): Set<number> {
   const mask = parseMaskFile(
     JSON.parse(readFileSync(`data/masks/${wordId}.json`, "utf8")),
@@ -77,14 +173,15 @@ describe("full-catalog stroke data (525 playable words)", () => {
       expectExactPartition(parsed.strokes, ink, `${wordId} strokes`);
       expectExactPartition(parsed.components, ink, `${wordId} components`);
 
-      // Every character is represented, with the full KanjiVG
-      // stroke count for that character.
+      // Every character is represented, with one unit per
+      // KanjiVG stroke, modulo continuation merges (see
+      // kanjiVgUnitCount).
       for (const char of [...text]) {
         const units = parsed.strokes.filter((s) => s.char === char);
         expect(
           units.length,
-          `${wordId}: ${char} stroke units == KanjiVG strokes`,
-        ).toBe(kanjiVgStrokeCount(char));
+          `${wordId}: ${char} stroke units == KanjiVG units`,
+        ).toBe(kanjiVgUnitCount(char));
       }
     });
   }
@@ -95,6 +192,33 @@ describe("full-catalog stroke data (525 playable words)", () => {
     );
     expect(parsed.strokes.filter((s) => s.char === "怒")).toHaveLength(9);
     expect(parsed.strokes.filter((s) => s.char === "り")).toHaveLength(2);
+  });
+
+  it("regression: 陰気 — the ear radical's fold+curve is ONE unit", () => {
+    const parsed = parseComponentsFile(
+      JSON.parse(readFileSync("data/components/n1-9033ded88e.json", "utf8")),
+    );
+    const yin = parsed.strokes.filter((s) => s.char === "陰");
+    // KanjiVG draws 陰 with 11 paths; s1 (横折) continues into
+    // s2 (弯) at the same point, so colouring units are 10.
+    expect(kanjiVgStrokeCount("陰")).toBe(11);
+    expect(yin).toHaveLength(10);
+    // The merged first unit spans the fold rows AND the curve
+    // rows (it is the whole connected band, not half of it).
+    const rows = (yin[0]?.cells ?? []).map((f) => Math.floor(f / 40));
+    expect(Math.min(...rows)).toBeLessThanOrEqual(11);
+    expect(Math.max(...rows)).toBeGreaterThanOrEqual(20);
+  });
+
+  it("regression: 泳 — 撇 and 捺 share a point but stay separate strokes", () => {
+    // 永's 撇 ends where 捺 begins, yet both are primary strokes
+    // in every standard: no merge. (KanjiVG 泳 = 8 paths, 8 units.)
+    expect(kanjiVgStrokeCount("泳")).toBe(8);
+    expect(kanjiVgUnitCount("泳")).toBe(8);
+    const parsed = parseComponentsFile(
+      JSON.parse(readFileSync("data/components/n5-0134.json", "utf8")),
+    );
+    expect(parsed.strokes.filter((s) => s.char === "泳")).toHaveLength(8);
   });
 
   it("regression: 々 is real KanjiVG data (3 strokes), not a gap", () => {

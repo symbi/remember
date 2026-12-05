@@ -203,6 +203,8 @@ function samplePath(d: string): Pt[] {
 
 interface KvgStroke {
   componentKey: string;
+  /** KanjiVG kvg:type of the path (e.g. ㇇, ㇁), "" when absent. */
+  type: string;
   points: Pt[];
 }
 interface KvgChar {
@@ -283,12 +285,48 @@ function parseKvg(svg: string): KvgChar {
       label = top.element ?? top.original ?? rootElement;
     }
     if (!labels.has(key)) labels.set(key, label);
-    strokes.push({ componentKey: key, points: samplePath(d) });
+    strokes.push({
+      componentKey: key,
+      type: attr(attrs, "kvg:type") ?? "",
+      points: samplePath(d),
+    });
   }
   if (!rootSeen || strokes.length === 0) {
     throw new Error("KanjiVG parse failed: no root group or no strokes");
   }
-  return { rootElement, labels, strokes };
+  // MERGE rule (owner feedback on 陰気, 2026-12-05): KanjiVG
+  // sometimes draws ONE connected stroke band as two consecutive
+  // paths — the ear radical's 横折 continues into a 弯 at the
+  // very same point (院/陰/階/険/隔/隠/降/響 s1->s2). A 弯 (㇁)
+  // path is never the start of a stroke in the stroke taxonomy:
+  // it is by definition the curved continuation of a fold. So
+  // when a ㇁ path starts within 1.0 units (109-space) of the
+  // previous path's end, in the same component, the two paths
+  // are ONE stroke for colouring — the band lights as a whole,
+  // never half-way. Endpoint neighbours that ARE separate
+  // strokes stay separate: 永's 撇->捺 share a point too, but
+  // both are primary strokes (verified by a full-catalog census:
+  // the only <=1.0 continuation pairs are the ㇁ cases plus
+  // 延 ㇇->㇇a and 泳 ㇒->㇏, both correctly unmerged).
+  const merged: KvgStroke[] = [];
+  for (const stroke of strokes) {
+    const prev = merged[merged.length - 1];
+    const first = stroke.points[0];
+    const last = prev?.points[prev.points.length - 1];
+    if (
+      prev !== undefined &&
+      stroke.type === "㇁" &&
+      prev.componentKey === stroke.componentKey &&
+      first !== undefined &&
+      last !== undefined &&
+      Math.hypot(first[0] - last[0], first[1] - last[1]) <= 1.0
+    ) {
+      prev.points = [...prev.points, ...stroke.points];
+    } else {
+      merged.push({ ...stroke, points: [...stroke.points] });
+    }
+  }
+  return { rootElement, labels, strokes: merged };
 }
 
 /* ---- mapping strokes onto mask cells ---- */
