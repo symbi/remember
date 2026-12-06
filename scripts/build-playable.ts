@@ -371,7 +371,6 @@ async function main(): Promise<void> {
     }
     if (audioReason !== null && !TTS_MODE)
       return { ...base, reason: audioReason };
-    const tts = audio === null;
 
     // --- mask gate ---
     const mask = buildMask(word.text);
@@ -500,6 +499,66 @@ async function main(): Promise<void> {
     }
     saveState();
     console.log(`== ${level}: playable ${playable}`);
+  }
+
+  // --- manifest self-repair ---
+  // The manifest is accumulated in memory and written only here, so
+  // a run that was interrupted before this point (and whose words
+  // were checkpointed by an earlier partial run) can leave playable
+  // recording words without a manifest entry. Rebuild any missing
+  // entry from the cached upstream file before writing, using the
+  // same construction as processWord.
+  {
+    let repaired = 0;
+    for (const r of Object.values(state)) {
+      if (r.status !== "playable" || r.tts) continue;
+      if (
+        manifest.wordAudio[r.wordId] !== undefined &&
+        manifest.assets[manifest.wordAudio[r.wordId] as string] !== undefined
+      ) {
+        continue;
+      }
+      const word = catalog.get(r.wordId) as CatalogWord;
+      const upstreamFile = byKey.get(`${word.text}\t${word.reading}`);
+      if (upstreamFile === undefined) continue;
+      const local = await downloadCached(upstreamFile);
+      const buf = readFileSync(local);
+      const historicalAsset = historicalWordAudio[word.id];
+      let voice: Voice;
+      let f0Hz: number | null = null;
+      let audioAssetId: string;
+      if (historicalAsset !== undefined) {
+        audioAssetId = historicalAsset;
+        voice = manifest.assets[historicalAsset]?.voice ?? "male";
+      } else {
+        f0Hz = medianF0Hz(local);
+        voice = "unknown";
+        audioAssetId = `tofugu-${word.text}-${word.reading}-${voice}`;
+      }
+      const existing = manifest.assets[audioAssetId];
+      manifest.assets[audioAssetId] = {
+        src: existing?.src ?? `words/${word.id}.mp3`,
+        voice,
+        source: "tofugu",
+        license: LICENSE,
+        upstreamFile,
+        ...(f0Hz !== null
+          ? { f0Hz: Math.round(f0Hz) }
+          : existing?.f0Hz !== undefined
+            ? { f0Hz: existing.f0Hz }
+            : {}),
+        durationSec: Math.round(probeDurationSec(local) * 1000) / 1000,
+        bytes: buf.length,
+        sha256: sha256(buf),
+      };
+      manifest.wordAudio[word.id] = audioAssetId;
+      if (!existsSync(`public/audio/words/${word.id}.mp3`)) {
+        writeFileSync(`public/audio/words/${word.id}.mp3`, buf);
+      }
+      repaired += 1;
+    }
+    if (repaired > 0)
+      console.log(`manifest repair: rebuilt ${repaired} entries`);
   }
 
   writeFileSync(

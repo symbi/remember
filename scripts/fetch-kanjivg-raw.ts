@@ -40,15 +40,14 @@ async function main(): Promise<void> {
   for (const ch of chars) {
     const code = (ch.codePointAt(0) ?? 0).toString(16).padStart(5, "0");
     const path = `${RAW_DIR}/${code}.svg`;
-    if (
-      existsSync(path) &&
-      pins[code] === statSync(path).size
-    ) {
+    if (existsSync(path) && pins[code] === statSync(path).size) {
       continue;
     }
     todo.push(code);
   }
-  console.log(`chars ${chars.size}, already pinned ${chars.size - todo.length}, to fetch ${todo.length}`);
+  console.log(
+    `chars ${chars.size}, already pinned ${chars.size - todo.length}, to fetch ${todo.length}`,
+  );
 
   let done = 0;
   const failures: string[] = [];
@@ -78,7 +77,9 @@ async function main(): Promise<void> {
     sorted[code] = pins[code] as number;
   }
   writeFileSync(PINS_PATH, `${JSON.stringify(sorted, null, 1)}\n`);
-  console.log(`pins total ${Object.keys(sorted).length}, fetched ${done}, failures ${failures.length}`);
+  console.log(
+    `pins total ${Object.keys(sorted).length}, fetched ${done}, failures ${failures.length}`,
+  );
   for (const f of failures.slice(0, 20)) console.log(`  FAIL ${f}`);
   if (failures.length > 0) process.exitCode = 1;
 }

@@ -172,8 +172,7 @@ function loadShard(wordId: string): Promise<ShardFile> {
   if (cached !== undefined) return cached;
   const promise = (async (): Promise<ShardFile> => {
     const res = await fetch(shardUrlForPosition(position));
-    if (!res.ok)
-      throw new Error(`word-data fetch ${res.status} for ${wordId}`);
+    if (!res.ok) throw new Error(`word-data fetch ${res.status} for ${wordId}`);
     return (await res.json()) as ShardFile;
   })();
   shardCache.set(shardIndex, promise);
@@ -243,8 +242,7 @@ export function loadComponents(wordId: string): Promise<WordComponents | null> {
   })();
   componentsCache.set(wordId, promise);
   void promise.catch(() => {
-    if (componentsCache.get(wordId) === promise)
-      componentsCache.delete(wordId);
+    if (componentsCache.get(wordId) === promise) componentsCache.delete(wordId);
   });
   return promise;
 }

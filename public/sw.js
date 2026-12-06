@@ -31,12 +31,7 @@ const FINGERPRINTED_ASSET = /^\/assets\/[^/]+-[A-Za-z0-9_-]{8}\.[^/]+$/;
 function isFingerprintedAsset(url) {
   return FINGERPRINTED_ASSET.test(url.pathname);
 }
-const OFFLINE_DATA_PREFIXES = [
-  "/word-data/",
-  "/glyphs/",
-  "/audio/",
-  "/icons/",
-];
+const OFFLINE_DATA_PREFIXES = ["/word-data/", "/glyphs/", "/audio/", "/icons/"];
 
 function matchesPrefix(url, prefixes) {
   return prefixes.some((prefix) => url.pathname.startsWith(prefix));

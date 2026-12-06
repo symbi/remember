@@ -5,6 +5,7 @@ import { generateLevel } from "../src/core/generator";
 import { replay } from "../src/core/solver";
 import type { Level, Word } from "../src/core/types";
 import { validateLevel } from "../src/core/validate";
+import { shardEntry } from "./word-data";
 
 /**
  * M5b playable-manifest integrity: every number in
@@ -18,13 +19,14 @@ interface PlayableEntry {
   text: string;
   reading: string;
   meaningEn: string;
-  audioAssetId: string;
-  voice: string;
+  audioAssetId: string | null;
+  audioSource: "recording" | "tts";
+  voice: string | null;
   mask: string;
   levelsFile: string;
   seeds: Array<{ seed: number; arrows: number }>;
   params: "default" | "compact";
-  verified: { audio: boolean; levels: boolean };
+  verified: { audio: boolean | "tts"; levels: boolean };
 }
 
 interface PlayableFile {
@@ -144,18 +146,40 @@ describe("playable manifest counts (M5b hard gate)", () => {
 });
 
 describe("playable audio integrity", () => {
-  it("every playable word resolves to a manifest asset", () => {
+  it("every recording word resolves to a manifest asset", () => {
     for (const entry of playable.words) {
+      if (entry.audioSource !== "recording") continue;
+      expect(entry.audioAssetId, entry.wordId).not.toBeNull();
       expect(manifest.wordAudio[entry.wordId], entry.wordId).toBe(
         entry.audioAssetId,
       );
-      expect(manifest.assets[entry.audioAssetId], entry.wordId).toBeDefined();
+      expect(
+        manifest.assets[entry.audioAssetId as string],
+        entry.wordId,
+      ).toBeDefined();
+      expect(entry.verified.audio, entry.wordId).toBe(true);
     }
+  });
+
+  it("every TTS word is honestly marked and has no manifest entry", () => {
+    let tts = 0;
+    for (const entry of playable.words) {
+      if (entry.audioSource !== "tts") continue;
+      tts += 1;
+      expect(entry.audioAssetId, entry.wordId).toBeNull();
+      expect(entry.voice, entry.wordId).toBeNull();
+      expect(entry.verified.audio, entry.wordId).toBe("tts");
+      expect(manifest.wordAudio[entry.wordId], entry.wordId).toBeUndefined();
+    }
+    expect(tts).toBeGreaterThan(0);
   });
 
   it("every used audio file matches its manifest bytes and sha256", () => {
     for (const entry of playable.words) {
-      const asset = manifest.assets[entry.audioAssetId] as ManifestEntry;
+      if (entry.audioSource !== "recording") continue;
+      const asset = manifest.assets[
+        entry.audioAssetId as string
+      ] as ManifestEntry;
       const path = `public/audio/${asset.src}`;
       const buf = readFileSync(path);
       expect(statSync(path).size, entry.wordId).toBe(asset.bytes);
@@ -196,7 +220,7 @@ describe("playable levels integrity", () => {
     it(`${level}: every playable level validates, replays and has >= 30 arrows`, () => {
       const entries = playable.words.filter((w) => w.level === level);
       for (const entry of entries) {
-        const maskRaw = JSON.parse(readFileSync(entry.mask, "utf8")) as {
+        const maskRaw = shardEntry(entry.wordId).mask as {
           wordId: string;
           cols: number;
           rows: number;
@@ -220,9 +244,7 @@ describe("playable levels integrity", () => {
         const maskFile = {
           mask: maskRaw.mask.map((row) => [...row].map((c) => c === "1")),
         };
-        const levels = JSON.parse(
-          readFileSync(`public/${entry.levelsFile}`, "utf8"),
-        ) as Level[];
+        const levels = shardEntry(entry.wordId).levels as Level[];
         expect(levels.length, entry.wordId).toBe(entry.seeds.length);
         const seedSet = new Set<number>();
         levels.forEach((lvl, i) => {
@@ -267,7 +289,7 @@ describe("playable levels integrity", () => {
       }
     }
     for (const entry of sample) {
-      const maskRaw2 = JSON.parse(readFileSync(entry.mask, "utf8")) as {
+      const maskRaw2 = shardEntry(entry.wordId).mask as {
         mask: string[];
       };
       const maskFile = {
@@ -280,9 +302,7 @@ describe("playable levels integrity", () => {
         lvl.wordId = entry.wordId;
         return lvl;
       });
-      const committed = JSON.parse(
-        readFileSync(`public/${entry.levelsFile}`, "utf8"),
-      ) as Level[];
+      const committed = shardEntry(entry.wordId).levels as Level[];
       expect(regenerated, entry.wordId).toEqual(committed);
     }
   }, 300_000);
