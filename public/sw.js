@@ -19,7 +19,7 @@
  *   other than the current versions. Caches belonging to anything
  *   else on this origin are never touched.
  */
-const SW_VERSION = "v3";
+const SW_VERSION = "v4";
 const SHELL_CACHE = `remember-shell-${SW_VERSION}`;
 const RUNTIME_CACHE = `remember-runtime-${SW_VERSION}`;
 const PRECACHE_URLS = ["/", "/manifest.webmanifest", "/icons/icon.svg"];
@@ -32,8 +32,7 @@ function isFingerprintedAsset(url) {
   return FINGERPRINTED_ASSET.test(url.pathname);
 }
 const OFFLINE_DATA_PREFIXES = [
-  "/levels/",
-  "/masks/",
+  "/word-data/",
   "/glyphs/",
   "/audio/",
   "/icons/",
