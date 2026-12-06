@@ -28,3 +28,11 @@ Muse 的 GitHub App 没有 `workflows` 权限，推送 `.github/workflows/ci.yml
 
 - 2026-11-29 17:02 JST：产品负责人称已重新认证，Muse 推此小提交触发 CI 重跑核验。
 - 2026-11-29 17:03 JST：重新认证后 Muse 触发重跑，push 与 pull_request 两次 CI 均为 success（runs 46240772832 / 46240777684）。Q-001 关闭：CI 文件已落位且 CI 跑绿，M0 验收项全部完成。
+
+## Q-00X（2026-12-06，Muse 于 PR #26 提出，请大脑/负责人确认）
+
+**AGENTS.md 硬性规则「读音靠预置音频文件，不要把 speechSynthesis 当作主方案」与 D-024 的冲突如何处理？**
+
+- 2026-12-06 产品负责人在对话中直接决定：录音库全量处理后，无录音的词用 TTS 合成补齐（决定已记入 docs/DECISIONS.md 的 D-024）。
+- PR #26 已按该决定实现（3,282 个 TTS 词，运行时朗读存储的假名读音，数据如实标注 audioSource: "tts"）。
+- Muse 无权自行修改规则文件，故 AGENTS.md 那一行未动。请确认：(a) 同步修订 AGENTS.md 该行（例如改为「录音优先；无录音词按 D-024 以 TTS 补齐」），还是 (b) 保留原文、仅以 D-024 作为例外记录？
