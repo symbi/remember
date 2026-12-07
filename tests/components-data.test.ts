@@ -2,13 +2,14 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseMaskFile } from "../src/app/data";
 import { parseComponentsFile } from "../src/render/component-map";
+import { shardEntry } from "./word-data";
 
 /**
  * FULL-CATALOG integrity guard for the per-stroke completion data
  * (scripts/build-components.ts). For EVERY playable word:
- *  - a components/strokes file exists in data/ and an identical
- *    copy in public/ (this is the guard that fails CI when a new
- *    word ships without stroke data);
+ *  - its word-data shard carries components/strokes data (this is
+ *    the guard that fails CI when a new word ships without stroke
+ *    data);
  *  - the strokes exactly partition the word's mask ink (every ink
  *    cell owned by exactly one stroke, no foreign cells);
  *  - the components exactly partition the ink too;
@@ -18,12 +19,17 @@ import { parseComponentsFile } from "../src/render/component-map";
  */
 const index = JSON.parse(
   readFileSync("data/words/playable-index.json", "utf8"),
-) as { words: Array<[string, string, string, string, string, string]> };
+) as { words: Array<[string, string, string, string, string, string | null]> };
 
+const strokeCountCache = new Map<string, number>();
 function kanjiVgStrokeCount(char: string): number {
+  const cached = strokeCountCache.get(char);
+  if (cached !== undefined) return cached;
   const code = (char.codePointAt(0) ?? 0).toString(16).padStart(5, "0");
   const svg = readFileSync(`data/components/raw/${code}.svg`, "utf8");
-  return (svg.match(/id="kvg:[0-9a-f]+-s\d+"/g) ?? []).length;
+  const n = (svg.match(/id="kvg:[0-9a-f]+-s\d+"/g) ?? []).length;
+  strokeCountCache.set(char, n);
+  return n;
 }
 
 /**
@@ -35,7 +41,10 @@ function kanjiVgStrokeCount(char: string): number {
  * raw SVG with an independent mini path tracker (absolute
  * endpoints through relative commands).
  */
+const unitCountCache = new Map<string, number>();
 function kanjiVgUnitCount(char: string): number {
+  const cached = unitCountCache.get(char);
+  if (cached !== undefined) return cached;
   const code = (char.codePointAt(0) ?? 0).toString(16).padStart(5, "0");
   const svg = readFileSync(`data/components/raw/${code}.svg`, "utf8");
   const paths: { type: string; start: Pt2; end: Pt2 }[] = [];
@@ -57,6 +66,7 @@ function kanjiVgUnitCount(char: string): number {
     }
     prevEnd = p.end;
   }
+  unitCountCache.set(char, units);
   return units;
 }
 
@@ -123,9 +133,7 @@ function trackPath(d: string): { start: Pt2; end: Pt2 } {
 }
 
 function inkOf(wordId: string): Set<number> {
-  const mask = parseMaskFile(
-    JSON.parse(readFileSync(`data/masks/${wordId}.json`, "utf8")),
-  );
+  const mask = parseMaskFile(shardEntry(wordId).mask);
   const ink = new Set<number>();
   mask.forEach((row, y) =>
     row.forEach((on, x) => {
@@ -152,20 +160,18 @@ function expectExactPartition(
   expect(seen.size, `${what}: covers all ink`).toBe(ink.size);
 }
 
-describe("full-catalog stroke data (525 playable words)", () => {
+describe("full-catalog stroke data (every playable word)", () => {
   it("the catalog really is the full playable set", () => {
-    expect(index.words.length).toBe(525);
+    const playable = JSON.parse(
+      readFileSync("data/words/playable.json", "utf8"),
+    ) as { total: number };
+    expect(index.words.length).toBe(playable.total);
+    expect(index.words.length).toBeGreaterThanOrEqual(6000);
   });
 
   for (const [wordId, , text] of index.words) {
     it(`${wordId} ${text}: complete stroke + component data`, () => {
-      const dataJson = readFileSync(`data/components/${wordId}.json`, "utf8");
-      const publicJson = readFileSync(
-        `public/components/${wordId}.json`,
-        "utf8",
-      );
-      expect(publicJson).toBe(dataJson);
-      const parsed = parseComponentsFile(JSON.parse(dataJson));
+      const parsed = parseComponentsFile(shardEntry(wordId).components);
       expect(parsed.wordId).toBe(wordId);
       expect(parsed.text).toBe(text);
 
@@ -176,9 +182,10 @@ describe("full-catalog stroke data (525 playable words)", () => {
       // Every stroke carries its KanjiVG centreline samples
       // (the renderer's colour-ownership seeds): a flat, even
       // list of finite coordinates inside the board.
-      const maskFile = JSON.parse(
-        readFileSync(`public/masks/${wordId}.json`, "utf8"),
-      ) as { cols: number; rows: number };
+      const maskFile = shardEntry(wordId).mask as {
+        cols: number;
+        rows: number;
+      };
       for (const s of parsed.strokes) {
         expect(s.samples, `${wordId}: stroke samples present`).toBeDefined();
         if (s.samples === undefined) continue;
@@ -194,31 +201,37 @@ describe("full-catalog stroke data (525 playable words)", () => {
         }
       }
 
-      // Every character is represented, with one unit per
-      // KanjiVG stroke, modulo continuation merges (see
-      // kanjiVgUnitCount).
+      // Every character occurrence is represented, with one unit
+      // per KanjiVG stroke, modulo continuation merges (see
+      // kanjiVgUnitCount). Strokes are emitted per occurrence in
+      // text order; adjacent identical characters merge into one
+      // visual run, so consume the flat stroke list occurrence by
+      // occurrence using the expected unit count per character.
+      let cursor = 0;
       for (const char of [...text]) {
-        const units = parsed.strokes.filter((s) => s.char === char);
-        expect(
-          units.length,
-          `${wordId}: ${char} stroke units == KanjiVG units`,
-        ).toBe(kanjiVgUnitCount(char));
+        const expected = kanjiVgUnitCount(char);
+        for (let k = 0; k < expected; k++) {
+          expect(
+            parsed.strokes[cursor + k]?.char,
+            `${wordId}: ${char} occurrence stroke ${k}`,
+          ).toBe(char);
+        }
+        cursor += expected;
       }
+      expect(cursor, `${wordId}: all strokes accounted for`).toBe(
+        parsed.strokes.length,
+      );
     });
   }
 
   it("regression: 怒り (n1-9b84f255df) — kanji + hiragana strokes", () => {
-    const parsed = parseComponentsFile(
-      JSON.parse(readFileSync("data/components/n1-9b84f255df.json", "utf8")),
-    );
+    const parsed = parseComponentsFile(shardEntry("n1-9b84f255df").components);
     expect(parsed.strokes.filter((s) => s.char === "怒")).toHaveLength(9);
     expect(parsed.strokes.filter((s) => s.char === "り")).toHaveLength(2);
   });
 
   it("regression: 陰気 — the ear radical's fold+curve is ONE unit", () => {
-    const parsed = parseComponentsFile(
-      JSON.parse(readFileSync("data/components/n1-9033ded88e.json", "utf8")),
-    );
+    const parsed = parseComponentsFile(shardEntry("n1-9033ded88e").components);
     const yin = parsed.strokes.filter((s) => s.char === "陰");
     // KanjiVG draws 陰 with 11 paths; s1 (横折) continues into
     // s2 (弯) at the same point, so colouring units are 10.
@@ -236,17 +249,13 @@ describe("full-catalog stroke data (525 playable words)", () => {
     // in every standard: no merge. (KanjiVG 泳 = 8 paths, 8 units.)
     expect(kanjiVgStrokeCount("泳")).toBe(8);
     expect(kanjiVgUnitCount("泳")).toBe(8);
-    const parsed = parseComponentsFile(
-      JSON.parse(readFileSync("data/components/n5-0134.json", "utf8")),
-    );
+    const parsed = parseComponentsFile(shardEntry("n5-0134").components);
     expect(parsed.strokes.filter((s) => s.char === "泳")).toHaveLength(8);
   });
 
   it("regression: 々 is real KanjiVG data (3 strokes), not a gap", () => {
     expect(kanjiVgStrokeCount("々")).toBe(3);
-    const parsed = parseComponentsFile(
-      JSON.parse(readFileSync("data/components/n2-121e30ca31.json", "utf8")),
-    );
+    const parsed = parseComponentsFile(shardEntry("n2-121e30ca31").components);
     expect(parsed.strokes.filter((s) => s.char === "々")).toHaveLength(3);
   });
 });

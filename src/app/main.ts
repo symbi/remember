@@ -1113,7 +1113,7 @@ function showAbout(): void {
     ],
     [
       "Pronunciation",
-      "Tofugu / WaniKani recordings (CC BY-SA 4.0), voices Kenichi and Kyoko. Credit: Tofugu, WaniKani",
+      "Tofugu / WaniKani recordings (CC BY-SA 4.0), voices Kenichi and Kyoko. Credit: Tofugu, WaniKani. Words without a recording are spoken by your device's Japanese text-to-speech.",
       "https://creativecommons.org/licenses/by-sa/4.0/",
     ],
     ["Kanji glyphs", "Noto Sans JP (SIL Open Font License 1.1)"],

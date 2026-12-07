@@ -90,8 +90,7 @@ describe("service worker strategy", () => {
   });
 
   it("refreshes word data online and uses cached data only as an offline fallback", () => {
-    expect(sw).toContain('"/levels/"');
-    expect(sw).toContain('"/masks/"');
+    expect(sw).toContain('"/word-data/"');
     expect(sw).toContain('"/glyphs/"');
     expect(sw).toContain('"/audio/"');
     expect(sw).toContain("matchesPrefix(url, OFFLINE_DATA_PREFIXES)");
