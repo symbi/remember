@@ -52,7 +52,16 @@ const TEST_IDS = [0, 1, 2, 3, 4, 5, 6, 7].map(
   (i) => indexWords[Math.floor((i * indexWords.length) / 8)]?.[0] as string,
 );
 
-const LEVELS_PAYLOAD = [{ wordId: "x", seed: 1, arrows: [], solution: [] }];
+const LEVELS_PAYLOAD = [["x", 1, "40,36,9", "0,0:1,0", "0"]];
+const LEVELS_DECODED = [
+  {
+    wordId: "x",
+    seed: 1,
+    grid: { cols: 40, rows: 36, cell: 9 },
+    arrows: [{ id: 0, cells: [[0, 0]], dir: [1, 0] }],
+    solution: [0],
+  },
+];
 const MASK_PAYLOAD = { mask: ["10", "01"] };
 const MASK_PARSED = [
   [true, false],
@@ -83,11 +92,11 @@ describe("loadLevels cache", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     // The failure must not be cached: this call fetches again.
-    await expect(loadLevels(id)).resolves.toEqual(LEVELS_PAYLOAD);
+    await expect(loadLevels(id)).resolves.toEqual(LEVELS_DECODED);
     expect(fetchMock).toHaveBeenCalledTimes(2);
 
     // The success IS cached: no further fetch.
-    await expect(loadLevels(id)).resolves.toEqual(LEVELS_PAYLOAD);
+    await expect(loadLevels(id)).resolves.toEqual(LEVELS_DECODED);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
@@ -102,7 +111,7 @@ describe("loadLevels cache", () => {
     });
 
     await expect(loadLevels(id)).rejects.toThrow("offline");
-    await expect(loadLevels(id)).resolves.toEqual(LEVELS_PAYLOAD);
+    await expect(loadLevels(id)).resolves.toEqual(LEVELS_DECODED);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
@@ -113,8 +122,8 @@ describe("loadLevels cache", () => {
     );
 
     const [a, b] = await Promise.all([loadLevels(id), loadLevels(id)]);
-    expect(a).toEqual(LEVELS_PAYLOAD);
-    expect(b).toEqual(LEVELS_PAYLOAD);
+    expect(a).toEqual(LEVELS_DECODED);
+    expect(b).toEqual(LEVELS_DECODED);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
@@ -138,10 +147,10 @@ describe("loadLevels cache", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
 
     resolveSecond?.(okJson(SHARD_PAYLOAD));
-    await expect(pending).resolves.toEqual(LEVELS_PAYLOAD);
+    await expect(pending).resolves.toEqual(LEVELS_DECODED);
 
     // The replacement survived: further calls hit the cache, not fetch.
-    await expect(loadLevels(id)).resolves.toEqual(LEVELS_PAYLOAD);
+    await expect(loadLevels(id)).resolves.toEqual(LEVELS_DECODED);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

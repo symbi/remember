@@ -1,4 +1,4 @@
-import type { Level, Word } from "../core/types";
+import type { Arrow, Cell, Dir, Level, Word } from "../core/types";
 import {
   parseComponentsFile,
   type WordComponents,
@@ -154,8 +154,49 @@ export function shardUrlForPosition(position: number): string {
 
 interface WordDataEntry {
   mask: unknown;
-  levels: Level[];
+  levels: unknown;
   components: unknown;
+}
+
+/**
+ * Decode the compact shard level form produced by
+ * scripts/pack-word-data.ts: [wordId, seed, "cols,rows,cell",
+ * "x,y,...:dx,dy;...", "solution,..."] per level. The canonical
+ * per-word level files keep the full Level JSON; only the deployed
+ * shards use this encoding.
+ */
+export function decodeShardLevels(raw: unknown): Level[] {
+  const levels = raw as Array<[string, number, string, string, string]>;
+  return levels.map(([wordId, seed, gridRaw, arrowsRaw, solutionRaw]) => {
+    const [cols, rows, cell] = gridRaw.split(",").map((v) => Number(v));
+    const arrows: Arrow[] =
+      arrowsRaw === ""
+        ? []
+        : arrowsRaw.split(";").map((arrowRaw, id) => {
+            const [cellsRaw, dirRaw] = arrowRaw.split(":");
+            const nums = (cellsRaw as string).split(",").map((v) => Number(v));
+            const cells: Cell[] = [];
+            for (let i = 0; i + 1 < nums.length; i += 2) {
+              cells.push([nums[i] as number, nums[i + 1] as number]);
+            }
+            const [dx, dy] = (dirRaw as string)
+              .split(",")
+              .map((v) => Number(v));
+            return { id, cells, dir: [dx, dy] as Dir };
+          });
+    return {
+      wordId,
+      grid: {
+        cols: cols as number,
+        rows: rows as number,
+        cell: cell as number,
+      },
+      seed,
+      arrows,
+      solution:
+        solutionRaw === "" ? [] : solutionRaw.split(",").map((v) => Number(v)),
+    };
+  });
 }
 interface ShardFile {
   words: Record<string, WordDataEntry>;
@@ -204,7 +245,7 @@ export function loadLevels(wordId: string): Promise<Level[]> {
   const cached = levelsCache.get(wordId);
   if (cached !== undefined) return cached;
   const promise = (async (): Promise<Level[]> => {
-    return (await loadWordEntry(wordId)).levels;
+    return decodeShardLevels((await loadWordEntry(wordId)).levels);
   })();
   levelsCache.set(wordId, promise);
   void promise.catch(() => {

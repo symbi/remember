@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { replay } from "../src/core/solver";
+import { decodeShardLevels } from "../src/app/data";
 import { shardEntry } from "./word-data";
 import { validateLevel } from "../src/core/validate";
-import type { Level, Word } from "../src/core/types";
+import type { Word } from "../src/core/types";
 
 const words = JSON.parse(readFileSync("data/words/n5.json", "utf8")) as Word[];
 const candidateIds = JSON.parse(
@@ -48,7 +49,7 @@ describe("candidate levels", () => {
   it("every candidate has 3 levels, all valid, solvable, >= 30 arrows", () => {
     for (const id of candidateIds) {
       const mask = decodeMask(shardEntry(id).mask as MaskFile);
-      const levels = shardEntry(id).levels as Level[];
+      const levels = decodeShardLevels(shardEntry(id).levels);
       expect(levels.length, `${id} has 3 levels`).toBe(3);
       levels.forEach((level, i) => {
         expect(level.wordId).toBe(id);

@@ -3,8 +3,9 @@ import { readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { generateLevel } from "../src/core/generator";
 import { replay } from "../src/core/solver";
-import type { Level, Word } from "../src/core/types";
+import type { Word } from "../src/core/types";
 import { validateLevel } from "../src/core/validate";
+import { decodeShardLevels } from "../src/app/data";
 import { shardEntry } from "./word-data";
 
 /**
@@ -244,7 +245,7 @@ describe("playable levels integrity", () => {
         const maskFile = {
           mask: maskRaw.mask.map((row) => [...row].map((c) => c === "1")),
         };
-        const levels = shardEntry(entry.wordId).levels as Level[];
+        const levels = decodeShardLevels(shardEntry(entry.wordId).levels);
         expect(levels.length, entry.wordId).toBe(entry.seeds.length);
         const seedSet = new Set<number>();
         levels.forEach((lvl, i) => {
@@ -302,7 +303,7 @@ describe("playable levels integrity", () => {
         lvl.wordId = entry.wordId;
         return lvl;
       });
-      const committed = shardEntry(entry.wordId).levels as Level[];
+      const committed = decodeShardLevels(shardEntry(entry.wordId).levels);
       expect(regenerated, entry.wordId).toEqual(committed);
     }
   }, 300_000);

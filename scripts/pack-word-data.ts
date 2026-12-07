@@ -10,8 +10,20 @@
  *
  * Each shard holds WORDS_PER_SHARD consecutive words in
  * playable-manifest order (the same order as the runtime index), as
- * { words: { [wordId]: { mask, levels, components } } } with the
- * per-word payloads embedded verbatim.
+ * { words: { [wordId]: { mask, levels, components } } }.
+ *
+ * Deployment-only transforms: each stroke's centreline samples
+ * are decimated (every second point kept, endpoints always kept)
+ * in the shard copy. The canonical data/components files keep the
+ * full-resolution samples; the renderer's ownership field only
+ * needs ~1-cell sample spacing, and the full set at full density
+ * made the deployment payload too large for the build pipeline.
+ * Levels are stored in a compact tuple form
+ * [wordId, seed, "cols,rows,cell", arrows, solution] where arrows
+ * is "x,y,x,y:dx,dy;..." (arrow ids are their positions, verified
+ * here) and solution is "0,1,2,...". src/app/data.ts exports the
+ * decoder (decodeShardLevels); the canonical level JSON files are
+ * not modified.
  *
  * Inputs are the per-word artifacts produced by build-playable.ts
  * (data/masks/<id>.json, public/levels/<id>.json — build staging,
@@ -41,6 +53,72 @@ function readJson(path: string): unknown {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
+interface ComponentsPayload {
+  strokes: Array<{ samples?: number[] }>;
+  [key: string]: unknown;
+}
+
+/** Keep points 0, 2, 4, ... and always the final point. */
+function decimateSamples(samples: number[]): number[] {
+  const points = samples.length / 2;
+  if (points <= 2) return samples;
+  const out: number[] = [];
+  for (let p = 0; p < points; p += 2) {
+    out.push(samples[p * 2] as number, samples[p * 2 + 1] as number);
+  }
+  if ((points - 1) % 2 !== 0) {
+    out.push(
+      samples[samples.length - 2] as number,
+      samples[samples.length - 1] as number,
+    );
+  }
+  return out;
+}
+
+interface LevelPayload {
+  wordId: string;
+  grid: { cols: number; rows: number; cell: number };
+  seed: number;
+  arrows: Array<{
+    id: number;
+    cells: Array<[number, number]>;
+    dir: [number, number];
+  }>;
+  solution: number[];
+}
+
+function encodeLevels(raw: unknown, wordId: string): unknown {
+  const levels = raw as LevelPayload[];
+  return levels.map((lvl) => {
+    const arrows = lvl.arrows.map((a, i) => {
+      if (a.id !== i) {
+        throw new Error(
+          `${wordId}: level seed ${lvl.seed} arrow id ${a.id} != position ${i}`,
+        );
+      }
+      const flat = a.cells.map((c) => `${c[0]},${c[1]}`).join(",");
+      return `${flat}:${a.dir[0]},${a.dir[1]}`;
+    });
+    return [
+      lvl.wordId,
+      lvl.seed,
+      `${lvl.grid.cols},${lvl.grid.rows},${lvl.grid.cell}`,
+      arrows.join(";"),
+      lvl.solution.join(","),
+    ];
+  });
+}
+
+function decimateComponents(raw: unknown): unknown {
+  const parsed = raw as ComponentsPayload;
+  for (const stroke of parsed.strokes) {
+    if (stroke.samples !== undefined) {
+      stroke.samples = decimateSamples(stroke.samples);
+    }
+  }
+  return parsed;
+}
+
 function main(): void {
   const playable = JSON.parse(
     readFileSync("data/words/playable.json", "utf8"),
@@ -60,8 +138,8 @@ function main(): void {
     for (const id of group) {
       words[id] = {
         mask: readJson(`data/masks/${id}.json`),
-        levels: readJson(`public/levels/${id}.json`),
-        components: readJson(`data/components/${id}.json`),
+        levels: encodeLevels(readJson(`public/levels/${id}.json`), id),
+        components: decimateComponents(readJson(`data/components/${id}.json`)),
       };
     }
     const name = `shard-${String(shards).padStart(4, "0")}.json`;
