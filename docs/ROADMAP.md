@@ -24,6 +24,8 @@ Principles:
 | M6 | English UI + minimal UX | Translate all player-facing UI to English; remove unnecessary explanatory copy and redundant information; simplify hierarchy and flows; preserve all existing features and data | **Completed / merged (PR #16)** |
 | M7 | Core gameplay and release readiness | Audit real gameplay across all five levels; verify level/seed variety, audio behavior, save continuity, responsive behavior, production deployment, and Android Chrome / iOS Safari device checks | **Completed / merged (PR #19)** |
 | I18 | Adjustable arrow difficulty (Issue #18) | Pre-game setup screen with a continuous 0–100 difficulty slider; deterministic runtime generation (generate → validate → solver replay) in a Web Worker with verified fallback; global default difficulty in settings; KanjiVG stroke-order audit as a separate sub-phase (no integration until verified) | **Current phase** |
+| P6 | Responsive mobile web + installable PWA | Make the existing web game work well on phone screens; add manifest/icons/install experience and carefully scoped offline/cache behavior. Keep one shared TypeScript/Web codebase. | **Approved; implement immediately after I18 merges (separate PR)** |
+| P2 | Local-first Custom Vocabulary | Import TXT/CSV/JSON and export portable user-owned lists; keep custom vocabulary separate from JLPT catalog and existing progress. No mandatory account/cloud. | **Planned; separate task** |
 | M8 | Game-world visual redesign | Explore a world map, themed regions for N5–N1, level paths/unlocks, visual rewards, and richer celebration. Design and prototype before committing to a large implementation | **Later; deliberately deferred** |
 
 ## M6 delivery definition
@@ -61,7 +63,7 @@ M8 is intentionally not specified as a final UI yet. Complete M7 first, then use
 - M5b baseline: 105 playable words per JLPT reference level, 525 total; M7 must recompute this from the repository assets.
 - M5c: merged in PR #14; game library, daily challenge, post-clear choice, achievements, and v1→v2 save migration.
 - M6: merged in PR #16; English-first minimal UI.
-- The app uses local browser storage; cross-device/cloud sync is not currently part of the plan.
+- The app uses local browser storage. Personal vocabulary is planned as local-first and portable through import/export (TXT/CSV/JSON); cross-device cloud sync is optional, not required.
 - Outstanding release checks: production verification and real-device audio checks. See `docs/STATUS.md`.
 
 
@@ -76,3 +78,14 @@ The durable idea register is `docs/PRODUCT-IDEAS.md`. These items are intentiona
 5. **Future farming mode:** preserve the idea of planting/growing vegetables by completing authentic character strokes in correct order, with pronunciation feedback. This is a separate game mode and is gated on a verified stroke-data-to-board mapping and ordered interaction prototype; never infer real stroke order from generated arrows or glyph masks.
 
 **Recommended sequence:** I18 → vocabulary readability → Custom Vocabulary → image-provider research/decision → M8 prototype → farming-mode technical prototype (research may happen earlier, but no production implementation before the stroke-order gate). No item above is silently included in I18.
+
+
+## Mobile, PWA, and personal-data direction
+
+- **Immediate sequence:** finish/review I18 first; then implement P6 as a dedicated responsive mobile web + installable PWA task. The product owner has approved this as the next implementation; it must remain a separate PR from I18.
+- **PWA meaning:** a Progressive Web App is still a web application built with HTML/CSS/JavaScript/TypeScript. A web manifest, suitable icons, HTTPS, and (where appropriate) a service worker let supported browsers offer home-screen installation, app-like launch behavior, and selected caching/offline capabilities. It is not a programming language and does not automatically make every feature offline-capable.
+- **Personal vocabulary:** local-first by default. Users should be able to import files from their phone/computer and export portable backups (TXT/CSV/JSON), then transfer them themselves by Files, email, or another service. Do not require registration or cloud storage.
+- **Cloud:** optional future capability only when justified by automatic multi-device sync, social features, or another concrete benefit. Any upload of personal vocabulary requires a separate explicit product decision and transparent user control.
+- **Distribution decision:** PWA is the chosen initial mobile product, not merely a prototype or temporary demo. Do not build separate Android/iOS apps now. Capacitor is an optional future packaging bridge only if a concrete PWA limitation appears; native store distribution is conditional, not a roadmap commitment.
+- **Social features:** leaderboards, friend activity, and messaging remain future separate product work; evaluate privacy, moderation, and server-side integrity independently.
+- PWA implementation scope and acceptance criteria: `tasks/PWA-mobile-web.md`. Local-first personal-data principles and future custom vocabulary scope: `tasks/mobile-pwa-local-first.md`.
