@@ -6,6 +6,7 @@ import {
   completedComponentIndices,
   completedUnitIndices,
   assignInkPixels,
+  computeOwnerMap,
   mainComponentMask,
   unitWatchers,
   unitsOf,
@@ -208,6 +209,129 @@ describe("assignInkPixels (anti-overflow pixel ownership)", () => {
     expect(owners[3 * 5 + 4]).toBe(-1);
     const diag = raster(["X..", ".Y."], { "0,0": 0 });
     expect(diag.owners[1 * 3 + 1]).toBe(-1);
+  });
+});
+
+describe("computeOwnerMap (centreline corridor + ink-component candidacy)", () => {
+  // 40x36 board at 10px per cell.
+  const W = 400;
+  const H = 360;
+  const GRID = { cols: 40, rows: 36 };
+  const inkOf = (rects: Array<[number, number, number, number]>) => {
+    const ink = new Uint8Array(W * H);
+    for (const [x0, y0, x1, y1] of rects) {
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) ink[y * W + x] = 1;
+      }
+    }
+    return ink;
+  };
+  const hLine = (yCells: number, x0: number, x1: number): number[] => {
+    const pts: number[] = [];
+    for (let x = x0; x <= x1; x += 0.5) pts.push(x, yCells);
+    return pts;
+  };
+  const vLine = (xCells: number, y0: number, y1: number): number[] => {
+    const pts: number[] = [];
+    for (let y = y0; y <= y1; y += 0.5) pts.push(xCells, y);
+    return pts;
+  };
+
+  it("a completed band paints whole: no wedge stolen across a gap (戸)", () => {
+    // Top band (stroke 0, centreline near its top edge) and a
+    // lower band (stroke 1) separated by a background gap. The
+    // top band's bottom-right corner is nearer stroke 1's
+    // centreline than stroke 0's — nearest-centreline alone
+    // left it purple in the completed top stroke.
+    const ink = inkOf([
+      [60, 40, 339, 79],
+      [90, 100, 329, 129],
+    ]);
+    const owners = computeOwnerMap(
+      W,
+      H,
+      ink,
+      [[], []],
+      [hLine(4.2, 10, 34), hLine(10.5, 11, 33)],
+      GRID,
+    );
+    for (let y = 40; y <= 79; y++) {
+      for (let x = 60; x <= 339; x++) {
+        expect(owners[y * W + x]).toBe(0);
+      }
+    }
+    for (let y = 100; y <= 129; y++) {
+      for (let x = 90; x <= 329; x++) {
+        expect(owners[y * W + x]).toBe(1);
+      }
+    }
+  });
+
+  it("junctions keep corridor ownership: earliest stroke takes the crossing", () => {
+    // Plus shape: horizontal stroke 0 crossed by vertical 1,
+    // one ink component, both centrelines inside it.
+    const ink = inkOf([
+      [60, 170, 339, 189],
+      [190, 40, 209, 319],
+    ]);
+    const owners = computeOwnerMap(
+      W,
+      H,
+      ink,
+      [[], []],
+      [hLine(18, 6, 34), vLine(20, 4, 32)],
+      GRID,
+    );
+    expect(owners[180 * W + 200]).toBe(0); // crossing centre
+    expect(owners[180 * W + 80]).toBe(0); // horizontal arm
+    expect(owners[60 * W + 200]).toBe(1); // vertical arm
+    expect(owners[300 * W + 200]).toBe(1);
+  });
+
+  it("an orphan ink component falls back to nearest centreline", () => {
+    const ink = inkOf([
+      [60, 40, 339, 79],
+      [350, 300, 359, 309],
+    ]);
+    const owners = computeOwnerMap(
+      W,
+      H,
+      ink,
+      [[], []],
+      [hLine(4.2, 10, 34), hLine(30, 11, 33)],
+      GRID,
+    );
+    // Stroke 1's samples sit on no ink, so it stays a candidate
+    // everywhere and the orphan speck (nearer its line) is its.
+    expect(owners[305 * W + 355]).toBe(1);
+    expect(owners[50 * W + 100]).toBe(0);
+  });
+
+  it("a component no centreline enters is never left unowned (呼)", () => {
+    // Two bands with their own strokes, plus a disconnected
+    // diagonal speck no centreline enters, plus a third unit
+    // whose samples miss all ink (far away). The speck must
+    // fall back to nearest-centreline ownership, not stay
+    // unowned because only the far-away unit was a candidate.
+    const ink = inkOf([
+      [60, 40, 339, 79],
+      [90, 200, 329, 229],
+      [300, 85, 339, 114],
+    ]);
+    const owners = computeOwnerMap(
+      W,
+      H,
+      ink,
+      [[], [], []],
+      [hLine(4.2, 10, 34), hLine(21.5, 11, 33), hLine(34, 35, 39)],
+      GRID,
+    );
+    expect(owners[100 * W + 320]).toBeGreaterThanOrEqual(0);
+    for (let y = 85; y <= 114; y++) {
+      for (let x = 300; x <= 339; x++) {
+        expect(owners[y * W + x]).toBeGreaterThanOrEqual(0);
+      }
+    }
   });
 });
 

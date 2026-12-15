@@ -1,6 +1,6 @@
 import type { Arrow, Level } from "../core/types";
 import { bodyPolyline, buildFlyPath, type FlyPath } from "./arrow-path";
-import { assignInkPixels } from "./component-map";
+import { computeOwnerMap } from "./component-map";
 import { KANA_FONT_PX, KANA_HALF_HEIGHT } from "./kana-label";
 import { THEME } from "./theme";
 
@@ -31,9 +31,9 @@ export interface DrawOptions {
     | undefined;
   /**
    * Completed stroke units to recolour. The renderer assigns
-   * every glyph pixel to a unit (pixel-level BFS through the
-   * glyph's own ink, seeded by the units' cells — see
-   * assignInkPixels) and recolors only the completed units'
+   * every glyph pixel to a unit (centreline-corridor ownership
+   * restricted to ink components the unit's centreline enters —
+   * see computeOwnerMap) and recolors only the completed units'
    * pixels, so colour covers a finished stroke completely but
    * never overflows onto a neighbouring stroke. `signature`
    * identifies the completed set and `partition` the word's unit
@@ -364,26 +364,10 @@ export class BoardRenderer {
 
   /**
    * Per-pixel unit ownership for the current glyph and unit
-   * partition (cached per partition). Ownership follows the
-   * strokes' KanjiVG centrelines with a corridor rule (owner
-   * reports on 器 and 運命, 2026-12-05):
-   *
-   * - Every ink pixel measures its distance to every unit's
-   *   centreline samples. A pixel lying inside a unit's band
-   *   corridor (within ~1.2 cells of its centreline) belongs
-   *   to the EARLIEST such unit: a junction or crossing square
-   *   is part of the band of the stroke that was written
-   *   first, so a completed stroke always paints SOLID — a
-   *   later stroke crossing it cannot punch a purple hole in
-   *   its band, and a stroke ending at a junction (a 口's
-   *   横折) takes the corner square with it.
-   * - A pixel inside no corridor belongs to its nearest
-   *   centreline's unit.
-   * - Ink no sample comes near (deep junction interiors) is
-   *   filled from the nearest owned ink (assignInkPixels).
-   *
-   * Units without centreline samples contribute their cell
-   * centres as pseudo-samples.
+   * partition (cached per partition). The ownership rules —
+   * centreline corridor, earliest unit at junctions, and the
+   * ink-component candidacy that keeps a completed band whole
+   * (戸 wedge, 2026-12-15) — live in computeOwnerMap.
    */
   private ownerMapFor(
     completed: {
@@ -406,115 +390,20 @@ export class BoardRenderer {
     if (sctx === null) return null;
     sctx.drawImage(this.glyph, 0, 0);
     const data = sctx.getImageData(0, 0, width, height).data;
-    const cellW = width / grid.cols;
-    const cellH = height / grid.rows;
     const ink = new Uint8Array(width * height);
     for (let i = 0; i < width * height; i++) {
       if ((data[i * 4 + 3] as number) >= 32) ink[i] = 1;
     }
-    // Sample points (glyph px) per unit, bucketed by board
-    // cell for neighbourhood search.
-    const bucket = Math.max(4, Math.floor(Math.min(cellW, cellH)));
-    const bw = Math.ceil(width / bucket);
-    const bh = Math.ceil(height / bucket);
-    const buckets = new Map<number, number[]>();
-    const pxs: number[] = [];
-    const pys: number[] = [];
-    const pus: number[] = [];
-    const addPoint = (x: number, y: number, unit: number): void => {
-      const idx = pxs.length;
-      pxs.push(x);
-      pys.push(y);
-      pus.push(unit);
-      const key =
-        Math.min(bh - 1, Math.floor(y / bucket)) * bw +
-        Math.min(bw - 1, Math.floor(x / bucket));
-      const list = buckets.get(key);
-      if (list === undefined) buckets.set(key, [idx]);
-      else list.push(idx);
-    };
-    completed.units.forEach((cells, unit) => {
-      const samples = completed.samples?.[unit];
-      if (samples !== undefined && samples.length >= 2) {
-        for (let p = 0; p + 1 < samples.length; p += 2) {
-          addPoint(
-            ((samples[p] as number) / grid.cols) * width,
-            ((samples[p + 1] as number) / grid.rows) * height,
-            unit,
-          );
-        }
-      } else {
-        for (const f of cells) {
-          addPoint(
-            ((f % grid.cols) + 0.5) * cellW,
-            (Math.floor(f / grid.cols) + 0.5) * cellH,
-            unit,
-          );
-        }
-      }
-    });
-    const halfThick = 1.2 * Math.min(cellW, cellH);
-    const half2 = halfThick * halfThick;
-    const owners = new Int32Array(width * height).fill(-1);
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const i = y * width + x;
-        if (ink[i] !== 1) continue;
-        const bx = Math.floor(x / bucket);
-        const by = Math.floor(y / bucket);
-        let bestD2 = Infinity;
-        let bestUnit = -1;
-        let corridorUnit = -1;
-        // Expanding bucket rings; a sample in ring r is at
-        // least (r - 1) * bucket px away, so once that bound
-        // exceeds both the corridor width and the best
-        // distance found, nothing later can win.
-        for (let r = 0; r <= 4; r++) {
-          for (let dy = -r; dy <= r; dy++) {
-            for (let dx = -r; dx <= r; dx++) {
-              if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-              const nx = bx + dx;
-              const ny = by + dy;
-              if (nx < 0 || ny < 0 || nx >= bw || ny >= bh) {
-                continue;
-              }
-              const list = buckets.get(ny * bw + nx);
-              if (list === undefined) continue;
-              for (const si of list) {
-                const ddx = (pxs[si] as number) - x;
-                const ddy = (pys[si] as number) - y;
-                const d2 = ddx * ddx + ddy * ddy;
-                if (d2 < bestD2) {
-                  bestD2 = d2;
-                  bestUnit = pus[si] as number;
-                }
-                if (
-                  d2 <= half2 &&
-                  (corridorUnit === -1 || (pus[si] as number) < corridorUnit)
-                ) {
-                  corridorUnit = pus[si] as number;
-                }
-              }
-            }
-          }
-          const bound = r * bucket;
-          if (
-            corridorUnit !== -1 &&
-            bestUnit !== -1 &&
-            bound > halfThick &&
-            bound * bound > bestD2
-          ) {
-            break;
-          }
-        }
-        owners[i] = corridorUnit !== -1 ? corridorUnit : bestUnit;
-      }
-    }
-    // Fill any ink the search left unowned from the nearest
-    // owned ink pixel.
-    const filled = assignInkPixels(width, height, ink, owners);
-    this.ownerMap = { partition: completed.partition, owners: filled };
-    return filled;
+    const owners = computeOwnerMap(
+      width,
+      height,
+      ink,
+      completed.units,
+      completed.samples,
+      grid,
+    );
+    this.ownerMap = { partition: completed.partition, owners };
+    return owners;
   }
 
   private strokePolyline(
