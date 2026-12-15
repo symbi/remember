@@ -263,6 +263,226 @@ export function assignInkPixels(
 }
 
 /**
+ * Per-pixel unit ownership for completion colouring. Ownership
+ * follows the strokes' KanjiVG centrelines with a corridor rule
+ * (owner reports on 器 and 運命, 2026-12-05):
+ *
+ * - Every ink pixel measures its distance to every unit's
+ *   centreline samples. A pixel lying inside a unit's band
+ *   corridor (within ~1.2 cells of its centreline) belongs to
+ *   the EARLIEST such unit: a junction or crossing square is
+ *   part of the band of the stroke that was written first, so
+ *   a completed stroke always paints SOLID — a later stroke
+ *   crossing it cannot punch a purple hole in its band, and a
+ *   stroke ending at a junction (a 口's 横折) takes the corner
+ *   square with it.
+ * - A pixel inside no corridor belongs to its nearest
+ *   centreline's unit.
+ * - Ink no sample comes near (deep junction interiors) is
+ *   filled from the nearest owned ink (assignInkPixels).
+ *
+ * Candidacy rule (owner report on 戸, 2026-12-15): a unit may
+ * only own pixels in a connected ink component its centreline
+ * actually enters. 戸's top band is one ink component, but its
+ * bottom-right corner is geometrically nearer the NEXT stroke's
+ * centreline (which runs in a separate component below a
+ * background gap), so nearest-centreline left a purple wedge in
+ * the completed top stroke. Restricting candidates per ink
+ * component to units with a sample on that component's ink
+ * keeps each band whole without touching junction behaviour
+ * (crossing strokes share a component and stay candidates).
+ * Fallbacks preserve the old behaviour for degenerate data: a
+ * unit whose samples land on no ink is a candidate everywhere,
+ * and a component no unit enters accepts every unit.
+ *
+ * Units without centreline samples contribute their cell
+ * centres as pseudo-samples. samples are flattened
+ * [x, y, ...] in board cell units, as in WordStroke.
+ */
+export function computeOwnerMap(
+  width: number,
+  height: number,
+  ink: Uint8Array,
+  units: ReadonlyArray<ReadonlyArray<number>>,
+  samples: ReadonlyArray<readonly number[] | undefined> | undefined,
+  grid: { cols: number; rows: number },
+): Int32Array {
+  const cellW = width / grid.cols;
+  const cellH = height / grid.rows;
+  // Label connected ink components (4-way).
+  const compOf = new Int32Array(width * height).fill(-1);
+  let compCount = 0;
+  const stack: number[] = [];
+  for (let start = 0; start < width * height; start++) {
+    if (ink[start] !== 1 || compOf[start] !== -1) continue;
+    const comp = compCount++;
+    compOf[start] = comp;
+    stack.push(start);
+    while (stack.length > 0) {
+      const p = stack.pop() as number;
+      const x = p % width;
+      const y = Math.floor(p / width);
+      const ns = [
+        x > 0 ? p - 1 : -1,
+        x < width - 1 ? p + 1 : -1,
+        y > 0 ? p - width : -1,
+        y < height - 1 ? p + width : -1,
+      ];
+      for (const n of ns) {
+        if (n >= 0 && ink[n] === 1 && compOf[n] === -1) {
+          compOf[n] = comp;
+          stack.push(n);
+        }
+      }
+    }
+  }
+  // Sample points (glyph px) per unit, bucketed by board cell
+  // for neighbourhood search.
+  const bucket = Math.max(4, Math.floor(Math.min(cellW, cellH)));
+  const bw = Math.ceil(width / bucket);
+  const bh = Math.ceil(height / bucket);
+  const buckets = new Map<number, number[]>();
+  const pxs: number[] = [];
+  const pys: number[] = [];
+  const pus: number[] = [];
+  const addPoint = (x: number, y: number, unit: number): void => {
+    const idx = pxs.length;
+    pxs.push(x);
+    pys.push(y);
+    pus.push(unit);
+    const key =
+      Math.min(bh - 1, Math.floor(y / bucket)) * bw +
+      Math.min(bw - 1, Math.floor(x / bucket));
+    const list = buckets.get(key);
+    if (list === undefined) buckets.set(key, [idx]);
+    else list.push(idx);
+  };
+  units.forEach((cells, unit) => {
+    const unitSamples = samples?.[unit];
+    if (unitSamples !== undefined && unitSamples.length >= 2) {
+      for (let p = 0; p + 1 < unitSamples.length; p += 2) {
+        addPoint(
+          ((unitSamples[p] as number) / grid.cols) * width,
+          ((unitSamples[p + 1] as number) / grid.rows) * height,
+          unit,
+        );
+      }
+    } else {
+      for (const f of cells) {
+        addPoint(
+          ((f % grid.cols) + 0.5) * cellW,
+          (Math.floor(f / grid.cols) + 0.5) * cellH,
+          unit,
+        );
+      }
+    }
+  });
+  // Candidacy: allowed[comp][unit] = 1 when the unit may own
+  // pixels of that ink component.
+  const allowed: Uint8Array[] = Array.from(
+    { length: compCount },
+    () => new Uint8Array(units.length),
+  );
+  const unitEntered = new Uint8Array(units.length);
+  const compEntered = new Uint8Array(compCount);
+  for (let si = 0; si < pxs.length; si++) {
+    const cx = Math.round(pxs[si] as number);
+    const cy = Math.round(pys[si] as number);
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const x = cx + dx;
+        const y = cy + dy;
+        if (x < 0 || x >= width || y < 0 || y >= height) continue;
+        const comp = compOf[y * width + x] as number;
+        if (comp >= 0) {
+          (allowed[comp] as Uint8Array)[pus[si] as number] = 1;
+          unitEntered[pus[si] as number] = 1;
+          compEntered[comp] = 1;
+        }
+      }
+    }
+  }
+  for (let comp = 0; comp < compCount; comp++) {
+    const row = allowed[comp] as Uint8Array;
+    // A component no centreline enters (its stroke's samples
+    // miss the rendered ink, e.g. 呼's diagonal) keeps the old
+    // nearest-centreline behaviour for every unit; without
+    // this, only nowhere-entered units would be candidates and
+    // their samples may be too far away to seed any pixel,
+    // leaving the component unowned forever.
+    if (compEntered[comp] === 0) {
+      row.fill(1);
+      continue;
+    }
+    for (let unit = 0; unit < units.length; unit++) {
+      // A unit that entered no component keeps the old
+      // everywhere-candidate behaviour.
+      if (unitEntered[unit] === 0) row[unit] = 1;
+    }
+  }
+  const halfThick = 1.2 * Math.min(cellW, cellH);
+  const half2 = halfThick * halfThick;
+  const owners = new Int32Array(width * height).fill(-1);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      if (ink[i] !== 1) continue;
+      const compAllowed = allowed[compOf[i] as number] as Uint8Array;
+      const bx = Math.floor(x / bucket);
+      const by = Math.floor(y / bucket);
+      let bestD2 = Infinity;
+      let bestUnit = -1;
+      let corridorUnit = -1;
+      // Expanding bucket rings; a sample in ring r is at
+      // least (r - 1) * bucket px away, so once that bound
+      // exceeds both the corridor width and the best distance
+      // found, nothing later can win.
+      for (let r = 0; r <= 4; r++) {
+        for (let dy = -r; dy <= r; dy++) {
+          for (let dx = -r; dx <= r; dx++) {
+            if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+            const nx = bx + dx;
+            const ny = by + dy;
+            if (nx < 0 || ny < 0 || nx >= bw || ny >= bh) continue;
+            const list = buckets.get(ny * bw + nx);
+            if (list === undefined) continue;
+            for (const si of list) {
+              if (compAllowed[pus[si] as number] !== 1) continue;
+              const ddx = (pxs[si] as number) - x;
+              const ddy = (pys[si] as number) - y;
+              const d2 = ddx * ddx + ddy * ddy;
+              if (d2 < bestD2) {
+                bestD2 = d2;
+                bestUnit = pus[si] as number;
+              }
+              if (
+                d2 <= half2 &&
+                (corridorUnit === -1 || (pus[si] as number) < corridorUnit)
+              ) {
+                corridorUnit = pus[si] as number;
+              }
+            }
+          }
+        }
+        const bound = r * bucket;
+        if (
+          corridorUnit !== -1 &&
+          bestUnit !== -1 &&
+          bound > halfThick &&
+          bound * bound > bestD2
+        ) {
+          break;
+        }
+      }
+      owners[i] = corridorUnit !== -1 ? corridorUnit : bestUnit;
+    }
+  }
+  // Fill any ink the search left unowned from the nearest owned
+  // ink pixel (BFS through ink, so never across components).
+  return assignInkPixels(width, height, ink, owners);
+}
+
+/**
  * For every unit, the arrows whose body cells overlap the unit at
  * all. Used for units that own no arrow outright (possible for
  * tiny strokes): such a unit completes when every overlapping
