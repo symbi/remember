@@ -28,7 +28,7 @@ function lastRuleOf(selector: string): RegExpMatchArray | undefined {
 function fontSizeOf(selector: string): number {
   const block = lastRuleOf(selector);
   expect(block, `selector ${selector} exists`).toBeDefined();
-  const size = (block?.[1] ?? "").match(/font-size:\\s*([\\d.]+)px/);
+  const size = (block?.[1] ?? "").match(/font-size:\s*([\d.]+)px/);
   expect(size, `${selector} declares a px font-size`).not.toBeNull();
   return Number(size?.[1]);
 }
