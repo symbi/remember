@@ -8,7 +8,9 @@ import {
 } from "../core/session";
 import type { Arrow, Level, Word } from "../core/types";
 import { BoardRenderer } from "../render/canvas-web";
+import { computeRayPreview } from "../render/ray-preview";
 import { computeBoardCssWidth } from "./board-size";
+import { PressMachine } from "./press";
 import {
   KNOWN_WORD_IDS,
   PLAYABLE_IDS,
@@ -172,6 +174,12 @@ let renderer: BoardRenderer | null = null;
 let animating = false;
 let highlightId: number | undefined;
 let dotsBeforeFlight = 0;
+/** Board press gesture: quick tap fires, hold inspects (ray preview). */
+const press = new PressMachine();
+/** Arrow kept selected by a hold-inspect (or a blocked tap), with its ray preview shown. */
+let inspectedArrowId: number | null = null;
+/** Arrow under the mouse cursor (desktop hover preview). */
+let hoverArrowId: number | null = null;
 
 /**
  * Guards every animation frame and timer in this file. Leaving the game
@@ -186,6 +194,9 @@ function resetTransientState(): void {
   animating = false;
   highlightId = undefined;
   dotsBeforeFlight = 0;
+  press.reset();
+  inspectedArrowId = null;
+  hoverArrowId = null;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -1001,6 +1012,10 @@ function showAbout(): void {
   const body = el("div", "about-body");
   const lines: Array<[string, string, string?]> = [
     [
+      "How to play",
+      "Tap an arrow to send it flying out of the board. If another arrow blocks its path, the tap costs a drop. Press and hold an arrow (or hover it) to preview its path first: a purple dashed line means the way is clear, a red one shows what blocks it. While previewing, tap the arrow again to launch it.",
+    ],
+    [
       "Word lists",
       "OpenJLPT JLPT N1-N5 lists (CC BY-SA 4.0). Community-compiled — not an official JLPT list.",
     ],
@@ -1068,6 +1083,13 @@ function fitBoard(): void {
     boardFrameEl.style.width = boardCanvasEl.style.width;
     boardFrameEl.style.height = boardCanvasEl.style.height;
   }
+  // A zoomed board is wider than the wrap: the wrap scrolls sideways
+  // and the canvas allows pan gestures (a pan cancels any press, so
+  // it can never fire an arrow by accident).
+  boardWrapEl.classList.toggle(
+    "pannable",
+    cssWidth > boardWrapEl.clientWidth + 1,
+  );
 }
 
 function showSettings(): void {
@@ -1138,6 +1160,11 @@ function setBoardScale(scale: number | null): void {
   saveSettings(displaySettings);
   updateZoomLabel();
   fitBoard();
+  // Keep the middle of a zoomed board in view after a zoom change.
+  if (boardWrapEl !== null && boardFrameEl !== null) {
+    const overflow = boardFrameEl.offsetWidth - boardWrapEl.clientWidth;
+    boardWrapEl.scrollLeft = Math.max(0, overflow / 2);
+  }
   draw();
 }
 
@@ -1265,6 +1292,10 @@ async function startGame(
   updateZoomLabel();
   fitBoard();
   canvas.addEventListener("pointerdown", onPointerDown);
+  canvas.addEventListener("pointermove", onPointerMove);
+  canvas.addEventListener("pointerup", onPointerUp);
+  canvas.addEventListener("pointercancel", onPointerCancel);
+  canvas.addEventListener("pointerleave", onPointerLeave);
   updateLives();
   void renderer.loadGlyph(word.id).then(() => draw());
   draw();
@@ -1274,10 +1305,35 @@ function currentWord(): Word {
   return toWord(currentPool[currentWordIndex] as PlayableWord);
 }
 
+/**
+ * The ray preview to show right now: the arrow being pressed (unless
+ * the press turned into a drag), else the inspected arrow, else the
+ * hovered arrow. Computed from the live game state, so it always
+ * matches the game's own blocking result.
+ */
+function currentRayPreview():
+  | {
+      arrow: Arrow;
+      cells: ReadonlyArray<readonly [number, number]>;
+      blockedBy: number | null;
+    }
+  | undefined {
+  if (session === null || session.status !== "playing") return undefined;
+  const pressId = press.pressing && !press.dragged ? press.arrowId : null;
+  const id = pressId ?? inspectedArrowId ?? hoverArrowId;
+  if (id === null) return undefined;
+  const preview = computeRayPreview(session.state, id);
+  if (preview === null) return undefined;
+  const arrow = session.level.arrows.find((a) => a.id === id);
+  if (arrow === undefined) return undefined;
+  return { arrow, cells: preview.cells, blockedBy: preview.blockedBy };
+}
+
 function draw(): void {
   if (session === null || renderer === null) return;
   renderer.draw(session.level, session.state.alive, session.dots, {
     highlightId,
+    rayPreview: currentRayPreview(),
   });
 }
 
@@ -1417,9 +1473,9 @@ function hitArrow(
   return best;
 }
 
-function onPointerDown(event: PointerEvent): void {
-  if (session === null || renderer === null || animating) return;
-  if (session.status !== "playing") return;
+/** Hit-test a pointer event against the board's arrows. */
+function boardHit(event: PointerEvent): Arrow | undefined {
+  if (session === null) return undefined;
   const canvas = event.currentTarget as HTMLCanvasElement;
   const rect = canvas.getBoundingClientRect();
   const { cols, rows, cell } = session.level.grid;
@@ -1428,9 +1484,94 @@ function onPointerDown(event: PointerEvent): void {
   const boardX = ((event.clientX - rect.left) / rect.width) * boardW;
   const boardY = ((event.clientY - rect.top) / rect.height) * boardH;
   const tol = (HIT_TOLERANCE_CSS_PX / rect.width) * boardW;
-  const arrow = hitArrow(boardX, boardY, tol);
-  if (arrow === undefined) return;
-  handleArrowClick(arrow);
+  return hitArrow(boardX, boardY, tol);
+}
+
+function onPointerDown(event: PointerEvent): void {
+  if (session === null || renderer === null || animating) return;
+  if (session.status !== "playing") return;
+  press.reset();
+  const arrow = boardHit(event);
+  if (arrow === undefined) {
+    // Tapping empty board puts any inspection away.
+    inspectedArrowId = null;
+    draw();
+    return;
+  }
+  if (inspectedArrowId === arrow.id) {
+    // Second tap on the inspected arrow: fire it when its path is
+    // clear. When it is blocked, the tap just puts the inspection
+    // away — looking must never cost a life.
+    const preview = computeRayPreview(session.state, arrow.id);
+    inspectedArrowId = null;
+    if (preview !== null && preview.blockedBy === null) {
+      handleArrowClick(arrow);
+    } else {
+      draw();
+    }
+    return;
+  }
+  if (
+    press.down(
+      event.pointerId,
+      arrow.id,
+      event.clientX,
+      event.clientY,
+      event.timeStamp,
+    )
+  ) {
+    draw(); // the ray preview shows while the finger is down
+  }
+}
+
+function onPointerMove(event: PointerEvent): void {
+  if (session === null || renderer === null || animating) return;
+  if (session.status !== "playing") return;
+  if (press.pressing) {
+    const wasDragged = press.dragged;
+    press.move(event.pointerId, event.clientX, event.clientY);
+    if (press.dragged && !wasDragged) draw(); // drag cancels the preview
+    return;
+  }
+  if (event.pointerType === "mouse") {
+    const id = boardHit(event)?.id ?? null;
+    if (id !== hoverArrowId) {
+      hoverArrowId = id;
+      draw();
+    }
+  }
+}
+
+function onPointerUp(event: PointerEvent): void {
+  const arrowId = press.arrowId;
+  const outcome = press.up(event.pointerId, event.timeStamp);
+  if (outcome === null || arrowId === null) return;
+  if (session === null || renderer === null || animating) return;
+  if (session.status !== "playing") return;
+  if (outcome === "commit") {
+    inspectedArrowId = null;
+    const arrow = session.level.arrows.find((a) => a.id === arrowId);
+    if (arrow !== undefined) handleArrowClick(arrow);
+  } else if (outcome === "inspect") {
+    inspectedArrowId = arrowId;
+    draw();
+  } else {
+    draw(); // cancelled drag: fall back to any inspection/hover preview
+  }
+}
+
+function onPointerCancel(event: PointerEvent): void {
+  if (press.cancel(event.pointerId) !== null) draw();
+}
+
+function onPointerLeave(event: PointerEvent): void {
+  if (event.pointerType === "mouse") {
+    if (press.pressing) press.cancel(event.pointerId);
+    if (hoverArrowId !== null) {
+      hoverArrowId = null;
+      draw();
+    }
+  }
 }
 
 function handleArrowClick(arrow: Arrow): void {
@@ -1485,12 +1626,17 @@ function handleArrowClick(arrow: Arrow): void {
   } else if (result === "blocked") {
     audioPlayer.playSfx("wrong");
     updateLives();
+    // Show exactly why: the arrow's ray and the arrow blocking it.
+    // The inspection stays up after the shake, so the player can
+    // study it; tapping the arrow again just puts it away.
+    inspectedArrowId = arrow.id;
     animating = true;
     lifecycle.runAnimation(
       SHAKE_MS,
       (t) => {
         if (session !== ownSession || renderer !== ownRenderer) return;
         const offsetX = Math.sin(t * Math.PI * 6) * 3 * (1 - t);
+        const preview = computeRayPreview(ownSession.state, arrow.id);
         ownRenderer.draw(
           ownSession.level,
           ownSession.state.alive,
@@ -1498,6 +1644,14 @@ function handleArrowClick(arrow: Arrow): void {
           {
             shaking: { arrowId: arrow.id, offsetX },
             highlightId,
+            rayPreview:
+              preview === null
+                ? undefined
+                : {
+                    arrow,
+                    cells: preview.cells,
+                    blockedBy: preview.blockedBy,
+                  },
           },
         );
       },

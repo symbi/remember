@@ -15,6 +15,18 @@ export interface DrawOptions {
   shaking?: { arrowId: number; offsetX: number } | undefined;
   /** Arrow highlighted by the hint button. */
   highlightId?: number | undefined;
+  /**
+   * Exit-ray preview for one arrow (see render/ray-preview.ts):
+   * a dashed line from the arrow's head through `cells`; when
+   * `blockedBy` is set, the blocking arrow's head is ringed.
+   */
+  rayPreview?:
+    | {
+        arrow: Arrow;
+        cells: ReadonlyArray<readonly [number, number]>;
+        blockedBy: number | null;
+      }
+    | undefined;
 }
 
 export class BoardRenderer {
@@ -97,6 +109,52 @@ export class BoardRenderer {
       ctx.fill();
     }
 
+    // Exit-ray preview (under the arrows, so they stay readable).
+    if (options.rayPreview !== undefined) {
+      const { arrow, cells, blockedBy } = options.rayPreview;
+      const color = blockedBy === null ? THEME.subtitle : THEME.alert;
+      const head = arrow.cells[arrow.cells.length - 1] as [number, number];
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo((head[0] + 0.5) * cell, (head[1] + 0.5) * cell);
+      for (const [x, y] of cells) {
+        ctx.lineTo((x + 0.5) * cell, (y + 0.5) * cell);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (blockedBy !== null) {
+        const blocker = level.arrows.find((a) => a.id === blockedBy);
+        const bh = blocker?.cells[blocker.cells.length - 1];
+        if (bh !== undefined) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(
+            (bh[0] + 0.5) * cell,
+            (bh[1] + 0.5) * cell,
+            cell * 0.46,
+            0,
+            Math.PI * 2,
+          );
+          ctx.stroke();
+        }
+      } else if (cells.length > 0) {
+        const last = cells[cells.length - 1] as readonly [number, number];
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(
+          (last[0] + 0.5) * cell,
+          (last[1] + 0.5) * cell,
+          2.2,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fill();
+      }
+    }
+
     for (const arrow of level.arrows) {
       if (options.flying?.arrow.id === arrow.id) {
         const path = this.paths.get(arrow.id);
@@ -112,7 +170,15 @@ export class BoardRenderer {
       if (!alive.has(arrow.id)) continue;
       const isHighlight = options.highlightId === arrow.id;
       const isShaking = options.shaking?.arrowId === arrow.id;
-      const color = isHighlight || isShaking ? THEME.alert : THEME.arrow;
+      const isPreviewed = options.rayPreview?.arrow.id === arrow.id;
+      const color =
+        isHighlight || isShaking
+          ? THEME.alert
+          : isPreviewed
+            ? options.rayPreview?.blockedBy === null
+              ? THEME.subtitle
+              : THEME.alert
+            : THEME.arrow;
       const offsetX = isShaking ? (options.shaking?.offsetX ?? 0) : 0;
       const pts = arrow.cells.map(
         (c) =>

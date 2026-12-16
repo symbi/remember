@@ -183,7 +183,11 @@ describe("computeBoardCssWidth (40x36 grid)", () => {
     expect(Math.round((w * 36) / 40)).toBe(195); // 50% of 390
   });
 
-  it("user zoom scales the auto size but never overflows the container", () => {
+  it("user zoom scales the auto size; zoom-in may exceed the container", () => {
+    // UX fix: the old contract capped the zoomed width at the
+    // container width, which made Zoom In a dead button wherever
+    // auto-fit already filled the container (all portrait phones).
+    // Zoomed boards now grow past the container and the wrap scrolls.
     const base = {
       viewportWidth: 1440,
       viewportHeight: 900,
@@ -198,22 +202,20 @@ describe("computeBoardCssWidth (40x36 grid)", () => {
       ...grid,
       userScale: 2,
     });
-    expect(phone).toBeLessThanOrEqual(362);
+    expect(phone).toBe(724);
+    expect(phone).toBeGreaterThan(362);
   });
 
-  it("zoom-in is still capped by the hard height limit", () => {
+  it("zoom-in is capped only by the absolute ceiling", () => {
     const w = computeBoardCssWidth({
-      viewportWidth: 1440,
-      viewportHeight: 900,
-      containerWidth: 1092,
+      viewportWidth: 4000,
+      viewportHeight: 2000,
+      containerWidth: 3000,
       ...grid,
       userScale: 2,
     });
-    // 82% of 900 = 738 height -> 820 width
-    expect(w).toBe(820);
-    expect(Math.round((w * 36) / 40)).toBeLessThanOrEqual(
-      Math.round(900 * 0.82),
-    );
+    // base = min(3000, 2000 * 0.5 * 40/36, 880) = 880; 880 * 2 = 1760
+    expect(w).toBe(1760);
   });
 
   it("zoom-out shrinks the board", () => {
