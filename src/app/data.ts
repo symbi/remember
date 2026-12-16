@@ -1,4 +1,8 @@
 import type { Level, Word } from "../core/types";
+import {
+  parseComponentsFile,
+  type WordComponents,
+} from "../render/component-map";
 import candidatesJson from "../../data/words/candidates.json";
 import mvp10Json from "../../data/words/mvp10.json";
 import wordsJson from "../../data/words/n5.json";
@@ -177,6 +181,30 @@ export function parseMaskFile(data: unknown): boolean[][] {
  * (a static copy of data/masks/<wordId>.json; a test keeps the two in
  * sync). Needed by the runtime difficulty generator (Issue #18).
  */
+const componentsCache = new Map<string, Promise<WordComponents | null>>();
+
+/**
+ * Component data for the completion-colour feature. Only a few
+ * words ship a file (see scripts/build-components.ts); a missing
+ * file resolves to null (whole-word fallback), never an error.
+ */
+export function loadComponents(wordId: string): Promise<WordComponents | null> {
+  const cached = componentsCache.get(wordId);
+  if (cached !== undefined) return cached;
+  const promise = (async (): Promise<WordComponents | null> => {
+    const res = await fetch(`components/${wordId}.json`);
+    if (res.status === 404) return null;
+    if (!res.ok)
+      throw new Error(`components fetch ${res.status} for ${wordId}`);
+    return parseComponentsFile(await res.json());
+  })();
+  componentsCache.set(wordId, promise);
+  void promise.catch(() => {
+    if (componentsCache.get(wordId) === promise) componentsCache.delete(wordId);
+  });
+  return promise;
+}
+
 export function loadMask(wordId: string): Promise<boolean[][]> {
   const cached = maskCache.get(wordId);
   if (cached !== undefined) return cached;

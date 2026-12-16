@@ -1,5 +1,7 @@
 import type { Arrow, Level } from "../core/types";
 import { bodyPolyline, buildFlyPath, type FlyPath } from "./arrow-path";
+import { computeOwnerMap } from "./component-map";
+import { KANA_FONT_PX, KANA_HALF_HEIGHT } from "./kana-label";
 import { THEME } from "./theme";
 
 /**
@@ -27,12 +29,59 @@ export interface DrawOptions {
         blockedBy: number | null;
       }
     | undefined;
+  /**
+   * Completed stroke units to recolour. The renderer assigns
+   * every glyph pixel to a unit (centreline-corridor ownership
+   * restricted to ink components the unit's centreline enters —
+   * see computeOwnerMap) and recolors only the completed units'
+   * pixels, so colour covers a finished stroke completely but
+   * never overflows onto a neighbouring stroke. `signature`
+   * identifies the completed set and `partition` the word's unit
+   * partition, so the renderer can cache both the ownership map
+   * and the recoloured layer; the signature "ALL" recolours the
+   * whole glyph (fallback for words without stroke data).
+   */
+  completedUnits?:
+    | {
+        signature: string;
+        partition: string;
+        completed: readonly number[];
+        units: ReadonlyArray<ReadonlyArray<number>>;
+        /** Per-unit KanjiVG centreline samples (cell units). */
+        samples?: ReadonlyArray<readonly number[] | undefined>;
+      }
+    | undefined;
+  /**
+   * Kana fly-through labels (prototype): pills drawn on top of the
+   * board at board-px centres, with per-frame opacity/scale/flash
+   * computed by the app (see render/kana-label.ts).
+   */
+  kanaLabels?:
+    | ReadonlyArray<{
+        text: string;
+        x: number;
+        y: number;
+        opacity: number;
+        scale: number;
+        flash: boolean;
+      }>
+    | undefined;
 }
 
 export class BoardRenderer {
   private readonly canvas: HTMLCanvasElement;
   private readonly ctx: CanvasRenderingContext2D;
   private glyph: HTMLImageElement | null = null;
+  /** The glyph silhouette recoloured to the completion colour. */
+  private silhouette: HTMLCanvasElement | null = null;
+  /** Cached recoloured layer for one completed-set signature. */
+  private completedLayer: {
+    signature: string;
+    partition: string;
+    canvas: HTMLCanvasElement;
+  } | null = null;
+  /** Per-glyph-pixel unit ownership for one unit partition. */
+  private ownerMap: { partition: string; owners: Int32Array } | null = null;
   private paths = new Map<number, FlyPath>();
   /** CSS pixel width of the canvas element (set by resize). */
   cssWidth = 0;
@@ -50,6 +99,9 @@ export class BoardRenderer {
       const img = new Image();
       img.onload = () => {
         this.glyph = img;
+        this.silhouette = null;
+        this.completedLayer = null;
+        this.ownerMap = null;
         resolve();
       };
       img.onerror = () => {
@@ -93,6 +145,23 @@ export class BoardRenderer {
 
     if (this.glyph !== null) {
       ctx.drawImage(this.glyph, 0, 0, boardW, boardH);
+    }
+
+    // Completed character components are recoloured over the
+    // glyph (under the arrows and dots, so play state stays
+    // readable): the glyph silhouette in the completion colour,
+    // clipped to each completed component's extended region, so
+    // the whole glyph part changes colour with no purple left.
+    if (
+      options.completedUnits !== undefined &&
+      (options.completedUnits.signature === "ALL" ||
+        options.completedUnits.completed.length > 0)
+    ) {
+      const layer = this.ensureCompletedLayer(
+        options.completedUnits,
+        level.grid,
+      );
+      if (layer !== null) ctx.drawImage(layer, 0, 0, boardW, boardH);
     }
 
     // Dots left behind by cleared arrows.
@@ -189,6 +258,152 @@ export class BoardRenderer {
       );
       this.strokePolyline(pts, arrow, color);
     }
+
+    // Kana fly-through labels, on top of everything else.
+    for (const label of options.kanaLabels ?? []) {
+      const fontPx = KANA_FONT_PX * label.scale;
+      ctx.save();
+      ctx.globalAlpha = label.opacity * 0.94;
+      ctx.font = `700 ${fontPx}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const halfW = (ctx.measureText(label.text).width / 2 + 8) * label.scale;
+      const halfH = KANA_HALF_HEIGHT * label.scale;
+      ctx.fillStyle = label.flash ? THEME.alert : "rgba(36, 16, 66, 0.88)";
+      ctx.beginPath();
+      ctx.roundRect(
+        label.x - halfW,
+        label.y - halfH,
+        halfW * 2,
+        halfH * 2,
+        halfH,
+      );
+      ctx.fill();
+      ctx.fillStyle = "#FFF7E6";
+      ctx.fillText(label.text, label.x, label.y + 0.5);
+      ctx.restore();
+    }
+  }
+
+  /**
+   * Build (and cache) the completion-colour layer: the glyph
+   * silhouette tinted with THEME.complete, kept only on pixels
+   * owned by completed units. Ownership is computed once per
+   * partition (see ownerMapFor): every glyph pixel belongs to
+   * the unit whose ink core it connects to through the glyph's
+   * own ink, so colour fills a finished stroke completely —
+   * including the anti-aliased fringes the cell mask never
+   * sampled — and never overflows onto a neighbouring stroke.
+   * Rebuilt only when the completed set (signature) changes.
+   * All layer canvases live at the glyph image's natural
+   * resolution and are drawn scaled to the board like the glyph
+   * itself.
+   */
+  private ensureCompletedLayer(
+    completed: {
+      signature: string;
+      partition: string;
+      completed: readonly number[];
+      units: ReadonlyArray<ReadonlyArray<number>>;
+    },
+    grid: { cols: number; rows: number },
+  ): HTMLCanvasElement | null {
+    if (this.glyph === null) return null;
+    if (
+      this.completedLayer?.signature === completed.signature &&
+      this.completedLayer?.partition === completed.partition
+    ) {
+      return this.completedLayer.canvas;
+    }
+    if (this.silhouette === null) {
+      const sil = document.createElement("canvas");
+      sil.width = this.glyph.naturalWidth;
+      sil.height = this.glyph.naturalHeight;
+      const sctx = sil.getContext("2d");
+      if (sctx === null) return null;
+      sctx.drawImage(this.glyph, 0, 0);
+      sctx.globalCompositeOperation = "source-in";
+      sctx.fillStyle = THEME.complete;
+      sctx.fillRect(0, 0, sil.width, sil.height);
+      this.silhouette = sil;
+    }
+    const layer = document.createElement("canvas");
+    layer.width = this.silhouette.width;
+    layer.height = this.silhouette.height;
+    const lctx = layer.getContext("2d");
+    if (lctx === null) return null;
+    if (completed.signature === "ALL") {
+      lctx.drawImage(this.silhouette, 0, 0);
+    } else {
+      const owners = this.ownerMapFor(completed, grid);
+      if (owners === null) return null;
+      const sctx = this.silhouette.getContext("2d");
+      if (sctx === null) return null;
+      const img = sctx.getImageData(0, 0, layer.width, layer.height);
+      const done = new Set(completed.completed);
+      // A completed stroke paints its whole band solid — no
+      // satellite filtering: with corridor ownership (see
+      // ownerMapFor) a stroke's pixels form its band by
+      // construction, and deleting "small components" punched
+      // holes into completed strokes (owner report on 運命,
+      // 2026-12-05: 一笔就要涂实, no gaps mid-stroke).
+      for (let i = 0; i < owners.length; i++) {
+        if (!done.has(owners[i] as number)) {
+          img.data[i * 4 + 3] = 0;
+        }
+      }
+      lctx.putImageData(img, 0, 0);
+    }
+    this.completedLayer = {
+      signature: completed.signature,
+      partition: completed.partition,
+      canvas: layer,
+    };
+    return layer;
+  }
+
+  /**
+   * Per-pixel unit ownership for the current glyph and unit
+   * partition (cached per partition). The ownership rules —
+   * centreline corridor, earliest unit at junctions, and the
+   * ink-component candidacy that keeps a completed band whole
+   * (戸 wedge, 2026-12-15) — live in computeOwnerMap.
+   */
+  private ownerMapFor(
+    completed: {
+      partition: string;
+      units: ReadonlyArray<ReadonlyArray<number>>;
+      samples?: ReadonlyArray<readonly number[] | undefined>;
+    },
+    grid: { cols: number; rows: number },
+  ): Int32Array | null {
+    if (this.ownerMap?.partition === completed.partition) {
+      return this.ownerMap.owners;
+    }
+    if (this.glyph === null) return null;
+    const width = this.glyph.naturalWidth;
+    const height = this.glyph.naturalHeight;
+    const src = document.createElement("canvas");
+    src.width = width;
+    src.height = height;
+    const sctx = src.getContext("2d");
+    if (sctx === null) return null;
+    sctx.drawImage(this.glyph, 0, 0);
+    const data = sctx.getImageData(0, 0, width, height).data;
+    const ink = new Uint8Array(width * height);
+    for (let i = 0; i < width * height; i++) {
+      if ((data[i * 4 + 3] as number) >= 32) ink[i] = 1;
+    }
+    const owners = computeOwnerMap(
+      width,
+      height,
+      ink,
+      completed.units,
+      completed.samples,
+      grid,
+    );
+    this.ownerMap = { partition: completed.partition, owners };
+    return owners;
   }
 
   private strokePolyline(

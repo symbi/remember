@@ -275,6 +275,24 @@ describe("WebAudioPlayer sound effects", () => {
     expect(context.oscillators).toHaveLength(3);
   });
 
+  it("click is one brief, quiet triangle tick (button feedback)", () => {
+    const { player, context } = makePlayer();
+    player.playSfx("click");
+    expect(context.oscillators).toHaveLength(1);
+    const osc = context.oscillators[0] as FakeOscillator;
+    expect(osc.type).toBe("triangle");
+    expect(osc.ramps[0]?.[0]).toBe(1250);
+    expect(osc.ramps[1]?.[0]).toBe(700);
+  });
+
+  it("playSfx also resumes a suspended context before scheduling", () => {
+    const { player, context } = makePlayer();
+    context.state = "suspended";
+    player.playSfx("click");
+    expect(context.resumeCount).toBe(1);
+    expect(context.oscillators).toHaveLength(1);
+  });
+
   it("unlock resumes a suspended context (autoplay policy)", () => {
     const { player, context } = makePlayer();
     context.state = "suspended";

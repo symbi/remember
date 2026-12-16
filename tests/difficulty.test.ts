@@ -2,7 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   anchorsFromArrowCounts,
+  DIFFICULTY_TIERS,
   difficultySeed,
+  nearestDifficultyTier,
   paramsForDifficulty,
   pickFallbackVariantIndex,
   targetArrowsFor,
@@ -223,5 +225,29 @@ describe("verified generation (real masks)", () => {
         anchors,
       }),
     ).toBeNull();
+  });
+});
+
+describe("difficulty tiers (game entry simplification)", () => {
+  it("are presets on the existing scale (Hard = old Medium)", () => {
+    expect(DIFFICULTY_TIERS.map((t) => [t.id, t.label, t.value])).toEqual([
+      ["easy", "Easy", 0],
+      ["medium", "Medium", 25],
+      ["hard", "Hard", 50],
+    ]);
+  });
+
+  it("nearestDifficultyTier snaps stored defaults to a tier", () => {
+    expect(nearestDifficultyTier(25).id).toBe("medium");
+    expect(nearestDifficultyTier(0).id).toBe("easy");
+    expect(nearestDifficultyTier(50).id).toBe("hard");
+    expect(nearestDifficultyTier(100).id).toBe("hard");
+    expect(nearestDifficultyTier(10).id).toBe("easy");
+    expect(nearestDifficultyTier(90).id).toBe("hard");
+    expect(nearestDifficultyTier(30).id).toBe("medium");
+    expect(nearestDifficultyTier(37).id).toBe("medium");
+    expect(nearestDifficultyTier(38).id).toBe("hard");
+    // The (migrated) stored default opens on Medium.
+    expect(nearestDifficultyTier(25).value).toBe(25);
   });
 });

@@ -12,40 +12,29 @@ import { describe, expect, it } from "vitest";
 
 const css = readFileSync("src/app/style.css", "utf8");
 
-function lastRuleOf(selector: string): RegExpMatchArray | undefined {
-  // Read the last matching rule, matching the browser's cascade order.
-  // A+ keeps main's base declarations and re-applies the UX values at EOF.
-  const escaped = selector
-    .trim()
-    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-    .replace(/\s+/g, "\\s*");
-  const blocks = Array.from(
-    css.matchAll(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`, "g")),
-  );
-  return blocks[blocks.length - 1];
-}
-
 function fontSizeOf(selector: string): number {
-  const block = lastRuleOf(selector);
-  expect(block, `selector ${selector} exists`).toBeDefined();
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const block = css.match(new RegExp(`${escaped} \\{([^}]*)\\}`));
+  expect(block, `selector ${selector} exists`).not.toBeNull();
   const size = (block?.[1] ?? "").match(/font-size:\s*([\d.]+)px/);
   expect(size, `${selector} declares a px font-size`).not.toBeNull();
   return Number(size?.[1]);
 }
 
 describe("English text readability floors", () => {
-  it("tier 1: the in-game word meaning is at least 15px", () => {
-    expect(fontSizeOf(".topbar .level-meaning")).toBeGreaterThanOrEqual(15);
+  it("tier 1: word identity and meaning dominate the game topbar", () => {
+    expect(fontSizeOf(".game-word-kanji")).toBeGreaterThanOrEqual(28);
+    expect(
+      fontSizeOf(".game-word-main .game-word-reading"),
+    ).toBeGreaterThanOrEqual(17);
+    expect(fontSizeOf(".topbar .level-meaning")).toBeGreaterThanOrEqual(16);
     expect(fontSizeOf(".overlay .meaning")).toBeGreaterThanOrEqual(16);
   });
 
   it("tier 2: body explanations are at least 14px", () => {
     expect(fontSizeOf(".source-note")).toBeGreaterThanOrEqual(14);
     expect(fontSizeOf(".settings-description")).toBeGreaterThanOrEqual(14);
-    expect(fontSizeOf(".setup-status")).toBeGreaterThanOrEqual(14);
-    expect(
-      fontSizeOf(".setup-word-meaning,\n.setup-word-level"),
-    ).toBeGreaterThanOrEqual(14);
+    expect(fontSizeOf(".board-note")).toBeGreaterThanOrEqual(14);
     expect(fontSizeOf(".empty-note")).toBeGreaterThanOrEqual(14);
   });
 
@@ -63,11 +52,11 @@ describe("English text readability floors", () => {
     const offenders = [
       ".source-note",
       ".settings-description",
-      ".setup-status",
       ".library-count",
     ];
     for (const selector of offenders) {
-      const block = lastRuleOf(selector);
+      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const block = css.match(new RegExp(`${escaped} \\{([^}]*)\\}`));
       expect(block?.[1]).not.toContain("#8a7a5c");
     }
   });

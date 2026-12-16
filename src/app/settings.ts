@@ -23,7 +23,14 @@ export interface DisplaySettings {
   defaultDifficulty: number;
 }
 
-export const DEFAULT_DIFFICULTY = 50;
+/**
+ * The default difficulty for new players: Easy (owner decision
+ * 2026-12-05). Earlier defaults were 50 (pre-retune Medium) and
+ * then 25 (retuned Medium); parseSettings migrates a stored
+ * value equal to a previous default to the new default, while
+ * deliberate non-default choices pass through untouched.
+ */
+export const DEFAULT_DIFFICULTY = 0;
 export const MIN_DIFFICULTY = 0;
 export const MAX_DIFFICULTY = 100;
 
@@ -56,11 +63,28 @@ export function parseSettings(raw: string | null): DisplaySettings {
     const data = JSON.parse(raw) as unknown;
     if (typeof data !== "object" || data === null) return { ...FALLBACK };
     const record = data as Record<string, unknown>;
-    if (record.v !== 1) return { ...FALLBACK };
+    if (record.v !== 1 && record.v !== 2 && record.v !== 3) {
+      return { ...FALLBACK };
+    }
     // defaultDifficulty migrates in automatically: settings written
-    // before Issue #18 have no such field and get the default 50,
+    // before Issue #18 have no such field and get the default,
     // while their boardScale is preserved exactly.
-    const defaultDifficulty = normalizeDifficulty(record.defaultDifficulty);
+    let defaultDifficulty = normalizeDifficulty(record.defaultDifficulty);
+    // Migrations toward the current default (Easy, v3):
+    // - v1 settings carrying 50 hold the pre-retune Medium
+    //   anchor (also the original default) -> 25 first.
+    // - Any pre-v3 record carrying 25 holds the previous
+    //   default (retuned Medium) -> the new default.
+    // Deliberate non-default choices (e.g. a v2 50 = Hard)
+    // pass through untouched.
+    if (record.v !== 3) {
+      if (record.v === 1 && defaultDifficulty === 50) {
+        defaultDifficulty = 25;
+      }
+      if (defaultDifficulty === 25) {
+        defaultDifficulty = DEFAULT_DIFFICULTY;
+      }
+    }
     const scale = record.boardScale;
     if (scale === null || scale === undefined) {
       return { boardScale: null, defaultDifficulty };
@@ -106,7 +130,7 @@ export function saveSettings(
     const defaultDifficulty = normalizeDifficulty(settings.defaultDifficulty);
     storage.setItem(
       SETTINGS_KEY,
-      JSON.stringify({ v: 1, boardScale, defaultDifficulty }),
+      JSON.stringify({ v: 3, boardScale, defaultDifficulty }),
     );
   } catch {
     // Storage can be unavailable (private mode, quota); settings are a

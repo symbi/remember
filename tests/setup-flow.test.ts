@@ -5,34 +5,77 @@ const mainSource = readFileSync(
   new URL("../src/app/main.ts", import.meta.url),
   "utf8",
 );
-const setupSource = mainSource.slice(
-  mainSource.indexOf("async function openSetup("),
-  mainSource.indexOf("/** Start today's challenge"),
-);
 
-describe("Issue #18 setup flow", () => {
-  it("does not create a session or record a game start before Start", () => {
-    expect(setupSource).not.toContain("createSession(");
-    expect(setupSource).not.toContain("recordGameStart(");
-  });
-
-  it("uses a continuous 0-100 slider and gates Start on a verified preview", () => {
-    expect(setupSource).toContain('slider.min = "0"');
-    expect(setupSource).toContain('slider.max = "100"');
-    expect(setupSource).toContain("start.disabled = true");
-    expect(setupSource).toContain("generateSetupPreview(setup)");
-  });
-
-  it("locks the selected level and difficulty for Retry", () => {
-    expect(mainSource).toContain("currentRunLevel = lockedLevel");
-    expect(mainSource).toContain("currentRunDifficulty = setup.difficulty");
-    expect(mainSource).toContain("currentRunLevel ?? undefined");
-  });
-
-  it("keeps global default difficulty separate from a per-run slider", () => {
-    expect(mainSource).toContain("defaultDifficulty: Number(slider.value)");
-    expect(mainSource).toContain(
-      "difficulty: displaySettings.defaultDifficulty",
+/**
+ * Direct-start flow (replaces the Issue #18 setup screen): entering
+ * a game builds the game screen immediately and generates the board
+ * in place. There is no setup view, no slider in the game flow and
+ * no Start button anywhere in main.ts.
+ */
+describe("direct-start game flow", () => {
+  it("has no setup screen, no Start gate and no game-flow slider", () => {
+    expect(mainSource).not.toContain("openSetup");
+    expect(mainSource).not.toContain("setup-start");
+    expect(mainSource).not.toContain("generateSetupPreview");
+    const gameFlow = mainSource.slice(
+      mainSource.indexOf("function openGame("),
+      mainSource.indexOf("/** Start today's challenge"),
     );
+    expect(gameFlow).not.toContain('type = "range"');
+    expect(gameFlow).not.toContain("difficulty-slider");
+  });
+
+  it("creates the session only from a verified generation outcome", () => {
+    expect(mainSource).toContain("function beginSession(");
+    const loader = mainSource.slice(
+      mainSource.indexOf("async function loadGameLevel("),
+      mainSource.indexOf("/** Create the session for a verified level"),
+    );
+    expect(loader).toContain('outcome.status === "generated"');
+    expect(loader).toContain('outcome.status === "fallback"');
+    expect(loader).toContain("beginSession(outcome.result.level, false)");
+    expect(loader).toContain("beginSession(outcome.level, true)");
+    // openGame itself never creates a session synchronously.
+    const entry = mainSource.slice(
+      mainSource.indexOf("function openGame("),
+      mainSource.indexOf("/** Build the game screen DOM"),
+    );
+    expect(entry).not.toContain("createSession(");
+    expect(entry).not.toContain("recordGameStart(");
+    expect(entry).toContain("buildGameScreen(playable)");
+    expect(entry).toContain("loadGameLevel()");
+  });
+
+  it("builds three tier buttons from DIFFICULTY_TIERS in the game screen", () => {
+    const screen = mainSource.slice(
+      mainSource.indexOf("function buildGameScreen("),
+      mainSource.indexOf("function showBoardNote("),
+    );
+    expect(screen).toContain("DIFFICULTY_TIERS.map");
+    expect(screen).toContain("difficulty-seg-btn");
+    expect(screen).toContain("switchDifficulty(tier.value)");
+    expect(screen).toContain('setAttribute("aria-pressed"');
+  });
+
+  it("initialises difficulty from the stored default's nearest tier", () => {
+    const entry = mainSource.slice(
+      mainSource.indexOf("function openGame("),
+      mainSource.indexOf("/** Build the game screen DOM"),
+    );
+    expect(entry).toContain(
+      "nearestDifficultyTier(\n    displaySettings.defaultDifficulty,\n  ).value",
+    );
+  });
+
+  it("locks the run's level and difficulty for Retry", () => {
+    expect(mainSource).toContain("currentRunLevel = level");
+    expect(mainSource).toContain("currentRunDifficulty = gameDifficulty");
+    expect(mainSource).toContain("restartCurrentRun()");
+    const retry = mainSource.slice(
+      mainSource.indexOf("function restartCurrentRun("),
+      mainSource.indexOf("/* ---------------- game library view"),
+    );
+    expect(retry).toContain("beginSession(currentRunLevel, false)");
+    expect(retry).not.toContain("previewController");
   });
 });
