@@ -170,7 +170,7 @@ describe("WebAudioPlayer word playback", () => {
     expect(() => player.playWord("n5-0439")).not.toThrow();
     await flush();
     expect(warnings.some((w) => w.includes("n5-0439"))).toBe(true);
-    expect(spoken).toEqual(["友達"]);
+    expect(spoken).toEqual(["ともだち"]);
   });
 
   it("preload creates elements only for words in the manifest", async () => {
@@ -246,7 +246,7 @@ describe("WebAudioPlayer word playback", () => {
     player.playWord("n5-0159");
     await flush();
     expect(warnings.length).toBeGreaterThan(0);
-    expect(spoken).toEqual(["学校"]);
+    expect(spoken).toEqual(["がっこう"]);
   });
 });
 

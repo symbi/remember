@@ -38,14 +38,18 @@ const mvp10 = JSON.parse(
 // MVP10 entries remain a subset with unchanged ids/voices.
 const playable = JSON.parse(
   readFileSync("data/words/playable.json", "utf8"),
-) as { words: Array<{ wordId: string }> };
+) as { words: Array<{ wordId: string; audioSource: string }> };
+/** Only recording words appear in the audio manifest (D-024). */
+const recordingIds = playable.words
+  .filter((w) => w.audioSource === "recording")
+  .map((w) => w.wordId);
 
 describe("audio manifest v2", () => {
   it("is version 2 with assets and wordAudio sections", () => {
     expect(manifest.version).toBe(2);
-    expect(Object.keys(manifest.assets).length).toBe(playable.words.length);
+    expect(Object.keys(manifest.assets).length).toBe(recordingIds.length);
     expect(Object.keys(manifest.wordAudio).sort()).toEqual(
-      playable.words.map((w) => w.wordId).sort(),
+      [...recordingIds].sort(),
     );
     for (const id of mvp10) expect(manifest.wordAudio[id], id).toBeDefined();
   });

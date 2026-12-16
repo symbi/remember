@@ -1,4 +1,4 @@
-import type { Level, Word } from "../core/types";
+import type { Arrow, Cell, Dir, Level, Word } from "../core/types";
 import {
   parseComponentsFile,
   type WordComponents,
@@ -41,14 +41,15 @@ export interface PlayableWord {
   text: string;
   reading: string;
   meaningEn: string;
-  audioAssetId: string;
+  /** Null for words without a recording: they are spoken via TTS. */
+  audioAssetId: string | null;
 }
 
 interface PlayableIndexFile {
   catalogCounts: Record<string, number>;
   counts: Record<string, number>;
   /** [wordId, level, text, reading, meaningEn, audioAssetId] per word. */
-  words: Array<[string, string, string, string, string, string]>;
+  words: Array<[string, string, string, string, string, string | null]>;
 }
 
 const playableFile = playableIndexJson as unknown as PlayableIndexFile;
@@ -62,14 +63,10 @@ export const PLAYABLE_COUNTS: Readonly<Record<string, number>> =
   playableFile.counts;
 
 const PLAYABLE_BY_LEVEL = new Map<string, PlayableWord[]>();
-for (const [
-  id,
-  level,
-  text,
-  reading,
-  meaningEn,
-  audioAssetId,
-] of playableFile.words) {
+/** Each playable word's position in the index (its shard address). */
+const WORD_POSITION = new Map<string, number>();
+playableFile.words.forEach((entry, position) => {
+  const [id, level, text, reading, meaningEn, audioAssetId] = entry;
   const word: PlayableWord = {
     id,
     level,
@@ -81,7 +78,8 @@ for (const [
   const list = PLAYABLE_BY_LEVEL.get(level) ?? [];
   list.push(word);
   PLAYABLE_BY_LEVEL.set(level, list);
-}
+  WORD_POSITION.set(id, position);
+});
 
 /** All verified playable words of one level, in manifest order. */
 export function playableWordsForLevel(level: string): PlayableWord[] {
@@ -139,32 +137,122 @@ export function toWord(playable: PlayableWord): Word {
   };
 }
 
+/**
+ * Packed word data. Levels, mask and component (stroke) data for all
+ * playable words ship in shard files under /word-data/: each shard
+ * holds WORDS_PER_SHARD consecutive words in playable-index order
+ * (see scripts/pack-word-data.ts). Per-word files would exceed the
+ * deployment file budget at catalog scale (thousands of words), and
+ * one shard fetch serves every word in it.
+ */
+export const WORDS_PER_SHARD = 8;
+
+export function shardUrlForPosition(position: number): string {
+  const shard = Math.floor(position / WORDS_PER_SHARD);
+  return `word-data/shard-${String(shard).padStart(4, "0")}.json`;
+}
+
+interface WordDataEntry {
+  mask: unknown;
+  levels: unknown;
+  components: unknown;
+}
+
+/**
+ * Decode the compact shard level form produced by
+ * scripts/pack-word-data.ts: [wordId, seed, "cols,rows,cell",
+ * "x,y,...:dx,dy;...", "solution,..."] per level. The canonical
+ * per-word level files keep the full Level JSON; only the deployed
+ * shards use this encoding.
+ */
+export function decodeShardLevels(raw: unknown): Level[] {
+  const levels = raw as Array<[string, number, string, string, string]>;
+  return levels.map(([wordId, seed, gridRaw, arrowsRaw, solutionRaw]) => {
+    const [cols, rows, cell] = gridRaw.split(",").map((v) => Number(v));
+    const arrows: Arrow[] =
+      arrowsRaw === ""
+        ? []
+        : arrowsRaw.split(";").map((arrowRaw, id) => {
+            const [cellsRaw, dirRaw] = arrowRaw.split(":");
+            const nums = (cellsRaw as string).split(",").map((v) => Number(v));
+            const cells: Cell[] = [];
+            for (let i = 0; i + 1 < nums.length; i += 2) {
+              cells.push([nums[i] as number, nums[i + 1] as number]);
+            }
+            const [dx, dy] = (dirRaw as string)
+              .split(",")
+              .map((v) => Number(v));
+            return { id, cells, dir: [dx, dy] as Dir };
+          });
+    return {
+      wordId,
+      grid: {
+        cols: cols as number,
+        rows: rows as number,
+        cell: cell as number,
+      },
+      seed,
+      arrows,
+      solution:
+        solutionRaw === "" ? [] : solutionRaw.split(",").map((v) => Number(v)),
+    };
+  });
+}
+interface ShardFile {
+  words: Record<string, WordDataEntry>;
+}
+
+const shardCache = new Map<number, Promise<ShardFile>>();
+
+function loadShard(wordId: string): Promise<ShardFile> {
+  const position = WORD_POSITION.get(wordId);
+  if (position === undefined)
+    return Promise.reject(new Error(`unknown playable word ${wordId}`));
+  const shardIndex = Math.floor(position / WORDS_PER_SHARD);
+  const cached = shardCache.get(shardIndex);
+  if (cached !== undefined) return cached;
+  const promise = (async (): Promise<ShardFile> => {
+    const res = await fetch(shardUrlForPosition(position));
+    if (!res.ok) throw new Error(`word-data fetch ${res.status} for ${wordId}`);
+    return (await res.json()) as ShardFile;
+  })();
+  shardCache.set(shardIndex, promise);
+  // A failed load must not poison the cache: evict this promise on
+  // rejection (only if it is still the cached one) so a later call
+  // retries the fetch instead of failing forever.
+  void promise.catch(() => {
+    if (shardCache.get(shardIndex) === promise) shardCache.delete(shardIndex);
+  });
+  return promise;
+}
+
+async function loadWordEntry(wordId: string): Promise<WordDataEntry> {
+  const shard = await loadShard(wordId);
+  const entry = shard.words[wordId];
+  if (entry === undefined)
+    throw new Error(`word ${wordId} missing from its word-data shard`);
+  return entry;
+}
+
 const levelsCache = new Map<string, Promise<Level[]>>();
 
 /**
- * Load one word's pre-generated levels on demand from
- * /levels/<wordId>.json (built offline; never generated at runtime).
- * Results are cached per word for the session.
+ * Load one word's pre-generated levels on demand from its word-data
+ * shard (built offline; never generated at runtime). Results are
+ * cached per word for the session.
  */
 export function loadLevels(wordId: string): Promise<Level[]> {
   const cached = levelsCache.get(wordId);
   if (cached !== undefined) return cached;
   const promise = (async (): Promise<Level[]> => {
-    const res = await fetch(`levels/${wordId}.json`);
-    if (!res.ok) throw new Error(`levels fetch ${res.status} for ${wordId}`);
-    return (await res.json()) as Level[];
+    return decodeShardLevels((await loadWordEntry(wordId)).levels);
   })();
   levelsCache.set(wordId, promise);
-  // A failed load must not poison the cache: evict this promise on
-  // rejection (only if it is still the cached one) so a later call
-  // retries the fetch instead of failing forever.
   void promise.catch(() => {
     if (levelsCache.get(wordId) === promise) levelsCache.delete(wordId);
   });
   return promise;
 }
-
-const maskCache = new Map<string, Promise<boolean[][]>>();
 
 /** Parse a mask file ({ mask: string[] of "0"/"1" rows }) to booleans. */
 export function parseMaskFile(data: unknown): boolean[][] {
@@ -176,27 +264,22 @@ export function parseMaskFile(data: unknown): boolean[][] {
   });
 }
 
-/**
- * Load one word's glyph mask on demand from /masks/<wordId>.json
- * (a static copy of data/masks/<wordId>.json; a test keeps the two in
- * sync). Needed by the runtime difficulty generator (Issue #18).
- */
 const componentsCache = new Map<string, Promise<WordComponents | null>>();
 
 /**
- * Component data for the completion-colour feature. Only a few
- * words ship a file (see scripts/build-components.ts); a missing
- * file resolves to null (whole-word fallback), never an error.
+ * Component (stroke) data for the completion-colour feature, from the
+ * word's shard. Every playable word ships component data; a word
+ * missing from its shard resolves to null (whole-word fallback),
+ * never an error.
  */
 export function loadComponents(wordId: string): Promise<WordComponents | null> {
   const cached = componentsCache.get(wordId);
   if (cached !== undefined) return cached;
   const promise = (async (): Promise<WordComponents | null> => {
-    const res = await fetch(`components/${wordId}.json`);
-    if (res.status === 404) return null;
-    if (!res.ok)
-      throw new Error(`components fetch ${res.status} for ${wordId}`);
-    return parseComponentsFile(await res.json());
+    const shard = await loadShard(wordId);
+    const entry = shard.words[wordId];
+    if (entry === undefined || entry.components == null) return null;
+    return parseComponentsFile(entry.components);
   })();
   componentsCache.set(wordId, promise);
   void promise.catch(() => {
@@ -205,13 +288,14 @@ export function loadComponents(wordId: string): Promise<WordComponents | null> {
   return promise;
 }
 
+const maskCache = new Map<string, Promise<boolean[][]>>();
+
+/** Load one word's glyph mask on demand from its word-data shard. */
 export function loadMask(wordId: string): Promise<boolean[][]> {
   const cached = maskCache.get(wordId);
   if (cached !== undefined) return cached;
   const promise = (async (): Promise<boolean[][]> => {
-    const res = await fetch(`masks/${wordId}.json`);
-    if (!res.ok) throw new Error(`mask fetch ${res.status} for ${wordId}`);
-    return parseMaskFile(await res.json());
+    return parseMaskFile((await loadWordEntry(wordId)).mask);
   })();
   maskCache.set(wordId, promise);
   // Same eviction-on-rejection rule as loadLevels (see above).

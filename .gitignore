@@ -26,3 +26,6 @@ public/glyphs/n3-*.png
 public/glyphs/n4-*.png
 public/glyphs/n5-*.png
 m5b-state.local.json
+
+# build-glyphs signature cache (scripts/build-glyphs.ts)
+.cache/

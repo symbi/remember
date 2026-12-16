@@ -41,7 +41,23 @@ const UPSTREAM = "tofugu/japanese-vocabulary-pronunciation-audio";
 const PINNED_COMMIT = "9725e0e7d628ab616e8b14e126d3daa33eba8d36";
 const OPENJLPT_COMMIT = "0d1d3410bec90bd4098a7c72de820543cb4f707c";
 const LICENSE = "CC-BY-SA-4.0";
-const TARGET_PER_LEVEL = 105;
+const TARGET_PER_LEVEL = Number(process.env.PLAYABLE_TARGET ?? 105);
+/**
+ * TTS fill mode (PLAYABLE_TTS=1, owner decision 2026-12-06): a word
+ * that fails ONLY the audio gate (no recording in the library, or the
+ * recording is unusable) still runs the mask/level gates; passing
+ * words become playable with audioSource "tts" — at runtime the
+ * device's speech synthesis speaks the stored kana reading. Words
+ * already checkpointed as playable (recording) are never reprocessed;
+ * words checkpointed with an audio-gate failure are retried.
+ */
+const TTS_MODE = process.env.PLAYABLE_TTS === "1";
+const AUDIO_REASONS: FailReason[] = [
+  "no_audio_match",
+  "audio_download_failed",
+  "audio_decode_failed",
+  "audio_invalid",
+];
 const SEEDS = [1, 2, 3];
 const MIN_ARROWS = 30;
 const MAX_AUDIO_BYTES = 500 * 1024;
@@ -76,6 +92,8 @@ interface WordResult {
   level: string;
   status: "playable" | "failed";
   reason?: FailReason;
+  /** True when the word is playable via TTS (no recording exists). */
+  tts?: boolean;
   audioAssetId?: string;
   voice?: Voice;
   seeds?: { seed: number; arrows: number }[];
@@ -263,6 +281,10 @@ async function main(): Promise<void> {
     : {};
   const saveState = (): void =>
     writeFileSync(STATE_PATH, `${JSON.stringify(state, null, 1)}\n`);
+  // Checkpoint by PROCESSED count, not by state size: expansion runs
+  // overwrite existing entries, so the size stays constant and a
+  // size-based trigger would never fire mid-level.
+  let processedSinceSave = 0;
 
   mkdirSync("data/masks", { recursive: true });
   mkdirSync("public/levels", { recursive: true });
@@ -275,49 +297,80 @@ async function main(): Promise<void> {
       level: word.level,
       status: "failed",
     };
-    const upstreamFile = byKey.get(`${word.text}\t${word.reading}`);
-    if (upstreamFile === undefined)
-      return { ...base, reason: "no_audio_match" };
 
-    // --- audio gate ---
-    let local: string;
-    try {
-      local = await downloadCached(upstreamFile);
-    } catch {
-      return { ...base, reason: "audio_download_failed" };
+    // --- audio gate (in TTS mode a failure here does not end the word) ---
+    interface AudioOk {
+      audioAssetId: string;
+      voice: Voice;
+      buf: Buffer;
+      durationSec: number;
+      bytes: number;
+      upstreamFile: string;
+      f0Hz: number | null;
     }
-    const buf = readFileSync(local);
-    const bytes = buf.length;
-    if (bytes === 0 || bytes > MAX_AUDIO_BYTES) {
-      return { ...base, reason: "audio_invalid" };
-    }
-    if (!decodesFully(local)) return { ...base, reason: "audio_decode_failed" };
-    let durationSec: number;
-    try {
-      durationSec = probeDurationSec(local);
-    } catch {
-      return { ...base, reason: "audio_decode_failed" };
-    }
-    if (
-      !Number.isFinite(durationSec) ||
-      durationSec < MIN_DURATION_SEC ||
-      durationSec > MAX_DURATION_SEC
-    ) {
-      return { ...base, reason: "audio_invalid" };
-    }
-    const historicalAsset = historicalWordAudio[word.id];
-    let voice: Voice;
-    let f0Hz: number | null = null;
-    let audioAssetId: string;
-    if (historicalAsset !== undefined) {
-      // Preserve the historical asset identity (id/src/voice) exactly.
-      audioAssetId = historicalAsset;
-      voice = manifest.assets[historicalAsset]?.voice ?? "male";
+    let audioReason: FailReason | null = null;
+    let audio: AudioOk | null = null;
+    const upstreamFile = byKey.get(`${word.text}\t${word.reading}`);
+    if (upstreamFile === undefined) {
+      audioReason = "no_audio_match";
     } else {
-      f0Hz = medianF0Hz(local);
-      voice = "unknown";
-      audioAssetId = `tofugu-${word.text}-${word.reading}-${voice}`;
+      let local: string | null = null;
+      try {
+        local = await downloadCached(upstreamFile);
+      } catch {
+        audioReason = "audio_download_failed";
+      }
+      if (local !== null) {
+        const buf = readFileSync(local);
+        const bytes = buf.length;
+        if (bytes === 0 || bytes > MAX_AUDIO_BYTES) {
+          audioReason = "audio_invalid";
+        } else if (!decodesFully(local)) {
+          audioReason = "audio_decode_failed";
+        } else {
+          let durationSec = Number.NaN;
+          try {
+            durationSec = probeDurationSec(local);
+          } catch {
+            audioReason = "audio_decode_failed";
+          }
+          if (audioReason === null) {
+            if (
+              !Number.isFinite(durationSec) ||
+              durationSec < MIN_DURATION_SEC ||
+              durationSec > MAX_DURATION_SEC
+            ) {
+              audioReason = "audio_invalid";
+            } else {
+              const historicalAsset = historicalWordAudio[word.id];
+              let voice: Voice;
+              let f0Hz: number | null = null;
+              let audioAssetId: string;
+              if (historicalAsset !== undefined) {
+                // Preserve the historical asset identity exactly.
+                audioAssetId = historicalAsset;
+                voice = manifest.assets[historicalAsset]?.voice ?? "male";
+              } else {
+                f0Hz = medianF0Hz(local);
+                voice = "unknown";
+                audioAssetId = `tofugu-${word.text}-${word.reading}-${voice}`;
+              }
+              audio = {
+                audioAssetId,
+                voice,
+                buf,
+                durationSec,
+                bytes,
+                upstreamFile,
+                f0Hz,
+              };
+            }
+          }
+        }
+      }
     }
+    if (audioReason !== null && !TTS_MODE)
+      return { ...base, reason: audioReason };
 
     // --- mask gate ---
     const mask = buildMask(word.text);
@@ -349,7 +402,7 @@ async function main(): Promise<void> {
 
     // --- all gates passed: write artifacts ---
     // Mask rows are stored as "0"/"1" strings and level files as
-    // compact JSON: 525 words of pretty-printed JSON would be ~40 MB.
+    // compact JSON: pretty-printed JSON would be tens of MB.
     writeFileSync(
       `data/masks/${word.id}.json`,
       `${JSON.stringify({
@@ -366,30 +419,33 @@ async function main(): Promise<void> {
     );
     const glyph = renderWordCanvas(word.text, 2, GLYPH_CONFIG.glyphColor);
     writeFileSync(`public/glyphs/${word.id}.png`, glyph.encodeSync("png"));
-    writeFileSync(`public/audio/words/${word.id}.mp3`, buf);
-    const existing = manifest.assets[audioAssetId];
-    manifest.assets[audioAssetId] = {
-      src: existing?.src ?? `words/${word.id}.mp3`,
-      voice,
-      source: "tofugu",
-      license: LICENSE,
-      upstreamFile,
-      ...(f0Hz !== null
-        ? { f0Hz: Math.round(f0Hz) }
-        : existing?.f0Hz !== undefined
-          ? { f0Hz: existing.f0Hz }
-          : {}),
-      durationSec: Math.round(durationSec * 1000) / 1000,
-      bytes,
-      sha256: sha256(buf),
-    };
-    manifest.wordAudio[word.id] = audioAssetId;
+    if (audio !== null) {
+      writeFileSync(`public/audio/words/${word.id}.mp3`, audio.buf);
+      const existing = manifest.assets[audio.audioAssetId];
+      manifest.assets[audio.audioAssetId] = {
+        src: existing?.src ?? `words/${word.id}.mp3`,
+        voice: audio.voice,
+        source: "tofugu",
+        license: LICENSE,
+        upstreamFile: audio.upstreamFile,
+        ...(audio.f0Hz !== null
+          ? { f0Hz: Math.round(audio.f0Hz) }
+          : existing?.f0Hz !== undefined
+            ? { f0Hz: existing.f0Hz }
+            : {}),
+        durationSec: Math.round(audio.durationSec * 1000) / 1000,
+        bytes: audio.bytes,
+        sha256: sha256(audio.buf),
+      };
+      manifest.wordAudio[word.id] = audio.audioAssetId;
+    }
     return {
       wordId: word.id,
       level: word.level,
       status: "playable",
-      audioAssetId,
-      voice,
+      ...(audio !== null
+        ? { audioAssetId: audio.audioAssetId, voice: audio.voice }
+        : { tts: true }),
       seeds: levels.map((l, i) => ({
         seed: SEEDS[i] as number,
         arrows: l.arrows.length,
@@ -418,7 +474,15 @@ async function main(): Promise<void> {
     );
     for (const word of ordered) {
       if (playable >= TARGET_PER_LEVEL) break;
-      if (state[word.id] !== undefined) continue;
+      const prior = state[word.id];
+      if (prior !== undefined) {
+        const retryable =
+          TTS_MODE &&
+          prior.status === "failed" &&
+          prior.reason !== undefined &&
+          AUDIO_REASONS.includes(prior.reason);
+        if (!retryable) continue;
+      }
       const result = await processWord(word);
       state[word.id] = result;
       if (result.status === "playable") {
@@ -427,10 +491,74 @@ async function main(): Promise<void> {
           `  ✓ ${word.id} ${word.text} (${playable}/${TARGET_PER_LEVEL}) voice=${result.voice} arrows=${result.seeds?.map((s) => s.arrows).join("/")}`,
         );
       }
-      if (Object.keys(state).length % 20 === 0) saveState();
+      processedSinceSave += 1;
+      if (processedSinceSave >= 20) {
+        processedSinceSave = 0;
+        saveState();
+      }
     }
     saveState();
     console.log(`== ${level}: playable ${playable}`);
+  }
+
+  // --- manifest self-repair ---
+  // The manifest is accumulated in memory and written only here, so
+  // a run that was interrupted before this point (and whose words
+  // were checkpointed by an earlier partial run) can leave playable
+  // recording words without a manifest entry. Rebuild any missing
+  // entry from the cached upstream file before writing, using the
+  // same construction as processWord.
+  {
+    let repaired = 0;
+    for (const r of Object.values(state)) {
+      if (r.status !== "playable" || r.tts) continue;
+      if (
+        manifest.wordAudio[r.wordId] !== undefined &&
+        manifest.assets[manifest.wordAudio[r.wordId] as string] !== undefined
+      ) {
+        continue;
+      }
+      const word = catalog.get(r.wordId) as CatalogWord;
+      const upstreamFile = byKey.get(`${word.text}\t${word.reading}`);
+      if (upstreamFile === undefined) continue;
+      const local = await downloadCached(upstreamFile);
+      const buf = readFileSync(local);
+      const historicalAsset = historicalWordAudio[word.id];
+      let voice: Voice;
+      let f0Hz: number | null = null;
+      let audioAssetId: string;
+      if (historicalAsset !== undefined) {
+        audioAssetId = historicalAsset;
+        voice = manifest.assets[historicalAsset]?.voice ?? "male";
+      } else {
+        f0Hz = medianF0Hz(local);
+        voice = "unknown";
+        audioAssetId = `tofugu-${word.text}-${word.reading}-${voice}`;
+      }
+      const existing = manifest.assets[audioAssetId];
+      manifest.assets[audioAssetId] = {
+        src: existing?.src ?? `words/${word.id}.mp3`,
+        voice,
+        source: "tofugu",
+        license: LICENSE,
+        upstreamFile,
+        ...(f0Hz !== null
+          ? { f0Hz: Math.round(f0Hz) }
+          : existing?.f0Hz !== undefined
+            ? { f0Hz: existing.f0Hz }
+            : {}),
+        durationSec: Math.round(probeDurationSec(local) * 1000) / 1000,
+        bytes: buf.length,
+        sha256: sha256(buf),
+      };
+      manifest.wordAudio[word.id] = audioAssetId;
+      if (!existsSync(`public/audio/words/${word.id}.mp3`)) {
+        writeFileSync(`public/audio/words/${word.id}.mp3`, buf);
+      }
+      repaired += 1;
+    }
+    if (repaired > 0)
+      console.log(`manifest repair: rebuilt ${repaired} entries`);
   }
 
   writeFileSync(
@@ -468,13 +596,14 @@ async function main(): Promise<void> {
         text: word.text,
         reading: word.reading,
         meaningEn: word.meaning_en,
-        audioAssetId: r.audioAssetId,
-        voice: r.voice,
+        audioAssetId: r.audioAssetId ?? null,
+        audioSource: r.tts ? "tts" : "recording",
+        voice: r.voice ?? null,
         mask: `data/masks/${r.wordId}.json`,
         levelsFile: `levels/${r.wordId}.json`,
         seeds: r.seeds,
         params: r.params,
-        verified: { audio: true, levels: true },
+        verified: { audio: r.tts ? "tts" : true, levels: true },
       };
     }),
   };
@@ -535,7 +664,17 @@ async function main(): Promise<void> {
       `| ${level} | ${words.length} | ${cand} | ${results.length} | ${audioOk} | ${maskOk} | ${levelOk} | ${counts[level]} |`,
     );
   }
-  lines.push("", "## 排除原因（已处理词条内统计）", "");
+  const ttsTotal = playableWords.filter((r) => r.tts).length;
+  lines.push(
+    "",
+    "## 音频来源",
+    "",
+    `- 真人录音（Tofugu/WaniKani，CC BY-SA 4.0）：${playableWords.length - ttsTotal} 词`,
+    `- TTS 合成（无录音词，运行时由设备语音合成朗读存储的假名读音）：${ttsTotal} 词`,
+    "",
+    "## 排除原因（已处理词条内统计）",
+    "",
+  );
   const reasons: FailReason[] = [
     "no_audio_match",
     "audio_download_failed",

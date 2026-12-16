@@ -36,12 +36,7 @@ function fontSizeFor(charCount: number): number {
   return sizes[charCount - 1] ?? Math.floor(360 / charCount);
 }
 
-/** Draw the word centred on a fresh canvas at the given pixel scale. */
-export function renderWordCanvas(
-  text: string,
-  scale: number,
-  fillStyle: string,
-): ReturnType<typeof createCanvas> {
+function ensureFontRegistered(): void {
   if (!registered) {
     GlobalFonts.registerFromPath(
       GLYPH_CONFIG.fontPath,
@@ -49,8 +44,14 @@ export function renderWordCanvas(
     );
     registered = true;
   }
-  const canvas = createCanvas(boardWidth(scale), boardHeight(scale));
-  const ctx: SKRSContext2D = canvas.getContext("2d");
+}
+
+function drawWord(
+  ctx: SKRSContext2D,
+  text: string,
+  scale: number,
+  fillStyle: string,
+): void {
   const chars = [...text];
   const size = fontSizeFor(chars.length) * scale;
   ctx.font = `${GLYPH_CONFIG.weight} ${size}px "${GLYPH_CONFIG.fontFamily}"`;
@@ -61,7 +62,42 @@ export function renderWordCanvas(
   chars.forEach((ch, i) => {
     ctx.fillText(ch, slotWidth * (i + 0.5), boardHeight(scale) / 2, slotWidth);
   });
+}
+
+/** Draw the word centred on a fresh canvas at the given pixel scale. */
+export function renderWordCanvas(
+  text: string,
+  scale: number,
+  fillStyle: string,
+): ReturnType<typeof createCanvas> {
+  ensureFontRegistered();
+  const canvas = createCanvas(boardWidth(scale), boardHeight(scale));
+  drawWord(canvas.getContext("2d"), text, scale, fillStyle);
   return canvas;
+}
+
+/**
+ * Reusable glyph renderer for bulk generation (build-glyphs renders
+ * 6,411 words). Creating a fresh @napi-rs/canvas per word leaks native
+ * memory: measured ~1.2 MB of RSS growth per 720x648 canvas that is
+ * never returned (JS heap stays flat), so a full-catalog run OOM-kills
+ * the build container. Reusing one canvas and clearing it between
+ * words keeps memory flat and produces byte-identical PNGs.
+ */
+export function createGlyphRenderer(
+  scale: number,
+  fillStyle: string,
+): { renderPng: (text: string) => Buffer } {
+  ensureFontRegistered();
+  const canvas = createCanvas(boardWidth(scale), boardHeight(scale));
+  const ctx = canvas.getContext("2d");
+  return {
+    renderPng(text: string): Buffer {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawWord(ctx, text, scale, fillStyle);
+      return canvas.encodeSync("png");
+    },
+  };
 }
 
 /**

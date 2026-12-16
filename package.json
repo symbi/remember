@@ -36,7 +36,9 @@
     "prebuild": "npm run download-audio-assets && npm run build-glyphs",
     "build-glyphs": "tsx scripts/build-glyphs.ts",
     "build-playable": "tsx scripts/build-playable.ts",
-    "build-components": "tsx scripts/build-components.ts"
+    "build-components": "tsx scripts/build-components.ts",
+    "pack-word-data": "tsx scripts/pack-word-data.ts",
+    "fetch-kanjivg": "tsx scripts/fetch-kanjivg-raw.ts"
   },
   "type": "module",
   "version": "0.1.0"

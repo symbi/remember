@@ -1,5 +1,5 @@
 import type { AudioPlayer, SfxName } from "./audio-types";
-import wordsData from "../../data/words/n5.json";
+import playableIndexData from "../../data/words/playable-index.json";
 
 /**
  * Real AudioPlayer for the web (M3).
@@ -12,8 +12,12 @@ import wordsData from "../../data/words/n5.json";
  * named after it, and one asset could serve several words (or a future
  * sentence). A new playWord() interrupts the word that is
  * currently playing — readings never overlap. Missing files or load
- * failures are silent (console.warn only); speechSynthesis is used only
- * as a last-resort fallback when a word has no recorded file at all.
+ * failures are silent (console.warn only). Words without a recording
+ * (the playable index carries a null audioAssetId for them) are spoken
+ * with speechSynthesis as a first-class source: the stored kana reading
+ * is spoken verbatim, so the pronunciation is exactly the reading the
+ * game teaches. speechSynthesis also remains the last-resort fallback
+ * if a recording fails to load.
  *
  * Sound effects are synthesized with Web Audio (no files): a short sine
  * sweep for "fly", a low buzz for "wrong", a small arpeggio for "win",
@@ -101,11 +105,18 @@ export interface WebAudioPlayerDeps {
 interface WordInfo {
   text: string;
   reading: string;
+  /** True when the word has no recording and is spoken via TTS by design. */
+  tts: boolean;
 }
 const WORD_INFO = new Map<string, WordInfo>(
-  (wordsData as Array<{ id: string; text: string; reading: string }>).map(
-    (w) => [w.id, { text: w.text, reading: w.reading }],
-  ),
+  (
+    playableIndexData as unknown as {
+      words: Array<[string, string, string, string, string, string | null]>;
+    }
+  ).words.map(([id, , text, reading, , audioAssetId]) => [
+    id,
+    { text, reading, tts: audioAssetId === null },
+  ]),
 );
 
 function defaultSpeechFallback(text: string): void {
@@ -192,9 +203,14 @@ export class WebAudioPlayer implements AudioPlayer {
       if (token !== this.playToken) return; // superseded by a newer call
       const element = this.elementFor(wordId);
       if (!element) {
-        this.warnFn(`[audio] no recording for word ${wordId}`);
         const info = WORD_INFO.get(wordId);
-        if (info) this.speechFallbackFn(info.text);
+        if (info?.tts) {
+          // No recording by design: speak the stored kana reading.
+          this.speechFallbackFn(info.reading);
+          return;
+        }
+        this.warnFn(`[audio] no recording for word ${wordId}`);
+        if (info) this.speechFallbackFn(info.reading);
         return;
       }
       this.current = element;

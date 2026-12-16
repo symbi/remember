@@ -28,6 +28,7 @@ import {
   type WordComponents,
 } from "../render/component-map";
 import { computeBoardCssWidth } from "./board-size";
+import { romajiOf } from "./romaji";
 import { PressMachine } from "./press";
 import {
   KNOWN_WORD_IDS,
@@ -522,6 +523,7 @@ function buildGameScreen(playable: PlayableWord): void {
   wordMain.append(
     el("span", "game-word-kanji", word.text),
     el("span", "game-word-reading", word.reading),
+    el("span", "game-word-romaji", romajiOf(word.reading)),
     el("span", "level-badge", playable.level),
   );
   titles.append(wordMain);
@@ -933,6 +935,7 @@ function poolCardEl(
   main.append(
     el("span", "word-text", word.text),
     el("span", "word-reading", word.reading),
+    el("span", "word-romaji", romajiOf(word.reading)),
     el("span", "word-meaning", word.meaningEn),
     el(
       "span",
@@ -984,6 +987,7 @@ function pickerEl(level: string): HTMLElement {
         main.append(
           el("span", "word-text", word.text),
           el("span", "word-reading", word.reading),
+          el("span", "word-romaji", romajiOf(word.reading)),
           el("span", "word-meaning", word.meaningEn),
         );
         const add = el("button", "play-btn", "+ Add");
@@ -1062,6 +1066,7 @@ function showAchievements(): void {
       main.append(
         el("span", "word-text", `🏅 ${card.word.text}`),
         el("span", "word-reading", card.word.reading),
+        el("span", "word-romaji", romajiOf(card.word.reading)),
         el("span", "word-meaning", card.word.meaningEn),
         el(
           "span",
@@ -1113,7 +1118,7 @@ function showAbout(): void {
     ],
     [
       "Pronunciation",
-      "Tofugu / WaniKani recordings (CC BY-SA 4.0), voices Kenichi and Kyoko. Credit: Tofugu, WaniKani",
+      "Tofugu / WaniKani recordings (CC BY-SA 4.0), voices Kenichi and Kyoko. Credit: Tofugu, WaniKani. Words without a recording are spoken by your device's Japanese text-to-speech.",
       "https://creativecommons.org/licenses/by-sa/4.0/",
     ],
     ["Kanji glyphs", "Noto Sans JP (SIL Open Font License 1.1)"],
@@ -1470,6 +1475,7 @@ function showOverlay(kind: "won" | "lost"): void {
   overlay.append(
     el("div", "big", word.text),
     el("div", "reading", word.reading),
+    el("div", "romaji", romajiOf(word.reading)),
   );
   if (word.meaning_en !== undefined && word.meaning_en !== "") {
     overlay.append(el("div", "meaning", word.meaning_en));

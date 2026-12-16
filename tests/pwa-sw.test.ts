@@ -213,9 +213,9 @@ describe("service worker activate cleanup", () => {
       (k) => k.startsWith("remember-shell-") && !/v[12]$/.test(k),
     );
     expect(currentShell).toBeDefined();
-    // Pre-create the current runtime cache as well (SW_VERSION v3):
+    // Pre-create the current runtime cache as well (SW_VERSION v4):
     // activate must keep BOTH current caches, not just the shell.
-    const currentRuntime = "remember-runtime-v3";
+    const currentRuntime = "remember-runtime-v4";
     await worker.caches.open(currentRuntime);
     expect(await worker.caches.keys()).toContain(currentRuntime);
 
@@ -277,10 +277,10 @@ describe("service worker fetch routing", () => {
     expect(await worker.caches.keys()).toEqual([]);
   });
 
-  it("keeps /levels/ data network-first with a cached offline fallback", async () => {
+  it("keeps /word-data/ shards network-first with a cached offline fallback", async () => {
     let impl = online();
     const worker = loadWorker((url) => impl(url));
-    const url = `${ORIGIN}/levels/n5-0001.json`;
+    const url = `${ORIGIN}/word-data/shard-0000.json`;
 
     const first = await worker.fireFetch({ url });
     expect(first?.body).toBe(`from-network:${url}`);

@@ -19,7 +19,7 @@
  *   other than the current versions. Caches belonging to anything
  *   else on this origin are never touched.
  */
-const SW_VERSION = "v3";
+const SW_VERSION = "v4";
 const SHELL_CACHE = `remember-shell-${SW_VERSION}`;
 const RUNTIME_CACHE = `remember-runtime-${SW_VERSION}`;
 const PRECACHE_URLS = ["/", "/manifest.webmanifest", "/icons/icon.svg"];
@@ -31,13 +31,7 @@ const FINGERPRINTED_ASSET = /^\/assets\/[^/]+-[A-Za-z0-9_-]{8}\.[^/]+$/;
 function isFingerprintedAsset(url) {
   return FINGERPRINTED_ASSET.test(url.pathname);
 }
-const OFFLINE_DATA_PREFIXES = [
-  "/levels/",
-  "/masks/",
-  "/glyphs/",
-  "/audio/",
-  "/icons/",
-];
+const OFFLINE_DATA_PREFIXES = ["/word-data/", "/glyphs/", "/audio/", "/icons/"];
 
 function matchesPrefix(url, prefixes) {
   return prefixes.some((prefix) => url.pathname.startsWith(prefix));
