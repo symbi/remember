@@ -934,9 +934,8 @@ canvas#board {
 .setup-word-meaning,
 .setup-word-level {
   margin-top: 4px;
-  color: #5b4a2f;
-  font-size: 14.5px;
-  line-height: 1.5;
+  color: #8a7a5f;
+  font-size: 13px;
 }
 .setup-board-wrap {
   display: flex;
@@ -990,8 +989,8 @@ canvas#board {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  color: #6b5a41;
-  font-size: 12.5px;
+  color: #806f5d;
+  font-size: 12px;
   font-weight: 700;
 }
 .difficulty-labels span:nth-child(2) {
@@ -1001,9 +1000,9 @@ canvas#board {
   min-height: 22px;
   margin: 0 auto;
   text-align: center;
-  color: #5b4a2f;
-  font-size: 14px;
-  line-height: 1.55;
+  color: #806f5d;
+  font-size: 13px;
+  line-height: 1.5;
 }
 .setup-start {
   width: min(100%, 320px);
@@ -1028,9 +1027,9 @@ canvas#board {
 }
 .settings-description {
   margin: 0;
-  color: #5b4a2f;
-  font-size: 14.5px;
-  line-height: 1.6;
+  color: #806f5d;
+  font-size: 13px;
+  line-height: 1.55;
 }
 @media (max-width: 480px) {
   .setup-panel {
@@ -1042,4 +1041,41 @@ canvas#board {
   .settings-panel {
     padding: 16px;
   }
+}
+
+/* UX readability overrides (A+ conflict neutralisation).
+ * Keep the shared/base declarations aligned with main above;
+ * re-apply the #24 presentation here so the active Settings UI
+ * retains its larger, higher-contrast explanatory text.
+ * Setup-only selectors remain for compatibility with the earlier
+ * pre-game setup layout.
+ */
+.setup-word-meaning, .setup-word-level {
+  margin-top: 4px;
+  color: #5b4a2f;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.setup-status {
+  min-height: 22px;
+  margin: 0 auto;
+  text-align: center;
+  color: #5b4a2f;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.difficulty-labels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #6b5a41;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.settings-description {
+  margin: 0;
+  color: #5b4a2f;
+  font-size: 14.5px;
+  line-height: 1.6;
 }
