@@ -1,7 +1,8 @@
 /**
  * Display settings persisted in localStorage (M4a).
  *
- * Stored under a versioned key as JSON: { "v": 1, "boardScale": 1.2 }.
+ * Stored under a versioned key as JSON:
+ * { "v": 1, "boardScale": 1.2, "defaultDifficulty": 50 }.
  * `boardScale: null` (or a missing/invalid value) means "auto": the
  * board is sized from the viewport alone. Any corrupt or out-of-shape
  * data falls back to auto instead of breaking the game.
@@ -14,7 +15,30 @@ export const MAX_BOARD_SCALE = 2;
 export interface DisplaySettings {
   /** User zoom multiplier over the auto-fit size; null = auto. */
   boardScale: number | null;
+  /**
+   * Global default arrow difficulty 0-100 for the pre-game setup
+   * screen (Issue #18). Per-run setup adjustments never write this;
+   * only the Settings panel does.
+   */
+  defaultDifficulty: number;
 }
+
+export const DEFAULT_DIFFICULTY = 50;
+export const MIN_DIFFICULTY = 0;
+export const MAX_DIFFICULTY = 100;
+
+/** Normalize any value into a valid difficulty (invalid -> default). */
+export function normalizeDifficulty(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return DEFAULT_DIFFICULTY;
+  }
+  return Math.min(MAX_DIFFICULTY, Math.max(MIN_DIFFICULTY, Math.round(value)));
+}
+
+const FALLBACK: DisplaySettings = {
+  boardScale: null,
+  defaultDifficulty: DEFAULT_DIFFICULTY,
+};
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -27,20 +51,26 @@ export function clampBoardScale(value: number): number {
 }
 
 export function parseSettings(raw: string | null): DisplaySettings {
-  if (raw === null) return { boardScale: null };
+  if (raw === null) return { ...FALLBACK };
   try {
     const data = JSON.parse(raw) as unknown;
-    if (typeof data !== "object" || data === null) return { boardScale: null };
+    if (typeof data !== "object" || data === null) return { ...FALLBACK };
     const record = data as Record<string, unknown>;
-    if (record.v !== 1) return { boardScale: null };
+    if (record.v !== 1) return { ...FALLBACK };
+    // defaultDifficulty migrates in automatically: settings written
+    // before Issue #18 have no such field and get the default 50,
+    // while their boardScale is preserved exactly.
+    const defaultDifficulty = normalizeDifficulty(record.defaultDifficulty);
     const scale = record.boardScale;
-    if (scale === null || scale === undefined) return { boardScale: null };
-    if (typeof scale !== "number" || !Number.isFinite(scale)) {
-      return { boardScale: null };
+    if (scale === null || scale === undefined) {
+      return { boardScale: null, defaultDifficulty };
     }
-    return { boardScale: clampBoardScale(scale) };
+    if (typeof scale !== "number" || !Number.isFinite(scale)) {
+      return { boardScale: null, defaultDifficulty };
+    }
+    return { boardScale: clampBoardScale(scale), defaultDifficulty };
   } catch {
-    return { boardScale: null };
+    return { ...FALLBACK };
   }
 }
 
@@ -55,11 +85,11 @@ function defaultStorage(): StorageLike | null {
 export function loadSettings(
   storage: StorageLike | null = defaultStorage(),
 ): DisplaySettings {
-  if (storage === null) return { boardScale: null };
+  if (storage === null) return { ...FALLBACK };
   try {
     return parseSettings(storage.getItem(SETTINGS_KEY));
   } catch {
-    return { boardScale: null };
+    return { ...FALLBACK };
   }
 }
 
@@ -73,7 +103,11 @@ export function saveSettings(
       settings.boardScale === null
         ? null
         : clampBoardScale(settings.boardScale);
-    storage.setItem(SETTINGS_KEY, JSON.stringify({ v: 1, boardScale }));
+    const defaultDifficulty = normalizeDifficulty(settings.defaultDifficulty);
+    storage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({ v: 1, boardScale, defaultDifficulty }),
+    );
   } catch {
     // Storage can be unavailable (private mode, quota); settings are a
     // convenience, never a reason to break the game.
