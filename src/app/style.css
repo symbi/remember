@@ -1050,7 +1050,8 @@ canvas#board {
  * Setup-only selectors remain for compatibility with the earlier
  * pre-game setup layout.
  */
-.setup-word-meaning, .setup-word-level {
+.setup-word-meaning,
+.setup-word-level {
   margin-top: 4px;
   color: #5b4a2f;
   font-size: 14.5px;
