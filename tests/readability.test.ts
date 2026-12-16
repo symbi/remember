@@ -12,11 +12,23 @@ import { describe, expect, it } from "vitest";
 
 const css = readFileSync("src/app/style.css", "utf8");
 
+function lastRuleOf(selector: string): RegExpMatchArray | undefined {
+  // Read the last matching rule, matching the browser's cascade order.
+  // A+ keeps main's base declarations and re-applies the UX values at EOF.
+  const escaped = selector
+    .trim()
+    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    .replace(/\s+/g, "\\s*");
+  const blocks = Array.from(
+    css.matchAll(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`, "g")),
+  );
+  return blocks[blocks.length - 1];
+}
+
 function fontSizeOf(selector: string): number {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const block = css.match(new RegExp(`${escaped} \\{([^}]*)\\}`));
-  expect(block, `selector ${selector} exists`).not.toBeNull();
-  const size = (block?.[1] ?? "").match(/font-size:\s*([\d.]+)px/);
+  const block = lastRuleOf(selector);
+  expect(block, `selector ${selector} exists`).toBeDefined();
+  const size = (block?.[1] ?? "").match(/font-size:\\s*([\\d.]+)px/);
   expect(size, `${selector} declares a px font-size`).not.toBeNull();
   return Number(size?.[1]);
 }
@@ -55,8 +67,7 @@ describe("English text readability floors", () => {
       ".library-count",
     ];
     for (const selector of offenders) {
-      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const block = css.match(new RegExp(`${escaped} \\{([^}]*)\\}`));
+      const block = lastRuleOf(selector);
       expect(block?.[1]).not.toContain("#8a7a5c");
     }
   });
