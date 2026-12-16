@@ -2,6 +2,27 @@
 
 > 谁最后动手，谁更新这个文件。保持简短、保持最新。
 
+## 2026-12-16 — P1 功能栈正式合并发布（产品负责人 symbi 授权）
+
+整栈已合并进 main 并部署 Production：https://remember.symbi21.workers.dev （bundle `index-BTy0pPZF.js`，与 PR #27 预览构建一致）。
+
+合并顺序与结果：
+1. PR #20 Adjustable Arrow Difficulty — Squash `3bc574f`
+2. PR #22 Responsive Mobile Web + PWA — Squash `2bdbb4c`
+3. PR #24 UX Readability / Zoom / Ray Preview — 合并 `4244b92`（style.css 冲突按 A+ 中和：冲突处对齐 main 值 + 覆盖规则保留可读性值，最终 style.css 与 #27 版逐字节一致）
+4. PR #25 Kana Flythrough / Direct Play / Three Difficulty Tiers — 合并 `8c45dbb`
+5. PR #26 Expand Playable Catalog to 6,411 — 合并 `1db9b07`（含已并入其分支的 PR #27 Romaji `47f92a8`）
+
+发布后抽查（2026-12-16）：首页 200；word-data 分片 shard-0000/0284/0801 均 200；glyph PNG 200；audio manifest 3,129 assets / 3,129 wordAudio，录音 mp3 抽查 200 audio/mpeg；manifest.webmanifest、sw.js、PWA 图标 200。真机 PWA 安装、Android/iOS 音频、存档连续性待产品负责人真机确认，不以自动检查代替。
+
+背景决定（2026-12-15）：笔画上色归属修复阶段性验收通过，已知小问题不阻断；开发策略为功能优先、阶段性验收、小步独立 PR + Preview。Romaji 已知边缘：こんにちは 显示 konnichiha，记录不阻断。
+
+下一阶段：先真实用户反馈（同事直接使用，区分 Bug / 体验优化 / 新功能），然后路线图 P2 自定义词表导入（CSV/JSON 格式定义、与 JLPT 词库和 progress v2 隔离、资产校验门禁、独立 PR）。M8 世界地图仍为远期。
+
+---
+
+## 历史记录（2026-12-03 前）
+
 **最后更新**：2026-12-03（M7 已合并 PR #19 / main `c2897a2`；I18 Issue #18 在独立分支实施中；生产部署 SHA 与 Android / iOS 真机音频仍按 M7 RESULTS 待产品负责人核验）
 
 ## 当前阶段
