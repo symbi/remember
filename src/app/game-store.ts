@@ -8,7 +8,7 @@
  *   gameProgress: { [wordId]: { gamesPlayed, clears, lastPlayedAt,
  *                               lastClearedAt, session? } },
  *   gamePool:     { [wordId]: { addedAt } },
- *   achievements: { [wordId]: { achievedAt } },
+ *   achievements: { [wordId]: { achievedAt, source } },
  *   dailyChallenge: { v, dateKey, size, wordIds, completedWordIds } | null,
  *   orphans: { gameProgress: {...}, reviewStatus: {...} }
  * }
@@ -65,10 +65,37 @@ export interface PoolEntry {
   addedAt: number;
 }
 
+/**
+ * How an achievement was earned. The two kinds of "remembered" are
+ * deliberately distinct and must never be merged into one boolean:
+ * - "completed": cleared the whole puzzle, then explicitly tapped
+ *   "I remembered it" on the win screen;
+ * - "self_assessed_early": tapped "I know this already" before
+ *   finishing the puzzle (the unfinished board stays resumable);
+ * - "legacy": historical record whose path cannot be determined
+ *   (pre-source achievements, v1 mastered migrations). Never inferred
+ *   to be a completed game.
+ */
+export type AchievementSource = "completed" | "self_assessed_early" | "legacy";
+
 export interface AchievementEntry {
   /** Epoch ms when the user confirmed "I remembered it" (or, for v1
    * migrations, when they marked the word mastered). */
   achievedAt: number;
+  source: AchievementSource;
+}
+
+/** Source of an achievement; missing/unknown values read as legacy. */
+export function achievementSource(
+  entry: AchievementEntry | undefined,
+): AchievementSource {
+  if (
+    entry?.source === "completed" ||
+    entry?.source === "self_assessed_early"
+  ) {
+    return entry.source;
+  }
+  return "legacy";
 }
 
 export interface DailyChallenge {
@@ -209,7 +236,12 @@ export function parseStore(raw: string | null): StoreData | null {
     if (isRecord(data.achievements)) {
       for (const [wordId, entry] of Object.entries(data.achievements)) {
         if (isRecord(entry) && typeof entry.achievedAt === "number") {
-          result.achievements[wordId] = { achievedAt: entry.achievedAt };
+          // Historical entries have no source: normalize to "legacy"
+          // (honest unknown), preserving the original timestamp.
+          result.achievements[wordId] = {
+            achievedAt: entry.achievedAt,
+            source: achievementSource(entry as unknown as AchievementEntry),
+          };
         }
       }
     }
@@ -289,7 +321,10 @@ export function migrateFromV1(
       continue;
     }
     if (review.status === "mastered") {
-      store.achievements[wordId] = { achievedAt: review.updatedAt };
+      store.achievements[wordId] = {
+        achievedAt: review.updatedAt,
+        source: "legacy",
+      };
     } else if (review.status === "learning") {
       store.gamePool[wordId] = { addedAt: review.updatedAt };
     }
@@ -463,6 +498,36 @@ export function recordGameClear(
   return data;
 }
 
+/**
+ * Rebind the active-session token for a resumed run WITHOUT counting
+ * a new game: the snapshot preserves the original session identity,
+ * so gamesPlayed must not increase and clear counting stays
+ * idempotent for that token. If the stored session already is this
+ * token, its clearCounted flag is preserved.
+ */
+export function rebindSessionToken(
+  data: StoreData,
+  wordId: string,
+  sessionToken: string,
+): StoreData {
+  const stored = data.gameProgress as Record<string, StoredWordGameProgress>;
+  const prev = stored[wordId];
+  stored[wordId] = {
+    gamesPlayed: prev?.gamesPlayed ?? 0,
+    clears: prev?.clears ?? 0,
+    lastPlayedAt: prev?.lastPlayedAt ?? null,
+    lastClearedAt: prev?.lastClearedAt ?? null,
+    session: {
+      token: sessionToken,
+      clearCounted:
+        prev?.session?.token === sessionToken
+          ? prev.session.clearCounted
+          : false,
+    },
+  };
+  return data;
+}
+
 /* ---------------- game pool ---------------- */
 
 export function isInPool(data: StoreData, wordId: string): boolean {
@@ -496,9 +561,14 @@ export function removeFromPool(data: StoreData, wordId: string): StoreData {
 /* ---------------- achievements ---------------- */
 
 /**
- * The ONLY way a word enters achievements: the user explicitly
- * confirmed they remember it. Removes the word from the game pool.
- * Game history is never touched.
+ * Completed & Remembered: the player cleared the whole puzzle and
+ * explicitly tapped "I remembered it". Removes the word from the
+ * game pool; game history is never touched. Clearing alone never
+ * calls this (D-010).
+ *
+ * Upgrades an earlier self-assessment to "completed" (finishing the
+ * resumed board is the stronger claim). An existing completed or
+ * legacy record is kept as-is — never downgraded, never re-dated.
  */
 export function markRemembered(
   data: StoreData,
@@ -506,8 +576,35 @@ export function markRemembered(
   now: number,
 ): StoreData {
   delete data.gamePool[wordId];
+  const existing = data.achievements[wordId];
+  if (
+    existing === undefined ||
+    achievementSource(existing) === "self_assessed_early"
+  ) {
+    data.achievements[wordId] = { achievedAt: now, source: "completed" };
+  }
+  return data;
+}
+
+/**
+ * Already Knew It: the player self-assessed before finishing the
+ * puzzle ("I know this already"). Removes the word from the normal
+ * practice pool like any achievement, but is recorded separately —
+ * it is NOT a game clear and must never be presented as one. The
+ * unfinished board snapshot is kept by the caller for resumption.
+ * An existing achievement of any kind is kept (no downgrade).
+ */
+export function markKnownEarly(
+  data: StoreData,
+  wordId: string,
+  now: number,
+): StoreData {
+  delete data.gamePool[wordId];
   if (data.achievements[wordId] === undefined) {
-    data.achievements[wordId] = { achievedAt: now };
+    data.achievements[wordId] = {
+      achievedAt: now,
+      source: "self_assessed_early",
+    };
   }
   return data;
 }

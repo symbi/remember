@@ -107,7 +107,10 @@ describe("v1 -> v2 migration", () => {
 
   it("maps mastered to achievements (never the pool) and learning to the pool", () => {
     const store = migrateFromV1(v1Payload(), ctx());
-    expect(store.achievements["n5-0001"]).toEqual({ achievedAt: 800 });
+    expect(store.achievements["n5-0001"]).toEqual({
+      achievedAt: 800,
+      source: "legacy",
+    });
     expect(isInPool(store, "n5-0001")).toBe(false);
     expect(store.gamePool["n5-0002"]).toEqual({ addedAt: 900 });
     // not_assessed carries no state.
@@ -161,7 +164,10 @@ describe("v1 -> v2 migration", () => {
     saveStore(first, storage);
     const second = loadStore(ctx(3000), storage);
     expect(isInPool(second, "n1-x")).toBe(true);
-    expect(second.achievements["n5-0001"]).toEqual({ achievedAt: 800 });
+    expect(second.achievements["n5-0001"]).toEqual({
+      achievedAt: 800,
+      source: "legacy",
+    });
     expect(storage.getItem(PROGRESS_KEY)).toBe(v1Payload());
   });
 
@@ -259,9 +265,15 @@ describe("pool and achievements", () => {
     addToPool(store, ["n5-0001"], 1);
     markRemembered(store, "n5-0001", 50);
     expect(isInPool(store, "n5-0001")).toBe(false);
-    expect(store.achievements["n5-0001"]).toEqual({ achievedAt: 50 });
+    expect(store.achievements["n5-0001"]).toEqual({
+      achievedAt: 50,
+      source: "completed",
+    });
     markRemembered(store, "n5-0001", 60);
-    expect(store.achievements["n5-0001"]).toEqual({ achievedAt: 50 });
+    expect(store.achievements["n5-0001"]).toEqual({
+      achievedAt: 50,
+      source: "completed",
+    });
   });
 
   it("restore returns the word to the pool without touching game history", () => {
