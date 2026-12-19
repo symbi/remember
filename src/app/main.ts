@@ -73,6 +73,7 @@ import {
 } from "./game-store";
 import {
   loadInProgress,
+  mostRecentSnapshotWordId,
   removeSnapshot,
   restoreSession,
   saveInProgress,
@@ -647,11 +648,16 @@ function buildGameScreen(playable: PlayableWord): void {
   wrap.append(frame, boardNoteEl);
 
   const actionRow = el("div", "game-actions");
+  const lastBtn = el("button", "ghost-btn", "← Last");
+  // Last returns to the most recently saved unfinished word; with no
+  // other unfinished game there is nowhere to go back to.
+  lastBtn.disabled = mostRecentSnapshotWordId(inProgress, playable.id) === null;
+  lastBtn.addEventListener("click", () => onLast());
   const knowBtn = el("button", "ghost-btn", "I know this already");
   knowBtn.addEventListener("click", () => onSkip(true));
   const nextBtn = el("button", "primary-btn", "Next →");
   nextBtn.addEventListener("click", () => onSkip(false));
-  actionRow.append(knowBtn, nextBtn);
+  actionRow.append(lastBtn, knowBtn, nextBtn);
 
   app.append(topbar, divider, statusRow, wrap, actionRow);
 
@@ -993,6 +999,31 @@ function onSkip(knowAlready: boolean): void {
     persist();
   }
   startNextGame(playable.id);
+}
+
+/**
+ * Go back to the most recently saved unfinished word, resuming its
+ * exact board. The current board is saved first, so bouncing between
+ * two half-finished words with Last keeps both games intact.
+ */
+function onLast(): void {
+  const playable = currentPool[currentWordIndex];
+  if (playable === undefined || session === null) return;
+  if (session.status !== "playing") return;
+  saveCurrentRun(true);
+  reloadInProgress();
+  const targetId = mostRecentSnapshotWordId(inProgress, playable.id);
+  if (targetId === null) return;
+  const daily = store.dailyChallenge;
+  if (
+    gameContext.kind === "daily" &&
+    daily !== null &&
+    daily.wordIds.includes(targetId)
+  ) {
+    startDailyGame(targetId);
+  } else {
+    startResumeWord(targetId, gameOrigin);
+  }
 }
 
 /** The follow-up game for "Keep practicing" / after archiving / skip. */

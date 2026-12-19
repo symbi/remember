@@ -309,6 +309,24 @@ export function removeSnapshot(data: InProgressData, wordId: string): boolean {
 }
 
 /**
+ * The most recently saved unfinished word other than `excludeWordId`
+ * — the target of the game screen's "← Last" button. Because every
+ * save refreshes `savedAt`, bouncing between two half-finished words
+ * toggles naturally, and the target survives reloads.
+ */
+export function mostRecentSnapshotWordId(
+  data: InProgressData,
+  excludeWordId: string,
+): string | null {
+  let best: RunSnapshot | null = null;
+  for (const snapshot of Object.values(data.runs)) {
+    if (snapshot.wordId === excludeWordId) continue;
+    if (best === null || snapshot.savedAt > best.savedAt) best = snapshot;
+  }
+  return best?.wordId ?? null;
+}
+
+/**
  * Reconstruct the exact session from a snapshot by replaying the
  * cleared arrows through the core machine. Returns null when the
  * snapshot is inconsistent (a recorded clear is blocked on replay,

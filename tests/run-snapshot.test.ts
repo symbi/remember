@@ -7,6 +7,7 @@ import {
   IN_PROGRESS_CORRUPT_KEY,
   IN_PROGRESS_KEY,
   loadInProgress,
+  mostRecentSnapshotWordId,
   parseInProgress,
   parseRunSnapshot,
   removeSnapshot,
@@ -191,5 +192,27 @@ describe("run snapshots", () => {
     upsertSnapshot(data, playedSnapshot(2));
     expect(removeSnapshot(data, "n5-0159")).toBe(true);
     expect(removeSnapshot(data, "n5-0159")).toBe(false);
+  });
+
+  it("mostRecentSnapshotWordId picks the latest other unfinished word", () => {
+    const data = emptyInProgress();
+    expect(mostRecentSnapshotWordId(data, "n5-0159")).toBeNull();
+    const older = { ...playedSnapshot(2), savedAt: 1000 };
+    const newer = {
+      ...playedSnapshot(3),
+      wordId: "n5-0335",
+      savedAt: 2000,
+    };
+    upsertSnapshot(data, older);
+    // Only the current word is unfinished: nowhere to go back to.
+    expect(mostRecentSnapshotWordId(data, "n5-0159")).toBeNull();
+    upsertSnapshot(data, newer);
+    expect(mostRecentSnapshotWordId(data, "n5-0159")).toBe("n5-0335");
+    expect(mostRecentSnapshotWordId(data, "n5-0335")).toBe("n5-0159");
+    // Re-saving the older word makes it the most recent again, so
+    // Last toggles between two half-finished games.
+    upsertSnapshot(data, { ...older, savedAt: 3000 });
+    expect(mostRecentSnapshotWordId(data, "n5-0335")).toBe("n5-0159");
+    expect(mostRecentSnapshotWordId(data, "n5-0159")).toBe("n5-0335");
   });
 });
