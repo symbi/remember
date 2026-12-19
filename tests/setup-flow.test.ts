@@ -62,8 +62,13 @@ describe("direct-start game flow", () => {
       mainSource.indexOf("function openGame("),
       mainSource.indexOf("/** Build the game screen DOM"),
     );
+    // Fresh games use the stored default; a resumed unfinished board
+    // keeps the difficulty it was generated at.
     expect(entry).toContain(
-      "nearestDifficultyTier(\n    displaySettings.defaultDifficulty,\n  ).value",
+      "nearestDifficultyTier(displaySettings.defaultDifficulty).value",
+    );
+    expect(entry).toContain(
+      "nearestDifficultyTier(pendingResume.difficulty).value",
     );
   });
 

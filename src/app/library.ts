@@ -14,11 +14,14 @@
 
 import type { PlayableWord } from "./data";
 import {
+  achievementSource,
   getGameProgress,
   isAchieved,
   isInPool,
+  type AchievementSource,
   type StoreData,
 } from "./game-store";
+import type { InProgressData } from "./run-snapshot";
 
 export const LEVELS: readonly string[] = ["N1", "N2", "N3", "N4", "N5"];
 
@@ -93,6 +96,9 @@ export function poolCards(
 export interface AchievementCard {
   word: PlayableWord;
   achievedAt: number;
+  /** completed / self_assessed_early / legacy — shown in separate
+   * sections, never merged into one "remembered" bucket. */
+  source: AchievementSource;
   gamesPlayed: number;
   clears: number;
 }
@@ -110,6 +116,7 @@ export function achievementCards(
       return {
         word: w,
         achievedAt: store.achievements[w.id]?.achievedAt ?? 0,
+        source: achievementSource(store.achievements[w.id]),
         gamesPlayed: game.gamesPlayed,
         clears: game.clears,
       };
@@ -154,6 +161,54 @@ export function pickRandomFromPool(
   const pool = words.filter(
     (w) => isInPool(store, w.id) && (level === undefined || w.level === level),
   );
+  if (pool.length === 0) return null;
+  const index = Math.min(pool.length - 1, Math.floor(rng() * pool.length));
+  return pool[index] ?? null;
+}
+
+export interface InProgressCard {
+  word: PlayableWord;
+  clearedArrows: number;
+  totalArrows: number;
+  savedAt: number;
+}
+
+/**
+ * Unfinished games with a saved snapshot, most recently saved first.
+ * Snapshots whose word is no longer playable are skipped (the record
+ * itself is left alone). Progress is the real cleared/total count —
+ * never rounded up into a fake completion.
+ */
+export function inProgressCards(
+  words: readonly PlayableWord[],
+  inProgress: InProgressData,
+): InProgressCard[] {
+  const byId = new Map(words.map((w) => [w.id, w]));
+  const cards: InProgressCard[] = [];
+  for (const snapshot of Object.values(inProgress.runs)) {
+    const word = byId.get(snapshot.wordId);
+    if (word === undefined) continue;
+    cards.push({
+      word,
+      clearedArrows: snapshot.cleared.length,
+      totalArrows: snapshot.level.arrows.length,
+      savedAt: snapshot.savedAt,
+    });
+  }
+  return cards.sort((a, b) => b.savedAt - a.savedAt);
+}
+
+/**
+ * Pick the next word after a skip / self-assessment: a random
+ * candidate that is NEVER the word just left, so skipping cannot
+ * immediately reopen the same word. Null when no other candidate.
+ */
+export function pickNextWord(
+  candidates: readonly PlayableWord[],
+  excludeWordId: string,
+  rng: () => number,
+): PlayableWord | null {
+  const pool = candidates.filter((w) => w.id !== excludeWordId);
   if (pool.length === 0) return null;
   const index = Math.min(pool.length - 1, Math.floor(rng() * pool.length));
   return pool[index] ?? null;

@@ -60,8 +60,10 @@ import {
   isAchieved,
   isInPool,
   loadStore,
+  markKnownEarly,
   markRemembered,
   newSessionToken,
+  rebindSessionToken,
   recordGameClear,
   recordGameStart,
   removeFromPool,
@@ -69,6 +71,17 @@ import {
   saveStore,
   type StoreData,
 } from "./game-store";
+import {
+  loadInProgress,
+  removeSnapshot,
+  restoreSession,
+  saveInProgress,
+  snapshotFromSession,
+  snapshotHasProgress,
+  upsertSnapshot,
+  type InProgressData,
+  type RunSnapshot,
+} from "./run-snapshot";
 import {
   DEFAULT_DAILY_SIZE,
   dateKeyLocal,
@@ -85,9 +98,12 @@ import {
   addableWords,
   filterPlayable,
   homeSummary,
+  inProgressCards,
+  pickNextWord,
   pickRandomAddable,
   pickRandomFromPool,
   poolCards,
+  type AchievementCard,
 } from "./library";
 import {
   DEFAULT_DIFFICULTY,
@@ -160,6 +176,19 @@ function reloadStore(): void {
   store = loadStore(migrationContext());
 }
 
+/**
+ * Unfinished-game snapshots (separate localStorage key; see
+ * run-snapshot.ts). Loaded once and kept in memory; every mutation
+ * persists immediately so a reload can never lose a board.
+ */
+let inProgress: InProgressData = loadInProgress();
+function persistInProgress(): void {
+  saveInProgress(inProgress);
+}
+function reloadInProgress(): void {
+  inProgress = loadInProgress();
+}
+
 /** Active session token; clear counting is bound to it (game-store). */
 let sessionToken = "";
 const previewController = new PreviewController(
@@ -197,6 +226,8 @@ let gameLoadData: GameLoadData | null = null;
 let gameDifficulty = DEFAULT_DIFFICULTY;
 let gameOnStart: (() => void) | null = null;
 let gameStartRecorded = false;
+/** Snapshot to restore instead of generating a board, when resuming. */
+let pendingResume: RunSnapshot | null = null;
 /** Components of the current run's word + its arrow assignment. */
 let runComponents: WordComponents | null = null;
 /** Completion units of the current run (strokes; see unitsOf). */
@@ -290,6 +321,38 @@ function formatDate(epochMs: number): string {
   return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
 }
 
+/* ---------------- in-progress snapshots ---------------- */
+
+/**
+ * Persist the current unfinished board. Explicit saves (Next /
+ * "I know this already") always snapshot, even an untouched board;
+ * passive saves (autosave, leaving, pagehide) only snapshot once the
+ * player has actually changed the board, so merely opening a word
+ * never floods In Progress. A won/lost run deletes its snapshot.
+ */
+function saveCurrentRun(explicit: boolean): void {
+  const playable = currentPool[currentWordIndex];
+  if (playable === undefined || session === null) return;
+  if (session.status !== "playing") {
+    if (removeSnapshot(inProgress, playable.id)) persistInProgress();
+    return;
+  }
+  const snapshot = snapshotFromSession(
+    session,
+    currentRunDifficulty,
+    sessionToken,
+    Date.now(),
+  );
+  if (snapshot === null) return;
+  if (!explicit && !snapshotHasProgress(snapshot)) return;
+  upsertSnapshot(inProgress, snapshot);
+  persistInProgress();
+}
+
+function discardSnapshot(wordId: string): void {
+  if (removeSnapshot(inProgress, wordId)) persistInProgress();
+}
+
 /* ---------------- navigation ---------------- */
 
 type GameOrigin = "home" | "library" | "achievements" | "daily";
@@ -301,6 +364,7 @@ type GameContext =
 let gameContext: GameContext = { kind: "pool" };
 
 function returnToOrigin(): void {
+  saveCurrentRun(false);
   if (gameOrigin === "library") {
     showGameLibrary();
   } else if (gameOrigin === "achievements") {
@@ -314,6 +378,7 @@ function clearView(): void {
   gameLoadSequence++;
   gameLoadData = null;
   gameOnStart = null;
+  pendingResume = null;
   runComponents = null;
   runUnits = [];
   runAssignment = new Map();
@@ -496,9 +561,15 @@ function openGame(
   if (playable === undefined) return;
   gameOnStart = onStart ?? null;
   gameStartRecorded = false;
-  gameDifficulty = nearestDifficultyTier(
-    displaySettings.defaultDifficulty,
-  ).value;
+  // An unfinished board for this word resumes exactly where it was
+  // left — never a freshly generated board. (Discard in the library
+  // or switching difficulty starts over explicitly.)
+  reloadInProgress();
+  pendingResume = inProgress.runs[playable.id] ?? null;
+  gameDifficulty =
+    pendingResume !== null
+      ? nearestDifficultyTier(pendingResume.difficulty).value
+      : nearestDifficultyTier(displaySettings.defaultDifficulty).value;
   currentRunLevel = null;
   audioPlayer.unlock();
   buildGameScreen(playable);
@@ -575,7 +646,14 @@ function buildGameScreen(playable: PlayableWord): void {
   boardNoteEl = el("div", "board-note", "Preparing board…");
   wrap.append(frame, boardNoteEl);
 
-  app.append(topbar, divider, statusRow, wrap);
+  const actionRow = el("div", "game-actions");
+  const knowBtn = el("button", "ghost-btn", "I know this already");
+  knowBtn.addEventListener("click", () => onSkip(true));
+  const nextBtn = el("button", "primary-btn", "Next →");
+  nextBtn.addEventListener("click", () => onSkip(false));
+  actionRow.append(knowBtn, nextBtn);
+
+  app.append(topbar, divider, statusRow, wrap, actionRow);
 
   renderer = new BoardRenderer(canvas);
   canvas.addEventListener("pointerdown", onPointerDown);
@@ -610,6 +688,23 @@ async function loadGameLevel(): Promise<void> {
   const playable = currentPool[currentWordIndex];
   if (playable === undefined) return;
   showBoardNote("Preparing board…");
+  if (pendingResume !== null && pendingResume.wordId === playable.id) {
+    const snapshot = pendingResume;
+    pendingResume = null;
+    try {
+      const components = await loadComponents(playable.id);
+      if (seq !== gameLoadSequence) return;
+      if (beginResumedSession(snapshot, components)) return;
+      // Inconsistent snapshot: discard only that record and fall
+      // through to a fresh board; other saved data is untouched.
+      discardSnapshot(playable.id);
+    } catch (error) {
+      if (seq !== gameLoadSequence) return;
+      console.error("resume load failed", error);
+      showBoardNote("Could not resume this board. Try another difficulty.");
+      return;
+    }
+  }
   try {
     if (gameLoadData === null || gameLoadData.wordId !== playable.id) {
       const [variants, mask, components] = await Promise.all([
@@ -699,6 +794,59 @@ function beginSession(level: Level, fallback: boolean): void {
 }
 
 /**
+ * Restore an unfinished board exactly: same Level, same cleared
+ * arrows, same lives, same session identity. A resumed run does NOT
+ * count as a new game (no gamesPlayed increment, no pool auto-add);
+ * clear counting stays bound to the original session token.
+ * Returns false when the snapshot is inconsistent.
+ */
+function beginResumedSession(
+  snapshot: RunSnapshot,
+  components: WordComponents | null,
+): boolean {
+  const playable = currentPool[currentWordIndex];
+  if (playable === undefined || renderer === null) return false;
+  const restored = restoreSession(snapshot);
+  if (restored === null) return false;
+  resetTransientState();
+  currentRunLevel = snapshot.level;
+  currentRunDifficulty = snapshot.difficulty;
+  gameDifficulty = nearestDifficultyTier(snapshot.difficulty).value;
+  for (const button of difficultyButtonEls) {
+    const selected = Number(button.dataset.value) === gameDifficulty;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  }
+  runComponents = components;
+  runUnits = runComponents === null ? [] : unitsOf(runComponents);
+  runAssignment =
+    runComponents === null
+      ? new Map()
+      : assignArrowsToComponents(runUnits, snapshot.level);
+  runWatchers =
+    runComponents === null ? [] : unitWatchers(runUnits, snapshot.level);
+  meaningCursor = 0;
+  session = restored;
+  sessionToken = snapshot.sessionToken;
+  gameStartRecorded = true;
+  gameOnStart = null;
+  store = rebindSessionToken(store, playable.id, sessionToken);
+  persist();
+  audioPlayer.preload([playable.id]);
+  hideBoardNote();
+  if (difficultyCountEl !== null) {
+    difficultyCountEl.textContent =
+      `${snapshot.level.arrows.length} arrows · resumed ` +
+      `(${snapshot.cleared.length} cleared)`;
+  }
+  fitBoard();
+  updateLives();
+  draw();
+  void renderer.loadGlyph(playable.id).then(() => draw());
+  return true;
+}
+
+/**
  * Switch difficulty mid-game: the current run is discarded and a
  * new board is generated for the same word at the new tier, ready
  * to play as soon as it lands. Per-run only — the persisted default
@@ -706,6 +854,10 @@ function beginSession(level: Level, fallback: boolean): void {
  */
 function switchDifficulty(value: number): void {
   if (value === gameDifficulty) return;
+  // Switching difficulty discards the current board, snapshot included.
+  const playable = currentPool[currentWordIndex];
+  if (playable !== undefined) discardSnapshot(playable.id);
+  pendingResume = null;
   gameDifficulty = value;
   for (const button of difficultyButtonEls) {
     const selected = Number(button.dataset.value) === value;
@@ -729,6 +881,7 @@ function switchDifficulty(value: number): void {
 function restartCurrentRun(): void {
   const playable = currentPool[currentWordIndex];
   if (playable === undefined || currentRunLevel === null) return;
+  discardSnapshot(playable.id);
   gameLoadSequence++;
   resetTransientState();
   gameDifficulty = currentRunDifficulty;
@@ -736,8 +889,8 @@ function restartCurrentRun(): void {
   beginSession(currentRunLevel, false);
 }
 
-/** Start today's challenge at its first uncompleted word. */
-function startDailyGame(): void {
+/** Start today's challenge at its first uncompleted word (or a given one). */
+function startDailyGame(wordId?: string): void {
   reloadStore();
   const daily = ensureDailyChallenge(
     store,
@@ -749,7 +902,7 @@ function startDailyGame(): void {
     .map((id) => playableWordById(id))
     .filter((w): w is PlayableWord => w !== undefined);
   if (pool.length === 0) return;
-  const nextId = nextDailyWordId(daily) ?? daily.wordIds[0];
+  const nextId = wordId ?? nextDailyWordId(daily) ?? daily.wordIds[0];
   const index = Math.max(
     0,
     pool.findIndex((w) => w.id === nextId),
@@ -758,12 +911,15 @@ function startDailyGame(): void {
 }
 
 /** Random game from one level's playable words (auto-adds to pool). */
-function startLevelRandomGame(level: string): void {
+function startLevelRandomGame(level: string, excludeWordId?: string): void {
   reloadStore();
   const candidates = playableWordsForLevel(level).filter(
-    (w) => !isAchieved(store, w.id),
+    (w) => !isAchieved(store, w.id) && w.id !== excludeWordId,
   );
-  if (candidates.length === 0) return;
+  if (candidates.length === 0) {
+    if (excludeWordId !== undefined) showHome();
+    return;
+  }
   const pick = candidates[
     Math.floor(Math.random() * candidates.length)
   ] as PlayableWord;
@@ -797,23 +953,79 @@ function startPoolWord(wordId: string): void {
   openGame(pool, index, "library", { kind: "pool" });
 }
 
-/** The follow-up game for "Keep practicing" / after archiving. */
-function startNextGame(): void {
+/**
+ * Resume one unfinished word from the library / achievements. Pool
+ * words resume inside the pool context; achieved words (Already Knew
+ * It) resume standalone and return to achievements.
+ */
+function startResumeWord(wordId: string, origin: GameOrigin): void {
+  reloadStore();
+  const word = playableWordById(wordId);
+  if (word === undefined) return;
+  if (isInPool(store, wordId)) {
+    const pool = ALL_PLAYABLE.filter((w) => isInPool(store, w.id));
+    openGame(
+      pool,
+      pool.findIndex((w) => w.id === wordId),
+      origin,
+      { kind: "pool" },
+    );
+  } else {
+    openGame([word], 0, origin, { kind: "pool" });
+  }
+}
+
+/**
+ * Skip the current word without finishing it.
+ * - Next: save the unfinished board, stay in the practice pool, not
+ *   remembered, not a clear — simply postponed (In Progress).
+ * - "I know this already": save the board, record a separate
+ *   self-assessed achievement (Already Knew It), leave the pool.
+ * Either way the next word is never the word just left.
+ */
+function onSkip(knowAlready: boolean): void {
+  const playable = currentPool[currentWordIndex];
+  if (playable === undefined || session === null) return;
+  if (session.status !== "playing") return;
+  saveCurrentRun(true);
+  if (knowAlready) {
+    markKnownEarly(store, playable.id, Date.now());
+    persist();
+  }
+  startNextGame(playable.id);
+}
+
+/** The follow-up game for "Keep practicing" / after archiving / skip. */
+function startNextGame(excludeWordId?: string): void {
   if (gameContext.kind === "daily") {
     const daily = store.dailyChallenge;
-    if (daily !== null && nextDailyWordId(daily) !== null) {
-      startDailyGame();
-      return;
+    if (daily !== null) {
+      // Next uncompleted daily word, never the one just skipped.
+      // Skipping never completes a daily word; it stays resumable.
+      const nextId = daily.wordIds.find(
+        (id) => id !== excludeWordId && !daily.completedWordIds.includes(id),
+      );
+      if (nextId !== undefined) {
+        startDailyGame(nextId);
+        return;
+      }
     }
     showHome();
     return;
   }
   if (gameContext.kind === "level") {
-    startLevelRandomGame(gameContext.level);
+    startLevelRandomGame(gameContext.level, excludeWordId);
     return;
   }
   // Pool context: another random pool word, else back to the library.
-  if (Object.keys(store.gamePool).length > 0) {
+  const pool = ALL_PLAYABLE.filter((w) => isInPool(store, w.id));
+  const pick = pickNextWord(pool, excludeWordId ?? "", Math.random);
+  if (pick !== null) {
+    openGame(pool, pool.indexOf(pick), gameOrigin, { kind: "pool" });
+  } else if (excludeWordId !== undefined) {
+    // Skipped the only pool word: show the saved game in the library.
+    showGameLibrary();
+  } else if (pool.length > 0) {
     startPoolRandomGame();
   } else {
     returnToOrigin();
@@ -840,6 +1052,53 @@ function showGameLibrary(): void {
   randomBtn.disabled = summary.poolCount === 0;
   randomBtn.addEventListener("click", () => startPoolRandomGame());
   app.append(randomBtn);
+
+  // Unfinished games first: exact boards waiting to be resumed.
+  reloadInProgress();
+  const inProgressList = inProgressCards(ALL_PLAYABLE, inProgress);
+  if (inProgressList.length > 0) {
+    const section = el("section", "pool-section");
+    const head = el("div", "pool-head");
+    head.append(
+      el(
+        "span",
+        "pool-level",
+        `⏸ In Progress · ${inProgressList.length} unfinished`,
+      ),
+    );
+    section.append(head);
+    const grid = el("div", "word-grid");
+    for (const card of inProgressList) {
+      const item = el("div", "word-card");
+      const main = el("div", "word-main");
+      main.append(
+        el("span", "word-text", card.word.text),
+        el("span", "word-reading", card.word.reading),
+        el("span", "word-romaji", romajiOf(card.word.reading)),
+        el("span", "word-meaning", card.word.meaningEn),
+        el(
+          "span",
+          "word-counts",
+          `In progress · ${card.clearedArrows} / ${card.totalArrows} arrows cleared`,
+        ),
+      );
+      const actions = el("div", "word-actions");
+      const resume = el("button", "play-btn", "▶ Resume");
+      resume.addEventListener("click", () =>
+        startResumeWord(card.word.id, "library"),
+      );
+      const discard = el("button", "mini-btn", "Discard");
+      discard.addEventListener("click", () => {
+        discardSnapshot(card.word.id);
+        showGameLibrary();
+      });
+      actions.append(resume, discard);
+      item.append(main, actions);
+      grid.append(item);
+    }
+    section.append(grid);
+    app.append(section);
+  }
 
   for (const level of LEVELS) {
     const section = el("section", "pool-section");
@@ -946,7 +1205,8 @@ function poolCardEl(
     ),
   );
   const actions = el("div", "word-actions");
-  const play = el("button", "play-btn", "▶ Play");
+  const hasSnapshot = inProgress.runs[word.id] !== undefined;
+  const play = el("button", "play-btn", hasSnapshot ? "▶ Resume" : "▶ Play");
   play.addEventListener("click", () => startPoolWord(word.id));
   const remove = el("button", "mini-btn", "Remove");
   remove.addEventListener("click", () => {
@@ -1028,6 +1288,7 @@ function showGameLibraryKeepPicker(level: string): void {
 function showAchievements(): void {
   clearView();
   reloadStore();
+  reloadInProgress();
   app.append(pageHeader("🏆 Achievements", () => showHome()));
   const summary = homeSummary(ALL_PLAYABLE, store);
   app.append(el("p", "source-note", `${summary.achievedCount} remembered`));
@@ -1036,19 +1297,31 @@ function showAchievements(): void {
       el(
         "p",
         "empty-note",
-        "Nothing yet. Clear a word and tap \u201cI remembered it\u201d to start collecting.",
+        "Nothing yet. Clear a word and tap \u201cI remembered it\u201d, or tap \u201cI know this already\u201d during a game.",
       ),
     );
     return;
   }
-  for (const level of LEVELS) {
-    const cards = achievementCards(ALL_PLAYABLE, store, level);
+  // The two kinds of remembered stay in separate sections, plus an
+  // honest bucket for historical records whose path is unknown.
+  const all: AchievementCard[] = LEVELS.flatMap((level) =>
+    achievementCards(ALL_PLAYABLE, store, level),
+  ).sort((a, b) => b.achievedAt - a.achievedAt);
+  const sections: Array<{
+    source: AchievementCard["source"];
+    title: string;
+    icon: string;
+  }> = [
+    { source: "completed", title: "Completed & Remembered", icon: "🏅" },
+    { source: "self_assessed_early", title: "Already Knew It", icon: "💡" },
+    { source: "legacy", title: "Remembered earlier", icon: "🏅" },
+  ];
+  for (const { source, title, icon } of sections) {
+    const cards = all.filter((c) => c.source === source);
     if (cards.length === 0) continue;
     const section = el("section", "pool-section");
     const head = el("div", "pool-head");
-    head.append(
-      el("span", "pool-level", `${level} · ${cards.length} remembered`),
-    );
+    head.append(el("span", "pool-level", `${icon} ${title} · ${cards.length}`));
     const restoreAll = el("button", "ghost-btn", "Restore all");
     restoreAll.addEventListener("click", () => {
       for (const card of cards) {
@@ -1064,14 +1337,14 @@ function showAchievements(): void {
       const item = el("div", "word-card ach-card-item");
       const main = el("div", "word-main");
       main.append(
-        el("span", "word-text", `🏅 ${card.word.text}`),
+        el("span", "word-text", `${icon} ${card.word.text}`),
         el("span", "word-reading", card.word.reading),
         el("span", "word-romaji", romajiOf(card.word.reading)),
         el("span", "word-meaning", card.word.meaningEn),
         el(
           "span",
           "word-counts",
-          `Remembered ${card.achievedAt > 0 ? formatDate(card.achievedAt) : "earlier"} · Played ${card.gamesPlayed} · Cleared ${card.clears}`,
+          `${card.word.level} · Remembered ${card.achievedAt > 0 ? formatDate(card.achievedAt) : "earlier"} · Played ${card.gamesPlayed} · Cleared ${card.clears}`,
         ),
       );
       const actions = el("div", "word-actions");
@@ -1080,13 +1353,31 @@ function showAchievements(): void {
         audioPlayer.unlock();
         audioPlayer.playWord(card.word.id);
       });
+      actions.append(listen);
+      // An unfinished board can still be resumed and finished; doing
+      // so upgrades Already Knew It to Completed & Remembered.
+      const snapshot = inProgress.runs[card.word.id];
+      if (snapshot !== undefined) {
+        const resume = el("button", "play-btn", "▶ Resume");
+        resume.addEventListener("click", () =>
+          startResumeWord(card.word.id, "achievements"),
+        );
+        actions.append(resume);
+        main.append(
+          el(
+            "span",
+            "word-counts",
+            `Unfinished board · ${snapshot.cleared.length} / ${snapshot.level.arrows.length} arrows cleared`,
+          ),
+        );
+      }
       const restore = el("button", "play-btn", "Practice again");
       restore.addEventListener("click", () => {
         restoreFromAchievements(store, card.word.id, Date.now());
         persist();
         showAchievements();
       });
-      actions.append(listen, restore);
+      actions.append(restore);
       item.append(main, actions);
       grid.append(item);
     }
@@ -1685,6 +1976,12 @@ function handleArrowClick(arrow: Arrow): void {
   const word = currentWord();
   dotsBeforeFlight = session.dots.length;
   const result = clickArrow(session, arrow.id);
+  if (result !== "ignored") {
+    // Autosave the exact board right away: a reload mid-animation
+    // restores this state, so a cleared arrow can never reappear.
+    // Won/lost deletes the snapshot instead (saveCurrentRun).
+    saveCurrentRun(false);
+  }
   if (result === "cleared") {
     audioPlayer.playWord(word.id);
     audioPlayer.playSfx("fly");
@@ -1796,6 +2093,12 @@ function onViewportChange(): void {
   fitBoard();
   draw();
 }
+/* Secondary safeguard: persist an unfinished board when the page is
+ * hidden or unloaded. Primary saves happen on every interaction. */
+window.addEventListener("pagehide", () => saveCurrentRun(false));
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") saveCurrentRun(false);
+});
 window.addEventListener("resize", onViewportChange);
 window.addEventListener("orientationchange", onViewportChange);
 window.visualViewport?.addEventListener("resize", onViewportChange);
