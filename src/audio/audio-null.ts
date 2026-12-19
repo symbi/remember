@@ -1,4 +1,4 @@
-import type { AudioPlayer, SfxName } from "./audio-types";
+import type { AudioPlayer, SfxName, SpeakOptions } from "./audio-types";
 
 /**
  * No-op AudioPlayer for M2: the game is fully playable silently.
@@ -20,6 +20,16 @@ export class NullAudioPlayer implements AudioPlayer {
 
   playSfx(_name: SfxName): void {
     void _name;
+  }
+
+  speakText(_text: string, options?: SpeakOptions): boolean {
+    void _text;
+    options?.onDone?.();
+    return false;
+  }
+
+  stopSpeaking(): void {
+    // Nothing is ever speaking.
   }
 }
 
