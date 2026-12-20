@@ -31,6 +31,7 @@ import { computeBoardCssWidth } from "./board-size";
 import { romajiOf } from "./romaji";
 import { PressMachine } from "./press";
 import {
+  EXCLUDED_WORD_IDS,
   KNOWN_WORD_IDS,
   PLAYABLE_IDS,
   MVP_WORD_IDS,
@@ -77,7 +78,6 @@ import {
   nextDailyWordId,
   recordDailyClear,
   redrawDailyChallenge,
-  DAILY_SIZES,
 } from "./daily";
 import {
   LEVELS,
@@ -96,6 +96,7 @@ import {
   type DisplaySettings,
 } from "./settings";
 import { AnimationLifecycle } from "./lifecycle";
+import { exampleSentencesFor, type ExampleSentence } from "./sentences";
 import "./style.css";
 
 /**
@@ -290,6 +291,62 @@ function formatDate(epochMs: number): string {
   return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
 }
 
+/* ---------------- sentence playback ---------------- */
+
+/** Id of the sentence currently being read aloud, if any. */
+let speakingSentenceId: string | null = null;
+
+/** Shown when no verified local Japanese voice exists on this device. */
+let sentenceVoiceNote = false;
+
+/**
+ * Play/stop toggle for one sentence row. Starting a sentence replaces
+ * whatever was playing; the button label follows the real playback
+ * state via onDone, including unsupported-browser failure.
+ */
+function sentencePlayButton(
+  id: string,
+  speechText: string,
+  refresh: () => void,
+): HTMLButtonElement {
+  const playing = speakingSentenceId === id;
+  const button = el(
+    "button",
+    "mini-btn sentence-play",
+    playing ? "Stop" : "Play",
+  );
+  button.setAttribute(
+    "aria-label",
+    playing ? "Stop sentence" : "Play sentence",
+  );
+  button.addEventListener("click", () => {
+    audioPlayer.unlock();
+    if (speakingSentenceId === id) {
+      audioPlayer.stopSpeaking();
+      speakingSentenceId = null;
+      refresh();
+      return;
+    }
+    speakingSentenceId = id;
+    refresh();
+    // Playback reads the original Japanese sentence (ja), never the
+    // hiragana reading aid. Only a verified local voice is used; if
+    // none exists the section explains instead of speaking remotely.
+    audioPlayer.speakText(speechText, {
+      onUnavailable: () => {
+        sentenceVoiceNote = true;
+      },
+      onDone: () => {
+        if (speakingSentenceId === id) {
+          speakingSentenceId = null;
+          refresh();
+        }
+      },
+    });
+  });
+  return button;
+}
+
 /* ---------------- navigation ---------------- */
 
 type GameOrigin = "home" | "library" | "achievements" | "daily";
@@ -311,6 +368,8 @@ function returnToOrigin(): void {
 }
 
 function clearView(): void {
+  audioPlayer.stopSpeaking();
+  speakingSentenceId = null;
   gameLoadSequence++;
   gameLoadData = null;
   gameOnStart = null;
@@ -345,10 +404,12 @@ function showHome(): void {
   clearView();
   reloadStore();
   const summary = homeSummary(ALL_PLAYABLE, store);
+  // No user-facing size selector: new challenges use the internal
+  // default; an existing same-day snapshot keeps its size/progress.
   const daily = ensureDailyChallenge(
     store,
     todayKey(),
-    store.dailyChallenge?.size ?? DEFAULT_DAILY_SIZE,
+    DEFAULT_DAILY_SIZE,
     Math.random,
   );
   persist();
@@ -379,24 +440,6 @@ function showHome(): void {
       ),
       bar,
     );
-    const sizeRow = el("div", "size-row");
-    sizeRow.append(el("span", "size-label", "Per day:"));
-    for (const size of DAILY_SIZES) {
-      const pill = el(
-        "button",
-        size === daily.size ? "size-pill size-pill-active" : "size-pill",
-        `${size}`,
-      );
-      pill.setAttribute("aria-label", `${size} words per day`);
-      pill.addEventListener("click", () => {
-        if (size === daily.size) return;
-        redrawDailyChallenge(store, todayKey(), size, Math.random);
-        persist();
-        showHome();
-      });
-      sizeRow.append(pill);
-    }
-    hero.append(sizeRow);
     const actions = el("div", "hero-actions");
     const start = el(
       "button",
@@ -575,7 +618,8 @@ function buildGameScreen(playable: PlayableWord): void {
   boardNoteEl = el("div", "board-note", "Preparing board…");
   wrap.append(frame, boardNoteEl);
 
-  app.append(topbar, divider, statusRow, wrap);
+  const sentenceSection = mySentenceSectionEl(playable);
+  app.append(topbar, sentenceSection, divider, statusRow, wrap);
 
   renderer = new BoardRenderer(canvas);
   canvas.addEventListener("pointerdown", onPointerDown);
@@ -585,6 +629,60 @@ function buildGameScreen(playable: PlayableWord): void {
   canvas.addEventListener("pointerleave", onPointerLeave);
   updateLives();
   void renderer.loadGlyph(word.id).then(() => draw());
+}
+
+/**
+ * Curated contextual examples as plain text directly under the word
+ * and its meaning, before the divider and board — no heading, no
+ * card: ordinary example sentences under a vocabulary entry. Japanese first (most prominent,
+ * with its own Play button), hiragana reading underneath in smaller
+ * text, English underneath that. No romaji. Words without curated
+ * sentences show no section at all — never a placeholder. The N1
+ * dataset lazy-loads, so the section fills in asynchronously and is
+ * dropped if the player has already moved to another word.
+ */
+function mySentenceSectionEl(playable: PlayableWord): HTMLElement {
+  const section = el("section", "my-sentence");
+  section.hidden = true;
+  const render = (examples: ExampleSentence[]) => {
+    if (examples.length === 0) {
+      section.hidden = true;
+      section.replaceChildren();
+      return;
+    }
+    section.hidden = false;
+    section.replaceChildren();
+    for (const example of examples) {
+      const item = el("div", "my-sentence-item");
+      const jaRow = el("div", "my-sentence-ja-row");
+      jaRow.append(
+        el("span", "my-sentence-ja", example.ja),
+        sentencePlayButton(example.id, example.ja, () => render(examples)),
+      );
+      item.append(
+        jaRow,
+        el("div", "my-sentence-kana", example.kana),
+        el("div", "my-sentence-en", example.en),
+      );
+      section.append(item);
+    }
+    if (sentenceVoiceNote) {
+      section.append(
+        el(
+          "p",
+          "my-sentence-note",
+          "Local Japanese speech is unavailable on this device, so sentences cannot be played here.",
+        ),
+      );
+    }
+  };
+  void exampleSentencesFor(playable.id).then((examples) => {
+    // Ignore a late load after navigating to another word/view.
+    if (currentPool[currentWordIndex]?.id !== playable.id) return;
+    if (!section.isConnected) return;
+    render(examples);
+  });
+  return section;
 }
 
 function showBoardNote(text: string): void {
@@ -739,10 +837,12 @@ function restartCurrentRun(): void {
 /** Start today's challenge at its first uncompleted word. */
 function startDailyGame(): void {
   reloadStore();
+  // No user-facing size selector: new challenges use the internal
+  // default; an existing same-day snapshot keeps its size/progress.
   const daily = ensureDailyChallenge(
     store,
     todayKey(),
-    store.dailyChallenge?.size ?? DEFAULT_DAILY_SIZE,
+    DEFAULT_DAILY_SIZE,
     Math.random,
   );
   const pool = daily.wordIds
@@ -1041,8 +1141,17 @@ function showAchievements(): void {
     );
     return;
   }
+  // Achievements keep showing curation-excluded words: their records
+  // are historical progress and must not silently disappear.
+  const achievementWords = [
+    ...ALL_PLAYABLE,
+    ...Object.keys(store.achievements)
+      .filter((id) => EXCLUDED_WORD_IDS.has(id))
+      .map((id) => playableWordById(id))
+      .filter((w): w is PlayableWord => w !== undefined),
+  ];
   for (const level of LEVELS) {
-    const cards = achievementCards(ALL_PLAYABLE, store, level);
+    const cards = achievementCards(achievementWords, store, level);
     if (cards.length === 0) continue;
     const section = el("section", "pool-section");
     const head = el("div", "pool-head");
@@ -1129,8 +1238,12 @@ function showAbout(): void {
     ],
     ["Sound effects", "Synthesized in-app with Web Audio."],
     [
+      "Sentence voice",
+      "My Sentence examples are read by a Japanese text-to-speech voice installed on your device. If no local Japanese voice is available, sentence playback stays off rather than sending text to a remote service.",
+    ],
+    [
       "Your data",
-      "Saved only in this browser (localStorage). No account, no sync.",
+      "Progress is saved only in this browser (localStorage). No account, no sync.",
     ],
   ];
   for (const [head, text, href] of lines) {

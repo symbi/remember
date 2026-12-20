@@ -653,35 +653,6 @@ canvas#board {
   margin-top: 10px;
 }
 
-.size-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin-top: 8px;
-  flex-wrap: wrap;
-}
-
-.size-label {
-  font-size: 13.5px;
-  opacity: 0.9;
-}
-
-.size-pill {
-  border: 2px solid #ffb84d;
-  background: #fff;
-  color: var(--ink);
-  border-radius: 999px;
-  min-width: 44px;
-  min-height: 36px;
-  padding: 4px 12px;
-  font-weight: 700;
-}
-
-.size-pill-active {
-  background: #ffb84d;
-  color: #fff;
-}
-
 .entry-row {
   display: flex;
   gap: 12px;
@@ -1034,4 +1005,55 @@ canvas#board {
   .settings-panel {
     padding: 16px;
   }
+}
+
+/* Curated examples: plain text under the word, page background,
+   no card/border/heading — ordinary sentences under a vocab entry. */
+.my-sentence {
+  max-width: 880px;
+  margin: 10px auto 0;
+  text-align: left;
+}
+
+.my-sentence-item + .my-sentence-item {
+  margin-top: 14px;
+}
+
+.my-sentence-ja-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.my-sentence-ja {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.my-sentence-kana {
+  font-size: 13.5px;
+  color: #6d5c43;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.my-sentence-en {
+  font-size: 14.5px;
+  color: #4a3826;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.my-sentence-note {
+  font-size: 13px;
+  color: #8a7355;
+  margin: 8px 0 0;
+}
+
+.sentence-play {
+  min-width: 64px;
+  flex: none;
 }

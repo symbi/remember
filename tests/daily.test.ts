@@ -34,7 +34,7 @@ describe("dateKeyLocal", () => {
 });
 
 describe("drawDailyWordIds", () => {
-  it("draws distinct words, sizes 5/10/20 respected", () => {
+  it("draws distinct words, requested draw size respected", () => {
     for (const size of [5, 10, 20]) {
       const ids = drawDailyWordIds(POOL, size, seqRng([0.13, 0.57, 0.91]));
       expect(ids.length).toBe(size);

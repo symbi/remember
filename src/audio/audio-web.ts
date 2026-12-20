@@ -1,4 +1,5 @@
-import type { AudioPlayer, SfxName } from "./audio-types";
+import type { AudioPlayer, SfxName, SpeakOptions } from "./audio-types";
+import { SpeechReader } from "./speech";
 import playableIndexData from "../../data/words/playable-index.json";
 
 /**
@@ -99,6 +100,8 @@ export interface WebAudioPlayerDeps {
   createAudioElement?: () => AudioElementLike;
   createAudioContext?: () => AudioContextLike | null;
   speechFallback?: (text: string) => void;
+  /** Sentence reader (tests); default: a real SpeechReader. */
+  speechReader?: SpeechReader;
   warn?: (message: string) => void;
 }
 
@@ -139,6 +142,7 @@ export class WebAudioPlayer implements AudioPlayer {
   private readonly createAudioElementFn: () => AudioElementLike;
   private readonly createAudioContextFn: () => AudioContextLike | null;
   private readonly speechFallbackFn: (text: string) => void;
+  private readonly speechReader: SpeechReader;
   private readonly warnFn: (message: string) => void;
 
   private manifest: AudioManifestLike | null;
@@ -177,6 +181,7 @@ export class WebAudioPlayer implements AudioPlayer {
         return Ctor ? new Ctor() : null;
       });
     this.speechFallbackFn = deps.speechFallback ?? defaultSpeechFallback;
+    this.speechReader = deps.speechReader ?? new SpeechReader();
     this.warnFn = deps.warn ?? ((m) => console.warn(m));
   }
 
@@ -226,6 +231,19 @@ export class WebAudioPlayer implements AudioPlayer {
         this.warnFn(`[audio] playback failed for word ${wordId}`);
       }
     });
+  }
+
+  /**
+   * Read a sentence with device TTS. Deliberately separate from
+   * playWord(): the recorded word audio path above is unchanged, and
+   * a sentence is never claimed to be a recording.
+   */
+  speakText(text: string, options?: SpeakOptions): boolean {
+    return this.speechReader.speak(text, options);
+  }
+
+  stopSpeaking(): void {
+    this.speechReader.stop();
   }
 
   playSfx(name: SfxName): void {
