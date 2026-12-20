@@ -7,8 +7,9 @@
  * - The first generation of a day persists a snapshot (local date +
  *   word ids); refreshes and restarts on the same day return the
  *   same list. Words added later join from the next day.
- * - The snapshot changes only when the day rolls over, the user
- *   changes the size, or the user explicitly redraws.
+ * - The snapshot changes only when the day rolls over or the user
+ *   explicitly redraws (Reroll). There is no user-facing size
+ *   selector; new challenges use DEFAULT_DAILY_SIZE internally.
  * - Completion counts each word once, and only for a clear that
  *   happens on the snapshot's own day.
  * - Dates are the device's LOCAL calendar dates; no server involved.
@@ -17,7 +18,6 @@
 import { EXCLUDED_WORD_IDS } from "./data";
 import type { DailyChallenge, StoreData } from "./game-store";
 
-export const DAILY_SIZES: readonly number[] = [5, 10, 20];
 export const DEFAULT_DAILY_SIZE = 10;
 
 /** Local calendar date key, e.g. "2026-12-02". */
@@ -71,8 +71,8 @@ function generate(
 /**
  * Return today's challenge, generating and storing the snapshot when
  * there is none for today yet. An existing snapshot for today is
- * returned unchanged (same size included) — size changes and redraws
- * are explicit operations below. One exception: a snapshot generated
+ * returned unchanged (same size included) — redraws are an explicit
+ * operation below. One exception: a snapshot generated
  * while the pool was empty is regenerated once the pool has words,
  * so a first-day player is never stuck with an empty challenge.
  */

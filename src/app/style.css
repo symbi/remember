@@ -653,35 +653,6 @@ canvas#board {
   margin-top: 10px;
 }
 
-.size-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin-top: 8px;
-  flex-wrap: wrap;
-}
-
-.size-label {
-  font-size: 13.5px;
-  opacity: 0.9;
-}
-
-.size-pill {
-  border: 2px solid #ffb84d;
-  background: #fff;
-  color: var(--ink);
-  border-radius: 999px;
-  min-width: 44px;
-  min-height: 36px;
-  padding: 4px 12px;
-  font-weight: 700;
-}
-
-.size-pill-active {
-  background: #ffb84d;
-  color: #fff;
-}
-
 .entry-row {
   display: flex;
   gap: 12px;
@@ -1036,30 +1007,16 @@ canvas#board {
   }
 }
 
-/* My Sentence: curated contextual examples under the word */
+/* Curated examples: plain text under the word, page background,
+   no card/border/heading — ordinary sentences under a vocab entry. */
 .my-sentence {
   max-width: 880px;
-  margin: 8px auto 0;
-  padding: 10px 14px;
-  background: #fff;
-  border: 1.5px solid #e4d5b8;
-  border-radius: 14px;
+  margin: 10px auto 0;
   text-align: left;
 }
 
-.my-sentence-title {
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #8a7355;
-  margin-bottom: 6px;
-}
-
 .my-sentence-item + .my-sentence-item {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid #f0e4cc;
+  margin-top: 14px;
 }
 
 .my-sentence-ja-row {

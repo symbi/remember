@@ -88,6 +88,10 @@ describe("no user-created sentence notebook remains", () => {
     expect(main).not.toContain("My Sentences");
     expect(main).not.toContain("custom-sentences");
     expect(main).not.toContain("showMySentences");
-    expect(main).toContain("My Sentence");
+    // Plain-text examples: no visible heading, no card title element.
+    expect(main).not.toContain("my-sentence-title");
+    // No daily size selector anywhere in the UI.
+    expect(main).not.toContain("Per day");
+    expect(main).not.toContain("DAILY_SIZES");
   });
 });

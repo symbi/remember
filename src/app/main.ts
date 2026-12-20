@@ -78,7 +78,6 @@ import {
   nextDailyWordId,
   recordDailyClear,
   redrawDailyChallenge,
-  DAILY_SIZES,
 } from "./daily";
 import {
   LEVELS,
@@ -405,10 +404,12 @@ function showHome(): void {
   clearView();
   reloadStore();
   const summary = homeSummary(ALL_PLAYABLE, store);
+  // No user-facing size selector: new challenges use the internal
+  // default; an existing same-day snapshot keeps its size/progress.
   const daily = ensureDailyChallenge(
     store,
     todayKey(),
-    store.dailyChallenge?.size ?? DEFAULT_DAILY_SIZE,
+    DEFAULT_DAILY_SIZE,
     Math.random,
   );
   persist();
@@ -439,24 +440,6 @@ function showHome(): void {
       ),
       bar,
     );
-    const sizeRow = el("div", "size-row");
-    sizeRow.append(el("span", "size-label", "Per day:"));
-    for (const size of DAILY_SIZES) {
-      const pill = el(
-        "button",
-        size === daily.size ? "size-pill size-pill-active" : "size-pill",
-        `${size}`,
-      );
-      pill.setAttribute("aria-label", `${size} words per day`);
-      pill.addEventListener("click", () => {
-        if (size === daily.size) return;
-        redrawDailyChallenge(store, todayKey(), size, Math.random);
-        persist();
-        showHome();
-      });
-      sizeRow.append(pill);
-    }
-    hero.append(sizeRow);
     const actions = el("div", "hero-actions");
     const start = el(
       "button",
@@ -636,7 +619,7 @@ function buildGameScreen(playable: PlayableWord): void {
   wrap.append(frame, boardNoteEl);
 
   const sentenceSection = mySentenceSectionEl(playable);
-  app.append(topbar, divider, sentenceSection, statusRow, wrap);
+  app.append(topbar, sentenceSection, divider, statusRow, wrap);
 
   renderer = new BoardRenderer(canvas);
   canvas.addEventListener("pointerdown", onPointerDown);
@@ -649,8 +632,9 @@ function buildGameScreen(playable: PlayableWord): void {
 }
 
 /**
- * "My Sentence": curated contextual examples directly under the word
- * and its meaning, before the board. Japanese first (most prominent,
+ * Curated contextual examples as plain text directly under the word
+ * and its meaning, before the divider and board — no heading, no
+ * card: ordinary example sentences under a vocabulary entry. Japanese first (most prominent,
  * with its own Play button), hiragana reading underneath in smaller
  * text, English underneath that. No romaji. Words without curated
  * sentences show no section at all — never a placeholder. The N1
@@ -667,7 +651,7 @@ function mySentenceSectionEl(playable: PlayableWord): HTMLElement {
       return;
     }
     section.hidden = false;
-    section.replaceChildren(el("div", "my-sentence-title", "My Sentence"));
+    section.replaceChildren();
     for (const example of examples) {
       const item = el("div", "my-sentence-item");
       const jaRow = el("div", "my-sentence-ja-row");
@@ -853,10 +837,12 @@ function restartCurrentRun(): void {
 /** Start today's challenge at its first uncompleted word. */
 function startDailyGame(): void {
   reloadStore();
+  // No user-facing size selector: new challenges use the internal
+  // default; an existing same-day snapshot keeps its size/progress.
   const daily = ensureDailyChallenge(
     store,
     todayKey(),
-    store.dailyChallenge?.size ?? DEFAULT_DAILY_SIZE,
+    DEFAULT_DAILY_SIZE,
     Math.random,
   );
   const pool = daily.wordIds
