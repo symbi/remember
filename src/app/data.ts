@@ -4,6 +4,7 @@ import {
   type WordComponents,
 } from "../render/component-map";
 import candidatesJson from "../../data/words/candidates.json";
+import excludedJson from "../../data/curation/excluded-word-ids.json";
 import mvp10Json from "../../data/words/mvp10.json";
 import wordsJson from "../../data/words/n5.json";
 import playableIndexJson from "../../data/words/playable-index.json";
@@ -54,13 +55,32 @@ interface PlayableIndexFile {
 
 const playableFile = playableIndexJson as unknown as PlayableIndexFile;
 
+/**
+ * Words removed from the active learning catalog by curation audit
+ * (data/curation/n1-word-audit.json is the auditable record; this
+ * small list is what the runtime filters on). Excluded words never
+ * enter new games, the daily challenge, or the addable pool, but
+ * their ids stay resolvable so existing progress, achievements and
+ * saved games are preserved, never silently deleted.
+ */
+export const EXCLUDED_WORD_IDS: ReadonlySet<string> = new Set(
+  (
+    excludedJson as unknown as { excluded: Array<{ wordId: string }> }
+  ).excluded.map((e) => e.wordId),
+);
+
 /** Full-catalog word counts per level (from the M5a import). */
 export const CATALOG_COUNTS: Readonly<Record<string, number>> =
   playableFile.catalogCounts;
 
-/** Verified playable counts per level (recomputed from the manifest). */
-export const PLAYABLE_COUNTS: Readonly<Record<string, number>> =
-  playableFile.counts;
+/** Active playable counts per level (manifest minus curation exclusions). */
+export const PLAYABLE_COUNTS: Readonly<Record<string, number>> = (() => {
+  const counts: Record<string, number> = { ...playableFile.counts };
+  for (const [id, level] of playableFile.words) {
+    if (EXCLUDED_WORD_IDS.has(id)) counts[level] = (counts[level] ?? 0) - 1;
+  }
+  return counts;
+})();
 
 const PLAYABLE_BY_LEVEL = new Map<string, PlayableWord[]>();
 /** Each playable word's position in the index (its shard address). */
@@ -81,31 +101,50 @@ playableFile.words.forEach((entry, position) => {
   WORD_POSITION.set(id, position);
 });
 
-/** All verified playable words of one level, in manifest order. */
+/**
+ * Active playable words of one level, in manifest order. Curation-
+ * excluded words are filtered out: they must not appear as ordinary
+ * words in new games or the learning pool.
+ */
 export function playableWordsForLevel(level: string): PlayableWord[] {
-  return PLAYABLE_BY_LEVEL.get(level) ?? [];
+  return (PLAYABLE_BY_LEVEL.get(level) ?? []).filter(
+    (w) => !EXCLUDED_WORD_IDS.has(w.id),
+  );
 }
 
 /** The 10 historical MVP playable word ids (M3/M4b era). */
 export const MVP_WORD_IDS: readonly string[] = mvp10Json as unknown as string[];
 
-/** Every playable word across all levels, in manifest order. */
+/**
+ * Every active playable word across all levels, in manifest order
+ * (curation exclusions filtered out — see EXCLUDED_WORD_IDS).
+ */
 export function allPlayableWords(): PlayableWord[] {
-  return playableFile.words.map(
-    ([id, level, text, reading, meaningEn, audioAssetId]) => ({
+  return playableFile.words
+    .filter(([id]) => !EXCLUDED_WORD_IDS.has(id))
+    .map(([id, level, text, reading, meaningEn, audioAssetId]) => ({
       id,
       level,
       text,
       reading,
       meaningEn,
       audioAssetId,
-    }),
-  );
+    }));
 }
 
-const PLAYABLE_BY_ID = new Map(allPlayableWords().map((w) => [w.id, w]));
+const PLAYABLE_BY_ID = new Map(
+  playableFile.words.map(
+    ([id, level, text, reading, meaningEn, audioAssetId]) => [
+      id,
+      { id, level, text, reading, meaningEn, audioAssetId } as PlayableWord,
+    ],
+  ),
+);
 
-/** Look up one playable word by id. */
+/**
+ * Look up one playable word by id. Excluded words still resolve here
+ * so historical progress/achievements/saved games keep working.
+ */
 export function playableWordById(id: string): PlayableWord | undefined {
   return PLAYABLE_BY_ID.get(id);
 }

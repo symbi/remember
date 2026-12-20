@@ -1,0 +1,545 @@
+{
+ "schemaVersion": 1,
+ "excluded": [
+  {
+   "wordId": "n1-013f46c118",
+   "reason": "児 read こ is a bound element (孤児, 園児); standalone 'child' is 子."
+  },
+  {
+   "wordId": "n1-027523e5bf",
+   "reason": "乙 おつ is attributive/archaic (乙な味) or a rank label, not a useful independent word."
+  },
+  {
+   "wordId": "n1-02783d9713",
+   "reason": "Literary mimetic for clashing sounds; not an independent useful vocabulary item."
+  },
+  {
+   "wordId": "n1-02a57db00d",
+   "reason": "Prefix 非- (non-/un-), not an independent word."
+  },
+  {
+   "wordId": "n1-060bd26d75",
+   "reason": "体 read てい is bound (suffix/compound element); standalone word is からだ."
+  },
+  {
+   "wordId": "n1-096c8b698e",
+   "reason": "Zodiac sign label (Ram), not a useful independent vocabulary word; 未 is otherwise a prefix."
+  },
+  {
+   "wordId": "n1-0b6b5995e3",
+   "reason": "偏 へん is a radical name/bound element, not an independent word."
+  },
+  {
+   "wordId": "n1-10c1ffea60",
+   "reason": "Prefix meaning 'the late' (e.g. before a deceased person's name); bound, not an independent vocabulary item."
+  },
+  {
+   "wordId": "n1-110ff82b7a",
+   "reason": "Suffix-like bound morpheme (e.g. 首都圏, 圏内); not used as an independent word."
+  },
+  {
+   "wordId": "n1-13e5e36fd0",
+   "reason": "Address element meaning a section of a village, used in place names; not a useful independent vocabulary item."
+  },
+  {
+   "wordId": "n1-15569a3a2f",
+   "reason": "Counter/bound morpheme for kanji strokes (e.g. 一画); not an independent noun."
+  },
+  {
+   "wordId": "n1-1941689b4f",
+   "reason": "Reading てん is a bound suffix in compounds (本店, 支店); the standalone word for shop is 店 (みせ), a different reading."
+  },
+  {
+   "wordId": "n1-19595bf6aa",
+   "reason": "Bound morpheme in compounds (液体, 血液); rarely stands alone as an independent word."
+  },
+  {
+   "wordId": "n1-19bf853f89",
+   "reason": "Prefix meaning original/primitive in compounds (原作, 原料); bound, not an independent word."
+  },
+  {
+   "wordId": "n1-1ac6d9ceaf",
+   "reason": "Reading ねず is bound (e.g. 鼠色); the animal word is 鼠 (ねずみ), so this entry as given is misleading."
+  },
+  {
+   "wordId": "n1-1dd6d7ea55",
+   "reason": "長 read おさ (chief) is bound/archaic, mainly in compounds; not a standalone learner word."
+  },
+  {
+   "wordId": "n1-1e176e82e5",
+   "reason": "戸 read こ is a counter suffix for houses, not an independent vocabulary item."
+  },
+  {
+   "wordId": "n1-1f05b6ec3e",
+   "reason": "弱 read じゃく is a bound suffix (e.g. after numbers); the standalone word is 弱い (よわい)."
+  },
+  {
+   "wordId": "n1-205f3a5a29",
+   "reason": "助 read じょ is a bound prefix/suffix element; not an independent word."
+  },
+  {
+   "wordId": "n1-21d892acef",
+   "reason": "番目 is an ordinal-number suffix, not an independent vocabulary item."
+  },
+  {
+   "wordId": "n1-21f2e9018e",
+   "reason": "前 read ぜん is a bound prefix (former/previous); the standalone word is まえ."
+  },
+  {
+   "wordId": "n1-23de10d698",
+   "reason": "喫茶 is mainly bound in compounds such as 喫茶店; sentences using 喫茶店 do not teach 喫茶 as an independent item."
+  },
+  {
+   "wordId": "n1-27d78c0d94",
+   "reason": "流 read りゅう is a bound suffix meaning style of (e.g. 自己流), not an independent word."
+  },
+  {
+   "wordId": "n1-281570f768",
+   "reason": "艶 read えん is bound in compounds; standalone charm is つや. Not an independent learner word."
+  },
+  {
+   "wordId": "n1-290e4e8db6",
+   "reason": "と is a grammatical particle/conjunction, not an independent vocabulary item."
+  },
+  {
+   "wordId": "n1-29a0a31b60",
+   "reason": "情 read じょう is bound in compounds; standalone feeling is なさけ. Not independent here."
+  },
+  {
+   "wordId": "n1-2b57f165a6",
+   "reason": "織 read おり is a bound noun stem (as in 織物), not a standalone word without okurigana."
+  },
+  {
+   "wordId": "n1-2c6219aa10",
+   "reason": "魂 read こん is bound in compounds; standalone soul is たましい. Not independent here."
+  },
+  {
+   "wordId": "n1-2e94c5f285",
+   "reason": "Honorific suffix 〜様 and bound element; not an independent vocabulary item in this sense."
+  },
+  {
+   "wordId": "n1-3182bddbf5",
+   "reason": "Bound morpheme in compounds like 権力/選挙権; not used independently in modern Japanese."
+  },
+  {
+   "wordId": "n1-3862e77007",
+   "reason": "Suffix 〜宛 (addressed to) attached to names; not independent vocabulary."
+  },
+  {
+   "wordId": "n1-3931046230",
+   "reason": "Suffix 〜沿い (along) attached to nouns; not independent vocabulary."
+  },
+  {
+   "wordId": "n1-3a37cfc263",
+   "reason": "Bound morpheme in compounds like 住所/居住; not independent vocabulary."
+  },
+  {
+   "wordId": "n1-3c74d17c1d",
+   "reason": "Modern standalone reading is otouto; oto is only a bound/archaic form, not an independent word."
+  },
+  {
+   "wordId": "n1-3ebdf0c56a",
+   "reason": "Bound suffix meaning each/every, as in higoto; not an independent word."
+  },
+  {
+   "wordId": "n1-3f741eec1a",
+   "reason": "Bound/particle-like form; not an independent modern vocabulary item on its own."
+  },
+  {
+   "wordId": "n1-3fd60efde5",
+   "reason": "Bound suffix in words for symptoms/illness; not an independent word."
+  },
+  {
+   "wordId": "n1-42cf1a5950",
+   "reason": "Catalog reading がい is a bound suffix meaning ~street/quarters, not an independent word (standalone まち is a different reading)."
+  },
+  {
+   "wordId": "n1-4570b0ab6b",
+   "reason": "Archaic bound modifier (as in 天津神), not an independent modern vocabulary item; also easily confused with the place-name reading."
+  },
+  {
+   "wordId": "n1-46f330a564",
+   "reason": "Suffix meaning etc. attached to nouns, not an independent vocabulary item with this reading."
+  },
+  {
+   "wordId": "n1-47fbf8e6d0",
+   "reason": "Suffix-like form meaning intended for, attached to a preceding noun rather than used independently."
+  },
+  {
+   "wordId": "n1-50ffe65f74",
+   "reason": "Honorific suffix attached to names, not an independent vocabulary item"
+  },
+  {
+   "wordId": "n1-529c76a4cf",
+   "reason": "Bound morpheme for periods, normally used in compounds or with counters"
+  },
+  {
+   "wordId": "n1-52d97339d1",
+   "reason": "Bound prefix-like element meaning the same, not independent vocabulary"
+  },
+  {
+   "wordId": "n1-534cb7e2f0",
+   "reason": "Bound morpheme for systems and control, not a standalone vocabulary item"
+  },
+  {
+   "wordId": "n1-5680067b6b",
+   "reason": "Suffix meaning attached or furnished with, not independent vocabulary"
+  },
+  {
+   "wordId": "n1-56ffead6fe",
+   "reason": "Counter for objects, a grammatical fragment rather than independent vocabulary"
+  },
+  {
+   "wordId": "n1-57054ddfeb",
+   "reason": "Bound morpheme for sections or nodes, not standalone vocabulary in this reading"
+  },
+  {
+   "wordId": "n1-578447ed67",
+   "reason": "Bound classical morpheme for heaven or emperor, not independent modern vocabulary"
+  },
+  {
+   "wordId": "n1-5d038b3b98",
+   "reason": "Counter for books; a bound counter suffix, not an independent vocabulary item."
+  },
+  {
+   "wordId": "n1-5d1ad6cf31",
+   "reason": "Archaic bound negation seen in set phrases; not a standalone modern word."
+  },
+  {
+   "wordId": "n1-5da1033412",
+   "reason": "Bound morpheme meaning understanding in compounds only; not an independent word."
+  },
+  {
+   "wordId": "n1-5f947c1f81",
+   "reason": "Bound element for circuit/lap in compounds and counters; not a standalone word."
+  },
+  {
+   "wordId": "n1-5fd6ea6d24",
+   "reason": "Suffix meaning -fold/-ply; a bound suffix, not an independent word."
+  },
+  {
+   "wordId": "n1-6325479166",
+   "reason": "Bound element meaning finish/understanding in compounds; not standalone."
+  },
+  {
+   "wordId": "n1-67f7a8d49f",
+   "reason": "Reading なん is a bound on-reading used in compounds like 南北; standalone south is みなみ, so this entry is not an independent word."
+  },
+  {
+   "wordId": "n1-68e9c896bf",
+   "reason": "Reading み is a bound form seen in counters like 三つ; it is not an independent word for three."
+  },
+  {
+   "wordId": "n1-6b5f079fa9",
+   "reason": "Reading はん for edition is a bound suffix-like element (〜版, e.g. 英語版); it does not stand alone as an independent word."
+  },
+  {
+   "wordId": "n1-6bebbaf4b0",
+   "reason": "Reading じん is a bound suffix-like element (〜人, e.g. 日本人); standalone person is ひと, so this is not an independent word."
+  },
+  {
+   "wordId": "n1-6dcfd99e2c",
+   "reason": "Reading じつ appears mainly in fixed forms like 実は and 実に; it is not a freely independent noun meaning truth in modern usage."
+  },
+  {
+   "wordId": "n1-6fdfa5e5ee",
+   "reason": "Reading しゅ is a bound element in compounds and suffix-like use (〜種); standalone seed/kind is たね, so this entry is not independent."
+  },
+  {
+   "wordId": "n1-712db68fb8",
+   "reason": "Reading かたい is mainly a bound suffix-like element (〜難い, e.g. 信じ難い); it rarely stands alone as an independent adjective."
+  },
+  {
+   "wordId": "n1-73155c92ff",
+   "reason": "過ぎ is a bound suffix-like element (〜過ぎ, e.g. 食べ過ぎ, 三時過ぎ) rather than an independent word meaning past/after."
+  },
+  {
+   "wordId": "n1-757a20aae1",
+   "reason": "Suffix meaning '-made'; bound morpheme, not an independent word"
+  },
+  {
+   "wordId": "n1-789cb27c85",
+   "reason": "Bound kanji (感歎 etc.); not an independent vocabulary item"
+  },
+  {
+   "wordId": "n1-7911dfc293",
+   "reason": "Abbreviation prefix for France (仏語・仏国); bound, not standalone"
+  },
+  {
+   "wordId": "n1-7abab0200b",
+   "reason": "Suffix-like element (〜派 faction/school); bound, not standalone"
+  },
+  {
+   "wordId": "n1-7ac2b47d4c",
+   "reason": "Suffix meaning member (会社員 etc.); bound morpheme"
+  },
+  {
+   "wordId": "n1-7ea034ef1f",
+   "reason": "ぐん is bound/technical (症候群, math group); not general independent vocabulary"
+  },
+  {
+   "wordId": "n1-8517e2459f",
+   "reason": "Prefix meaning first/new (初雪・初恋); bound, not standalone"
+  },
+  {
+   "wordId": "n1-898777096e",
+   "reason": "Reading こう is an enormous number unit (10^32), a bound numeral fragment, not independent vocabulary; ditch sense reads みぞ."
+  },
+  {
+   "wordId": "n1-8ac22c99b5",
+   "reason": "Reading かん is bound (水道管 etc.); standalone pipe is 管 くだ. Not independent with catalog reading."
+  },
+  {
+   "wordId": "n1-8ddba4675b",
+   "reason": "Archaic honorific auxiliary (〜たまう), grammatical fragment not suited to independent vocabulary learning."
+  },
+  {
+   "wordId": "n1-8f03e9fe5a",
+   "reason": "Suffix-like auxiliary verb fragment (〜がる), not an independent vocabulary item."
+  },
+  {
+   "wordId": "n1-9214f9905f",
+   "reason": "Reading えん is a bound suffix (動物園/幼稚園); standalone garden is 園 その."
+  },
+  {
+   "wordId": "n1-927fd85192",
+   "reason": "Prefix/bound morpheme (新〜); not an independent word with reading しん."
+  },
+  {
+   "wordId": "n1-9298e216ea",
+   "reason": "Bound suffix/counter (〜発); not independent vocabulary."
+  },
+  {
+   "wordId": "n1-9314be824f",
+   "reason": "Bound suffix (名作/〜作) with reading さく; not independent vocabulary."
+  },
+  {
+   "wordId": "n1-936ab44960",
+   "reason": "Prefix (諸〜) meaning various; bound morpheme, not independent."
+  },
+  {
+   "wordId": "n1-957434f95c",
+   "reason": "Reading やさ is only the stem of 優しい; standalone 優 is not an independent word with this reading/meaning."
+  },
+  {
+   "wordId": "n1-962a85276b",
+   "reason": "Bound suffix meaning cost (e.g. 光熱費); does not stand alone as a word."
+  },
+  {
+   "wordId": "n1-966e181cea",
+   "reason": "Reading じ is bound (次回, 次第); the independent word is 次 (つぎ), a different entry."
+  },
+  {
+   "wordId": "n1-982393851b",
+   "reason": "Bound suffix for buildings (図書館, 旅館); not an independent word."
+  },
+  {
+   "wordId": "n1-991db5e590",
+   "reason": "Bound counter/suffix for buildings (e.g. 一棟, 病棟); standalone word is 棟 (むね)."
+  },
+  {
+   "wordId": "n1-99966c63b8",
+   "reason": "Bound morpheme (大衆, 群衆); does not stand alone as a word."
+  },
+  {
+   "wordId": "n1-99d671e7c9",
+   "reason": "Archaic calendar stem きのえ; not a useful independent vocabulary item, and listed meanings belong to other readings."
+  },
+  {
+   "wordId": "n1-9e39f13090",
+   "reason": "Counter suffix for minutes; bound to numbers, not an independent word."
+  },
+  {
+   "wordId": "n1-a017bb3c0c",
+   "reason": "Honorific prefix ご-; bound prefix, not an independent word."
+  },
+  {
+   "wordId": "n1-a22764c8da",
+   "reason": "Bound morpheme (財産, 財布); does not stand alone as a word."
+  },
+  {
+   "wordId": "n1-a29824a4ad",
+   "reason": "Reading しろ is archaic/bound (代物); not a useful independent word."
+  },
+  {
+   "wordId": "n1-a434acf5bd",
+   "reason": "Bound suffix for fees/materials (授業料, 原料); not an independent word."
+  },
+  {
+   "wordId": "n1-a509bf3d8a",
+   "reason": "Bound morpheme (仙人); does not stand alone as a useful word."
+  },
+  {
+   "wordId": "n1-a50ce976f1",
+   "reason": "Suffix -like/-typical; grammatical fragment, not an independent word."
+  },
+  {
+   "wordId": "n1-a6da3499d8",
+   "reason": "Bound counter/unit for cloth and land; not an independent vocabulary item."
+  },
+  {
+   "wordId": "n1-a81a657a28",
+   "reason": "Bound suffix after a numeral (e.g. third-year student); not independent."
+  },
+  {
+   "wordId": "n1-ae0d7c35ac",
+   "reason": "Bound counter/suffix for numbers and issues; not independent."
+  },
+  {
+   "wordId": "n1-aed9fbb1c2",
+   "reason": "Bound element in compounds like 窓際; bare use is not a useful independent item."
+  },
+  {
+   "wordId": "n1-af46eccd57",
+   "reason": "Bound suffix for government agencies; not independent."
+  },
+  {
+   "wordId": "n1-afd91341e1",
+   "reason": "Bound counter for tatami-mat room size; the mat itself is a different reading."
+  },
+  {
+   "wordId": "n1-b36f12de15",
+   "reason": "Bound suffix for systems/groups (e.g. solar system); not independent."
+  },
+  {
+   "wordId": "n1-b50c4ba582",
+   "reason": "Bound morpheme used as suffix/component (letter, state); not an independent vocabulary item meaning 'shape'."
+  },
+  {
+   "wordId": "n1-bacad0baf0",
+   "reason": "Bound suffix for departments/sections (e.g. internal medicine, subject); not used independently."
+  },
+  {
+   "wordId": "n1-bd66318647",
+   "reason": "Honorific title suffix attached to surnames; not an independent vocabulary item."
+  },
+  {
+   "wordId": "n1-c0b0e43f57",
+   "reason": "Counter suffix for wheels/flowers with reading rin; standalone ring is wa, a different item."
+  },
+  {
+   "wordId": "n1-c20ba5147f",
+   "reason": "Counter/suffix for volumes (e.g. first volume); not an independent vocabulary item."
+  },
+  {
+   "wordId": "n1-c72bbc5aaa",
+   "reason": "Bound morpheme meaning phenomenon, not an independent word."
+  },
+  {
+   "wordId": "n1-c88c1274da",
+   "reason": "Bound suffix/counter for parts of a book, not independent vocabulary."
+  },
+  {
+   "wordId": "n1-ca47625fe8",
+   "reason": "Bound historical morpheme for campaign, not independent modern vocabulary."
+  },
+  {
+   "wordId": "n1-cc76244cd1",
+   "reason": "Bound rank suffix, not an independent vocabulary item."
+  },
+  {
+   "wordId": "n1-ccd39dd447",
+   "reason": "Counter suffix for nights of a stay, not independent vocabulary."
+  },
+  {
+   "wordId": "n1-d3548d2342",
+   "reason": "Bound prefix meaning total/general; not an independent word."
+  },
+  {
+   "wordId": "n1-d447766d5e",
+   "reason": "Bound prefix meaning super-/ultra-; not an independent vocabulary item."
+  },
+  {
+   "wordId": "n1-d777353b7e",
+   "reason": "Bound morpheme meaning excellence; not used as an independent word."
+  },
+  {
+   "wordId": "n1-dbe0f53624",
+   "reason": "Bound ordinal prefix; not an independent word."
+  },
+  {
+   "wordId": "n1-dbe3b4e73e",
+   "reason": "Bound prefix meaning re-/again; not an independent word."
+  },
+  {
+   "wordId": "n1-de97947c0c",
+   "reason": "Bound morpheme (quotient/commerce); not an independent vocabulary item."
+  },
+  {
+   "wordId": "n1-e36dea4beb",
+   "reason": "Bound morpheme (as in 景観・観点); not a standalone vocabulary item with this reading."
+  },
+  {
+   "wordId": "n1-e7ecb4b0a9",
+   "reason": "Counter suffix for flat objects; grammatical fragment, not an independent vocabulary item."
+  },
+  {
+   "wordId": "n1-e8f22989ca",
+   "reason": "Counter suffix for floors/stories; grammatical fragment, not an independent vocabulary item."
+  },
+  {
+   "wordId": "n1-e91f69ef1a",
+   "reason": "Bound suffix (-school) / bound morpheme; not a standalone vocabulary item."
+  },
+  {
+   "wordId": "n1-ed26af448e",
+   "reason": "Bound suffix (as in お嬢さん・令嬢); not used as a standalone vocabulary item."
+  },
+  {
+   "wordId": "n1-ee1446d4cb",
+   "reason": "In modern use mainly the grammatical suffix 〜やすい; as an independent adjective it is literary and easily confused with 安い."
+  },
+  {
+   "wordId": "n1-ee23d690d0",
+   "reason": "Counter suffix for months; grammatical fragment, not an independent vocabulary item."
+  },
+  {
+   "wordId": "n1-f1134267ba",
+   "reason": "生 read き is a bound prefix (生ビール); not an independent word."
+  },
+  {
+   "wordId": "n1-f167fd3a76",
+   "reason": "Rare variant spelling of 個々; ここ is misleading as it usually means here."
+  },
+  {
+   "wordId": "n1-f29bc600e2",
+   "reason": "Bound stem only used in 画期的; not independent."
+  },
+  {
+   "wordId": "n1-f2e6012f18",
+   "reason": "Bound stem in 共産党/共産主義; not standalone."
+  },
+  {
+   "wordId": "n1-f3d5f7044e",
+   "reason": "問 read もん is bound in compounds/counters; not independent."
+  },
+  {
+   "wordId": "n1-f3f408a1e8",
+   "reason": "末 read うら tip is archaic; no independent modern usage."
+  },
+  {
+   "wordId": "n1-f575593bf5",
+   "reason": "室 read しつ is a bound suffix in compounds; not standalone."
+  },
+  {
+   "wordId": "n1-f9aaf64bd0",
+   "reason": "塩 read えん is a bound compound reading; standalone salt is しお. Not an independent item at this reading."
+  },
+  {
+   "wordId": "n1-f9d361f995",
+   "reason": "相 read あい is a bound prefix; not independent."
+  },
+  {
+   "wordId": "n1-fd5a222e6e",
+   "reason": "Counter for small animals; grammatical fragment."
+  },
+  {
+   "wordId": "n1-fd6d1d2bef",
+   "reason": "Counter for clothing/arrival; grammatical fragment."
+  },
+  {
+   "wordId": "n1-fe783aee7a",
+   "reason": "Reading さい is a bound age-counter suffix, not an independent vocabulary item."
+  }
+ ]
+}

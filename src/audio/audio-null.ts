@@ -24,6 +24,7 @@ export class NullAudioPlayer implements AudioPlayer {
 
   speakText(_text: string, options?: SpeakOptions): boolean {
     void _text;
+    options?.onUnavailable?.();
     options?.onDone?.();
     return false;
   }

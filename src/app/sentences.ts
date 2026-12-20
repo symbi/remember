@@ -1,133 +1,180 @@
 /**
- * Example sentences for vocabulary words.
+ * Curated contextual example sentences ("My Sentence").
  *
- * Kept separate from the canonical OpenJLPT catalog: sentences are an
- * overlay keyed by wordId, never written back into word data. A word
- * may have several examples; most words currently have none, and the
- * UI handles an empty list gracefully. Coverage is NOT claimed for
- * the whole catalog.
+ * Learning philosophy (D-025): a word is remembered through real
+ * usage, so each retained vocabulary item carries 1-3 original
+ * example sentences with a complete hiragana reading and an English
+ * translation. Sentences are an overlay keyed by wordId, stored as
+ * static project data separate from the OpenJLPT catalog; there is
+ * no runtime LLM call and no user-created sentence notebook.
  *
- * The starter set below is original text written for this project
- * (source: "original"), one sentence for each of the 10 historical
- * MVP words. Any externally sourced sentence added later must carry
- * its source and license here, after verifying use rights at the
- * original source (see LICENSES.md).
+ * The N1 dataset (data/curation/n1-example-sentences.json, prepared
+ * and independently reviewed during development) is lazy-loaded as
+ * its own chunk only when an N1 game opens, so it never inflates the
+ * initial bundle. The 10 historical MVP words keep a small inline
+ * starter set. Words without curated sentences (excluded, manual
+ * review, or levels not yet curated) simply show no section — never
+ * a placeholder.
  *
- * `readingKana` is the optional TTS reading override: when present,
- * speech synthesis reads the kana instead of guessing kanji readings.
- * The displayed sentence is never rewritten.
+ * Playback reads `ja` (the original sentence), never `kana`; the
+ * hiragana line is a reading aid only.
  */
 
 export interface ExampleSentence {
   id: string;
   wordId: string;
-  textJa: string;
-  readingKana?: string;
-  meaningEn?: string;
-  /** Authorship / provenance, e.g. "original" for project-written text. */
-  source: string;
+  /** Japanese sentence as normally written (with kanji). */
+  ja: string;
+  /** Complete hiragana reading of the whole sentence. */
+  kana: string;
+  /** Natural English translation. */
+  en: string;
 }
 
-export const EXAMPLE_SENTENCES: readonly ExampleSentence[] = [
+/** Inline starter set for the 10 historical MVP words (original text). */
+export const STARTER_SENTENCES: readonly ExampleSentence[] = [
   {
     id: "ex-n5-0159-1",
     wordId: "n5-0159",
-    textJa: "私は毎日学校へ行きます。",
-    readingKana: "わたしはまいにちがっこうへいきます。",
-    meaningEn: "I go to school every day.",
-    source: "original",
+    ja: "私は毎日学校へ行きます。",
+    kana: "わたしはまいにちがっこうへいきます。",
+    en: "I go to school every day.",
   },
   {
     id: "ex-n5-0335-1",
     wordId: "n5-0335",
-    textJa: "先生はとても親切です。",
-    readingKana: "せんせいはとてもしんせつです。",
-    meaningEn: "The teacher is very kind.",
-    source: "original",
+    ja: "先生はとても親切です。",
+    kana: "せんせいはとてもしんせつです。",
+    en: "The teacher is very kind.",
   },
   {
     id: "ex-n5-0559-1",
     wordId: "n5-0559",
-    textJa: "今晩、日本語を勉強します。",
-    readingKana: "こんばん、にほんごをべんきょうします。",
-    meaningEn: "Tonight I will study Japanese.",
-    source: "original",
+    ja: "今晩、日本語を勉強します。",
+    kana: "こんばん、にほんごをべんきょうします。",
+    en: "Tonight I will study Japanese.",
   },
   {
     id: "ex-n5-0413-1",
     wordId: "n5-0413",
-    textJa: "母に電話をかけました。",
-    readingKana: "ははにでんわをかけました。",
-    meaningEn: "I called my mother.",
-    source: "original",
+    ja: "母に電話をかけました。",
+    kana: "ははにでんわをかけました。",
+    en: "I called my mother.",
   },
   {
     id: "ex-n5-0142-1",
     wordId: "n5-0142",
-    textJa: "兄は大きな会社で働いています。",
-    readingKana: "あにはおおきなかいしゃではたらいています。",
-    meaningEn: "My older brother works at a big company.",
-    source: "original",
+    ja: "兄は大きな会社で働いています。",
+    kana: "あにはおおきなかいしゃではたらいています。",
+    en: "My older brother works at a big company.",
   },
   {
     id: "ex-n5-0089-1",
     wordId: "n5-0089",
-    textJa: "彼女は英語が上手です。",
-    readingKana: "かのじょはえいごがじょうずです。",
-    meaningEn: "She is good at English.",
-    source: "original",
+    ja: "彼女は英語が上手です。",
+    kana: "かのじょはえいごがじょうずです。",
+    en: "She is good at English.",
   },
   {
     id: "ex-n5-0531-1",
     wordId: "n5-0531",
-    textJa: "病院は駅の近くにあります。",
-    readingKana: "びょういんはえきのちかくにあります。",
-    meaningEn: "The hospital is near the station.",
-    source: "original",
+    ja: "病院は駅の近くにあります。",
+    kana: "びょういんはえきのちかくにあります。",
+    en: "The hospital is near the station.",
   },
   {
     id: "ex-n5-0277-1",
     wordId: "n5-0277",
-    textJa: "今日は時間があります。",
-    readingKana: "きょうはじかんがあります。",
-    meaningEn: "I have time today.",
-    source: "original",
+    ja: "今日は時間があります。",
+    kana: "きょうはじかんがあります。",
+    en: "I have time today.",
   },
   {
     id: "ex-n5-0369-1",
     wordId: "n5-0369",
-    textJa: "朝ごはんにパンを食べます。",
-    readingKana: "あさごはんにぱんをたべます。",
-    meaningEn: "I eat bread for breakfast.",
-    source: "original",
+    ja: "朝ごはんにパンを食べます。",
+    kana: "あさごはんにぱんをたべます。",
+    en: "I eat bread for breakfast.",
   },
   {
     id: "ex-n5-0412-1",
     wordId: "n5-0412",
-    textJa: "電車で会社へ行きます。",
-    readingKana: "でんしゃでかいしゃへいきます。",
-    meaningEn: "I go to the company by train.",
-    source: "original",
+    ja: "電車で会社へ行きます。",
+    kana: "でんしゃでかいしゃへいきます。",
+    en: "I go to the company by train.",
   },
 ];
 
-const BY_WORD = new Map<string, ExampleSentence[]>();
-for (const sentence of EXAMPLE_SENTENCES) {
-  const list = BY_WORD.get(sentence.wordId) ?? [];
+const STARTER_BY_WORD = new Map<string, ExampleSentence[]>();
+for (const sentence of STARTER_SENTENCES) {
+  const list = STARTER_BY_WORD.get(sentence.wordId) ?? [];
   list.push(sentence);
-  BY_WORD.set(sentence.wordId, list);
+  STARTER_BY_WORD.set(sentence.wordId, list);
 }
 
-/** Example sentences for a word; empty when none exist (the common case). */
-export function exampleSentencesFor(wordId: string): ExampleSentence[] {
-  return BY_WORD.get(wordId) ?? [];
+/**
+ * Parse a curated sentence dataset defensively: malformed entries are
+ * dropped individually, never crashing the game or hiding good data.
+ */
+export function parseSentenceDataset(
+  raw: unknown,
+): Map<string, ExampleSentence[]> {
+  const byWord = new Map<string, ExampleSentence[]>();
+  if (typeof raw !== "object" || raw === null) return byWord;
+  const entries = (raw as { entries?: unknown }).entries;
+  if (typeof entries !== "object" || entries === null) return byWord;
+  for (const [wordId, list] of Object.entries(entries)) {
+    if (!Array.isArray(list)) continue;
+    const sentences: ExampleSentence[] = [];
+    for (const item of list) {
+      if (typeof item !== "object" || item === null) continue;
+      const { id, ja, kana, en } = item as Record<string, unknown>;
+      if (
+        typeof id === "string" &&
+        id !== "" &&
+        typeof ja === "string" &&
+        ja.trim() !== "" &&
+        typeof kana === "string" &&
+        kana.trim() !== "" &&
+        typeof en === "string" &&
+        en.trim() !== ""
+      ) {
+        sentences.push({ id, wordId, ja, kana, en });
+      }
+    }
+    if (sentences.length > 0) byWord.set(wordId, sentences.slice(0, 3));
+  }
+  return byWord;
 }
 
-/** What TTS should read: the kana override when supplied, else the text. */
-export function sentenceSpeechText(sentence: {
-  textJa: string;
-  readingKana?: string;
-}): string {
-  const reading = sentence.readingKana?.trim() ?? "";
-  return reading !== "" ? reading : sentence.textJa;
+let n1Sentences: Map<string, ExampleSentence[]> | null = null;
+let n1Loading: Promise<Map<string, ExampleSentence[]>> | null = null;
+
+function loadN1Sentences(): Promise<Map<string, ExampleSentence[]>> {
+  if (n1Sentences !== null) return Promise.resolve(n1Sentences);
+  n1Loading ??= import("../../data/curation/n1-example-sentences.json")
+    .then((mod) => {
+      n1Sentences = parseSentenceDataset(mod.default);
+      return n1Sentences;
+    })
+    .catch(() => {
+      // A failed chunk load must not break the game; no section shows.
+      n1Sentences = new Map();
+      return n1Sentences;
+    });
+  return n1Loading;
+}
+
+/**
+ * Curated example sentences for a word. Empty when the word has none
+ * (excluded / manual review / level not yet curated).
+ */
+export async function exampleSentencesFor(
+  wordId: string,
+): Promise<ExampleSentence[]> {
+  const starter = STARTER_BY_WORD.get(wordId);
+  if (starter !== undefined) return starter;
+  if (!wordId.startsWith("n1-")) return [];
+  const byWord = await loadN1Sentences();
+  return byWord.get(wordId) ?? [];
 }

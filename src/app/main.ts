@@ -31,6 +31,7 @@ import { computeBoardCssWidth } from "./board-size";
 import { romajiOf } from "./romaji";
 import { PressMachine } from "./press";
 import {
+  EXCLUDED_WORD_IDS,
   KNOWN_WORD_IDS,
   PLAYABLE_IDS,
   MVP_WORD_IDS,
@@ -96,17 +97,7 @@ import {
   type DisplaySettings,
 } from "./settings";
 import { AnimationLifecycle } from "./lifecycle";
-import { exampleSentencesFor, sentenceSpeechText } from "./sentences";
-import {
-  addCustomSentence,
-  deleteCustomSentence,
-  loadCustomSentences,
-  saveCustomSentences,
-  updateCustomSentence,
-  type CustomSentence,
-  type CustomSentencesData,
-} from "./custom-sentences";
-import type { SpeechRate } from "../audio/speech";
+import { exampleSentencesFor, type ExampleSentence } from "./sentences";
 import "./style.css";
 
 /**
@@ -306,15 +297,8 @@ function formatDate(epochMs: number): string {
 /** Id of the sentence currently being read aloud, if any. */
 let speakingSentenceId: string | null = null;
 
-/** My Sentences data (loaded lazily; also carries the reading speed). */
-let customSentences: CustomSentencesData | null = null;
-function sentencesData(): CustomSentencesData {
-  if (customSentences === null) customSentences = loadCustomSentences();
-  return customSentences;
-}
-function persistSentences(): void {
-  if (customSentences !== null) saveCustomSentences(customSentences);
-}
+/** Shown when no verified local Japanese voice exists on this device. */
+let sentenceVoiceNote = false;
 
 /**
  * Play/stop toggle for one sentence row. Starting a sentence replaces
@@ -346,8 +330,13 @@ function sentencePlayButton(
     }
     speakingSentenceId = id;
     refresh();
+    // Playback reads the original Japanese sentence (ja), never the
+    // hiragana reading aid. Only a verified local voice is used; if
+    // none exists the section explains instead of speaking remotely.
     audioPlayer.speakText(speechText, {
-      rate: sentencesData().rate,
+      onUnavailable: () => {
+        sentenceVoiceNote = true;
+      },
       onDone: () => {
         if (speakingSentenceId === id) {
           speakingSentenceId = null;
@@ -506,19 +495,7 @@ function showHome(): void {
     el("span", "entry-detail", `${summary.achievedCount} remembered`),
   );
   achCard.addEventListener("click", () => showAchievements());
-  const sentenceCount = sentencesData().sentences.length;
-  const sentencesCard = el("button", "entry-card entry-sentences");
-  sentencesCard.append(
-    el("span", "entry-icon", "💬"),
-    el("span", "entry-name", "My Sentences"),
-    el(
-      "span",
-      "entry-detail",
-      sentenceCount > 0 ? `${sentenceCount} saved` : "Write your own",
-    ),
-  );
-  sentencesCard.addEventListener("click", () => showMySentences());
-  entries.append(libraryCard, achCard, sentencesCard);
+  entries.append(libraryCard, achCard);
   app.append(entries);
 
   // --- Adventure levels ---
@@ -658,9 +635,8 @@ function buildGameScreen(playable: PlayableWord): void {
   boardNoteEl = el("div", "board-note", "Preparing board…");
   wrap.append(frame, boardNoteEl);
 
-  app.append(topbar, divider, statusRow, wrap);
-  const exampleBar = exampleBarEl(playable);
-  if (exampleBar !== null) app.append(exampleBar);
+  const sentenceSection = mySentenceSectionEl(playable);
+  app.append(topbar, divider, sentenceSection, statusRow, wrap);
 
   renderer = new BoardRenderer(canvas);
   canvas.addEventListener("pointerdown", onPointerDown);
@@ -673,31 +649,56 @@ function buildGameScreen(playable: PlayableWord): void {
 }
 
 /**
- * Compact example-sentence bar under the board. Only words with
- * example sentences get one; the board itself is untouched.
+ * "My Sentence": curated contextual examples directly under the word
+ * and its meaning, before the board. Japanese first (most prominent,
+ * with its own Play button), hiragana reading underneath in smaller
+ * text, English underneath that. No romaji. Words without curated
+ * sentences show no section at all — never a placeholder. The N1
+ * dataset lazy-loads, so the section fills in asynchronously and is
+ * dropped if the player has already moved to another word.
  */
-function exampleBarEl(playable: PlayableWord): HTMLElement | null {
-  const examples = exampleSentencesFor(playable.id);
-  if (examples.length === 0) return null;
-  const bar = el("section", "example-bar");
-  const render = () => {
-    bar.replaceChildren(el("div", "example-title", "Example"));
+function mySentenceSectionEl(playable: PlayableWord): HTMLElement {
+  const section = el("section", "my-sentence");
+  section.hidden = true;
+  const render = (examples: ExampleSentence[]) => {
+    if (examples.length === 0) {
+      section.hidden = true;
+      section.replaceChildren();
+      return;
+    }
+    section.hidden = false;
+    section.replaceChildren(el("div", "my-sentence-title", "My Sentence"));
     for (const example of examples) {
-      const row = el("div", "example-row");
-      const text = el("div", "example-text");
-      text.append(el("span", "example-ja", example.textJa));
-      if (example.meaningEn !== undefined) {
-        text.append(el("span", "example-meaning", example.meaningEn));
-      }
-      row.append(
-        text,
-        sentencePlayButton(example.id, sentenceSpeechText(example), render),
+      const item = el("div", "my-sentence-item");
+      const jaRow = el("div", "my-sentence-ja-row");
+      jaRow.append(
+        el("span", "my-sentence-ja", example.ja),
+        sentencePlayButton(example.id, example.ja, () => render(examples)),
       );
-      bar.append(row);
+      item.append(
+        jaRow,
+        el("div", "my-sentence-kana", example.kana),
+        el("div", "my-sentence-en", example.en),
+      );
+      section.append(item);
+    }
+    if (sentenceVoiceNote) {
+      section.append(
+        el(
+          "p",
+          "my-sentence-note",
+          "Local Japanese speech is unavailable on this device, so sentences cannot be played here.",
+        ),
+      );
     }
   };
-  render();
-  return bar;
+  void exampleSentencesFor(playable.id).then((examples) => {
+    // Ignore a late load after navigating to another word/view.
+    if (currentPool[currentWordIndex]?.id !== playable.id) return;
+    if (!section.isConnected) return;
+    render(examples);
+  });
+  return section;
 }
 
 function showBoardNote(text: string): void {
@@ -1136,167 +1137,6 @@ function showGameLibraryKeepPicker(level: string): void {
   showGameLibrary();
 }
 
-/* ---------------- my sentences view ---------------- */
-
-let editingSentenceId: string | null = null;
-
-function showMySentences(): void {
-  clearView();
-  const data = sentencesData();
-  app.append(pageHeader("💬 My Sentences", () => showHome()));
-  app.append(
-    el(
-      "p",
-      "source-note",
-      "Saved only in this browser. Sentences are read by your device's Japanese voice.",
-    ),
-  );
-
-  // Reading speed: Slow / Normal / Fast, persisted with the sentences.
-  const speedRow = el("div", "size-row sentence-speed");
-  speedRow.append(el("span", "size-label", "Reading speed:"));
-  const speeds: Array<[SpeechRate, string]> = [
-    ["slow", "Slow"],
-    ["normal", "Normal"],
-    ["fast", "Fast"],
-  ];
-  for (const [rate, label] of speeds) {
-    const pill = el(
-      "button",
-      rate === data.rate ? "size-pill size-pill-active" : "size-pill",
-      label,
-    );
-    pill.setAttribute("aria-label", `${label} reading speed`);
-    pill.addEventListener("click", () => {
-      data.rate = rate;
-      persistSentences();
-      showMySentences();
-    });
-    speedRow.append(pill);
-  }
-  app.append(speedRow);
-
-  // Add / edit form.
-  const editing =
-    editingSentenceId === null
-      ? undefined
-      : data.sentences.find((s) => s.id === editingSentenceId);
-  const form = el("section", "sentence-form");
-  const textInput = document.createElement("textarea");
-  textInput.className = "sentence-input";
-  textInput.rows = 2;
-  textInput.placeholder = "Japanese sentence";
-  textInput.setAttribute("aria-label", "Japanese sentence");
-  textInput.value = editing?.textJa ?? "";
-  const readingInput = document.createElement("input");
-  readingInput.className = "sentence-input";
-  readingInput.type = "text";
-  readingInput.placeholder = "Kana reading (optional)";
-  readingInput.setAttribute("aria-label", "Kana reading (optional)");
-  readingInput.value = editing?.readingKana ?? "";
-  const meaningInput = document.createElement("input");
-  meaningInput.className = "sentence-input";
-  meaningInput.type = "text";
-  meaningInput.placeholder = "English meaning (optional)";
-  meaningInput.setAttribute("aria-label", "English meaning (optional)");
-  meaningInput.value = editing?.meaningEn ?? "";
-  const formActions = el("div", "sentence-form-actions");
-  const save = el(
-    "button",
-    "primary-btn",
-    editing === undefined ? "Add sentence" : "Save changes",
-  );
-  save.addEventListener("click", () => {
-    const input = {
-      textJa: textInput.value,
-      readingKana: readingInput.value,
-      meaningEn: meaningInput.value,
-    };
-    const ok =
-      editing === undefined
-        ? addCustomSentence(data, input, Date.now()) !== null
-        : updateCustomSentence(data, editing.id, input, Date.now());
-    if (!ok) {
-      textInput.focus();
-      return;
-    }
-    editingSentenceId = null;
-    persistSentences();
-    showMySentences();
-  });
-  formActions.append(save);
-  if (editing !== undefined) {
-    const cancel = el("button", "ghost-btn", "Cancel");
-    cancel.addEventListener("click", () => {
-      editingSentenceId = null;
-      showMySentences();
-    });
-    formActions.append(cancel);
-  }
-  form.append(textInput, readingInput, meaningInput, formActions);
-  app.append(form);
-
-  if (data.sentences.length === 0) {
-    app.append(
-      el(
-        "p",
-        "empty-note",
-        "No sentences yet. Write one above and tap Play to hear it.",
-      ),
-    );
-    return;
-  }
-  const list = el("div", "sentence-list");
-  // Play/stop refreshes only the list, never the form being typed in.
-  const renderList = () => {
-    list.replaceChildren(
-      ...data.sentences.map((sentence) =>
-        customSentenceEl(sentence, renderList),
-      ),
-    );
-  };
-  renderList();
-  app.append(list);
-}
-
-function customSentenceEl(
-  sentence: CustomSentence,
-  refresh: () => void,
-): HTMLElement {
-  const card = el("div", "sentence-card");
-  const main = el("div", "sentence-main");
-  main.append(el("span", "sentence-ja", sentence.textJa));
-  if (sentence.readingKana !== undefined) {
-    main.append(el("span", "sentence-reading", sentence.readingKana));
-  }
-  if (sentence.meaningEn !== undefined) {
-    main.append(el("span", "sentence-meaning", sentence.meaningEn));
-  }
-  const actions = el("div", "word-actions");
-  actions.append(
-    sentencePlayButton(sentence.id, sentenceSpeechText(sentence), refresh),
-  );
-  const edit = el("button", "mini-btn", "Edit");
-  edit.addEventListener("click", () => {
-    editingSentenceId = sentence.id;
-    showMySentences();
-  });
-  const remove = el("button", "mini-btn", "Delete");
-  remove.addEventListener("click", () => {
-    if (speakingSentenceId === sentence.id) {
-      audioPlayer.stopSpeaking();
-      speakingSentenceId = null;
-    }
-    if (editingSentenceId === sentence.id) editingSentenceId = null;
-    deleteCustomSentence(sentencesData(), sentence.id);
-    persistSentences();
-    showMySentences();
-  });
-  actions.append(edit, remove);
-  card.append(main, actions);
-  return card;
-}
-
 /* ---------------- achievements view ---------------- */
 
 function showAchievements(): void {
@@ -1315,8 +1155,17 @@ function showAchievements(): void {
     );
     return;
   }
+  // Achievements keep showing curation-excluded words: their records
+  // are historical progress and must not silently disappear.
+  const achievementWords = [
+    ...ALL_PLAYABLE,
+    ...Object.keys(store.achievements)
+      .filter((id) => EXCLUDED_WORD_IDS.has(id))
+      .map((id) => playableWordById(id))
+      .filter((w): w is PlayableWord => w !== undefined),
+  ];
   for (const level of LEVELS) {
-    const cards = achievementCards(ALL_PLAYABLE, store, level);
+    const cards = achievementCards(achievementWords, store, level);
     if (cards.length === 0) continue;
     const section = el("section", "pool-section");
     const head = el("div", "pool-head");
@@ -1404,11 +1253,11 @@ function showAbout(): void {
     ["Sound effects", "Synthesized in-app with Web Audio."],
     [
       "Sentence voice",
-      "Example sentences and your own sentences are read by your device's Japanese text-to-speech. The voice depends on your device and browser, so it may sound different from the recorded word voice.",
+      "My Sentence examples are read by a Japanese text-to-speech voice installed on your device. If no local Japanese voice is available, sentence playback stays off rather than sending text to a remote service.",
     ],
     [
       "Your data",
-      "Saved only in this browser (localStorage), including My Sentences. No account, no sync, so sentences do not move to another device by themselves.",
+      "Progress is saved only in this browser (localStorage). No account, no sync.",
     ],
   ];
   for (const [head, text, href] of lines) {

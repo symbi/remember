@@ -9,8 +9,11 @@
  * Honest limits: voice availability and quality depend on the device
  * and browser; the same sentence may sound different (or be silent)
  * on different devices, and it will not match the recorded word
- * voice. Nothing here makes a network request of its own, and no
- * sentence audio is a pre-recorded MP3.
+ * voice. Only a verified local (on-device) Japanese voice is used:
+ * remote voices and voices of unknown locality are refused, so a
+ * sentence is never silently sent to a remote TTS service. When no
+ * verified local voice exists, playback reports unavailable instead
+ * of speaking. No sentence audio is a pre-recorded MP3.
  *
  * The synthesis object and utterance factory are injectable so the
  * behaviour is unit-testable without a browser.
@@ -29,6 +32,12 @@ export interface SpeechVoiceLike {
   lang: string;
   name?: string;
   default?: boolean;
+  /**
+   * True when the voice is provided by a local (on-device) service,
+   * false when it is remote. May be undefined in browsers that do not
+   * expose trustworthy local/remote information.
+   */
+  localService?: boolean;
 }
 
 export interface SpeechUtteranceLike {
@@ -59,6 +68,13 @@ export interface SpeakOptions {
   rate?: SpeechRate;
   /** Called when playback ends, is stopped, replaced, or errors. */
   onDone?: () => void;
+  /**
+   * Called instead of speaking when no verified local Japanese voice
+   * is available (unsupported browser, only remote voices, or the
+   * browser does not expose local/remote information). Sentence
+   * playback fails closed rather than silently using a remote voice.
+   */
+  onUnavailable?: () => void;
 }
 
 function defaultSynth(): SpeechSynthesisLike | null {
@@ -78,15 +94,22 @@ function defaultUtterance(text: string): SpeechUtteranceLike {
   return new SpeechSynthesisUtterance(text) as unknown as SpeechUtteranceLike;
 }
 
-/** Prefer a ja-JP voice, then any Japanese voice, else the default. */
-export function pickJapaneseVoice(
+/**
+ * Pick a verified LOCAL Japanese voice: `localService === true` and a
+ * Japanese language, preferring ja-JP. Remote voices
+ * (`localService === false`) and voices whose locality is unknown
+ * are never selected — sentence playback must not silently send text
+ * to a remote TTS service.
+ */
+export function pickLocalJapaneseVoice(
   voices: readonly SpeechVoiceLike[],
 ): SpeechVoiceLike | null {
   const normalize = (lang: string) => lang.toLowerCase().replace("_", "-");
+  const local = voices.filter((v) => v.localService === true);
   return (
-    voices.find((v) => v.lang === "ja-JP") ??
-    voices.find((v) => normalize(v.lang) === "ja-jp") ??
-    voices.find((v) => normalize(v.lang).startsWith("ja")) ??
+    local.find((v) => v.lang === "ja-JP") ??
+    local.find((v) => normalize(v.lang) === "ja-jp") ??
+    local.find((v) => normalize(v.lang).startsWith("ja")) ??
     null
   );
 }
@@ -123,6 +146,12 @@ export class SpeechReader {
     return this.synth !== null;
   }
 
+  /** True when a verified local Japanese voice is available. */
+  get localVoiceAvailable(): boolean {
+    this.refreshVoice();
+    return this.voice !== null;
+  }
+
   /** True while a sentence started through speak() is playing. */
   get speaking(): boolean {
     return this.currentOnDone !== null;
@@ -137,12 +166,16 @@ export class SpeechReader {
   speak(text: string, options: SpeakOptions = {}): boolean {
     const trimmed = text.trim();
     this.finishCurrent();
-    if (this.synth === null || trimmed === "") {
+    // Voices may have arrived since construction (voiceschanged is
+    // not fired by every browser), so re-check before deciding.
+    this.refreshVoice();
+    if (this.synth === null || trimmed === "" || this.voice === null) {
       try {
         this.synth?.cancel();
       } catch {
         // Best effort only.
       }
+      if (trimmed !== "") options.onUnavailable?.();
       options.onDone?.();
       return false;
     }
@@ -151,7 +184,7 @@ export class SpeechReader {
       const utterance = this.createUtteranceFn(trimmed);
       utterance.lang = "ja-JP";
       utterance.rate = SPEECH_RATES[options.rate ?? "normal"];
-      if (this.voice !== null) utterance.voice = this.voice;
+      utterance.voice = this.voice;
       let fired = false;
       const done = () => {
         if (fired || token !== this.token) return; // replaced or stopped
@@ -188,7 +221,7 @@ export class SpeechReader {
 
   private refreshVoice(): void {
     try {
-      this.voice = pickJapaneseVoice(this.synth?.getVoices() ?? []);
+      this.voice = pickLocalJapaneseVoice(this.synth?.getVoices() ?? []);
     } catch {
       this.voice = null;
     }

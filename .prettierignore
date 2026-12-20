@@ -18,3 +18,4 @@ public/components
 data/raw/tofugu-tree.json
 *.local.json
 public/word-data
+data/curation/*.json

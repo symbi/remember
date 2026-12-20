@@ -14,6 +14,7 @@
  * - Dates are the device's LOCAL calendar dates; no server involved.
  */
 
+import { EXCLUDED_WORD_IDS } from "./data";
 import type { DailyChallenge, StoreData } from "./game-store";
 
 export const DAILY_SIZES: readonly number[] = [5, 10, 20];
@@ -56,7 +57,13 @@ function generate(
     v: 1,
     dateKey,
     size,
-    wordIds: drawDailyWordIds(Object.keys(data.gamePool), size, rng),
+    // Curation-excluded words never enter a new daily challenge, even
+    // if an older pool still contains them (their records are kept).
+    wordIds: drawDailyWordIds(
+      Object.keys(data.gamePool).filter((id) => !EXCLUDED_WORD_IDS.has(id)),
+      size,
+      rng,
+    ),
     completedWordIds: [],
   };
 }
